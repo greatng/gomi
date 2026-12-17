@@ -12,7 +12,7 @@ Sort 18 objects in three minutes. Play starts on the first move. Load another be
 
 ## Tools and tutorials
 
-A short guide pauses the clock when you first encounter an item. Choose **Menu → Review this item** to read it again. Classic handles carton preparation automatically and flattens boxes with a tap. In timed shifts, rinse the carton first, choose **Scissors** (1) and tap the carton, then choose **Press** (2) and tap again. Cardboard only needs the press. Tap the selected tool again to cancel. Each use returns you to hands. Preparation stays with its bench.
+A short guide pauses the clock when you first encounter an item. Choose **Menu → Discovery manual** to read it again. Classic handles carton preparation automatically and flattens boxes with a tap. In timed shifts, rinse the carton first, choose **Scissors** (1) and tap the carton, then choose **Press** (2) and tap again. Cardboard only needs the press. Tap the selected tool again to cancel. Each use returns you to hands. Preparation stays with its bench.
 
 ## Sorting guide
 
@@ -40,7 +40,7 @@ In Classic, Replay item restores the score and streak from the start of that lev
 
 ## Packaging generator
 
-Each item has three coordinated Japanese prints in `src/packaging.ts`. Add a row with Japanese text, an English label, ink and trim colors to extend a product line. The shift seed chooses the first print. Each new batch rotates to the next one. The conveyor and 3D model use the same selection. Classic keeps its seed until Play again. Sorting rules stay in `src/game.ts`.
+Each item has three coordinated Japanese prints in `src/packaging.ts`. Each bench encounter reveals its print in the manual. The shift seed and batch determine the print with 60% Regular, 30% Rare and 10% Epic odds. Repeats are possible. The collection saves locally and includes three separate District 13 specials. Rarity does not affect scoring. The conveyor and 3D model use the same selection. Classic keeps its seed until Play again. Sorting rules stay in `src/game.ts`.
 
 ## Run locally
 

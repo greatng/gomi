@@ -1,6 +1,6 @@
 import type { Item } from './game'
 
-const lessons: Record<Item, string[]> = {
+export const lessons: Record<Item, string[]> = {
   can: [
     'Tap the can, then the sink to rinse it.',
     'Tap Empty Cans to recycle it. You can also drag pieces to their destinations.',
@@ -37,7 +37,7 @@ const lessons: Record<Item, string[]> = {
     'Rinse the pot and sort it as Plastic Packaging too.',
   ],
 }
-const laboratory = [
+export const laboratory = [
   ['Cell', 'Use the stabilizer.', 'Send the cell to Radioactive Waste.'],
   [
     'Vial',
@@ -63,15 +63,13 @@ export function createLessons(root: HTMLElement) {
   }
   return {
     dialog,
-    show(item: Item, title: string, labIndex: number, manual: boolean, review = false) {
+    show(item: Item, title: string, labIndex: number, manual: boolean) {
       const lab = laboratory[labIndex]
       key = 'gomi.guide.v1.' + (lab?.[0] ?? item) + (manual ? 'Tools' : '')
-      if (!review) {
-        if (seen.has(key)) return
-        try {
-          if (localStorage.getItem(key)) return
-        } catch {}
-      }
+      if (seen.has(key)) return
+      try {
+        if (localStorage.getItem(key)) return
+      } catch {}
       let lines = lab ? lab.slice(1) : lessons[item]
       if (!manual && item === 'carton')
         lines = ['Rinse the carton at the sink. It flattens automatically.', 'Choose Paper Cartons.']

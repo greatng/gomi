@@ -90,6 +90,13 @@
 <dialog id="lesson" aria-labelledby="lesson-title"><form method="dialog">
 <small>分別ガイド · SORTING GUIDE</small><h2 id="lesson-title"></h2><ol></ol>
 <button autofocus>Got it</button></form></dialog>
+<dialog id="manual" aria-labelledby="manual-title">
+<header><div><small lang="ja">分別図鑑</small><h2 id="manual-title">Discovery manual</h2></div>
+<button id="close-book" aria-label="Close manual">×</button></header>
+<div class="pages"><strong id="count"></strong><progress max="36"></progress>
+<p>Load items onto a bench to discover them. Tap a row for sorting steps.</p>
+<div class="odds">Regular 60% · Rare 30% · Epic 10%</div>
+<div id="entries"></div></div></dialog>
 <dialog id="menu">
 <div class="ticket">ゴミ　 /　 WORKER PASS</div>
 <h2>Choose a shift</h2>
@@ -98,7 +105,7 @@
 <button id="midori"><span class="medals"></span>Midori Park <small>Sort during a rinse for +200 points</small></button>
 <button id="lab"><span class="medals"></span>District 13 <small>Start stabilizing every item before the 20s pulse</small></button>
 <button id="classic">Classic <small>Eleven puzzles · no timer</small></button>
-<button id="friends" hidden>Play together <small>Private rooms · 2–4 players</small></button><button id="theme"></button><button id="guide">Review this item</button><button id="resume">Back to work</button>
+<button id="friends" hidden>Play together <small>Private rooms · 2–4 players</small></button><button id="theme"></button><button id="guide">Discovery manual</button><button id="resume">Back to work</button>
 </dialog>
 <dialog id="lobby">
 <div class="ticket">ゴミ　 /　 PLAY TOGETHER</div>

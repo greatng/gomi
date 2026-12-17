@@ -1,3 +1,4 @@
+import { createManual } from './manual'
 import { createLessons } from './lessons'
 import { createToolbox } from './toolbox'
 import { requiredTool } from './tools'
@@ -86,11 +87,12 @@ const scene = createScene(canvas, () => {
 
 const tutor = createLessons(root)
 const toolbox = createToolbox(root, tell, () => busy)
-function teach(review = false) {
+const book = createManual(root)
+function teach() {
   const level = levels[state.level]
   if (arcade && (!session.snapshot.benches[session.snapshot.active] || session === rooms?.session)) return
-  if (!review && (state.complete || report.open)) return
-  tutor.show(level.item, level.title, session === lab ? state.level : -1, !!state.preparation, review)
+  if (state.complete || report.open) return
+  tutor.show(level.item, level.title, session === lab ? state.level : -1, !!state.preparation)
 }
 function loadLevel() {
   toolbox.reset()
@@ -112,6 +114,7 @@ function loadLevel() {
   const shift = session.snapshot
   const batch = arcade ? Math.floor((shift.benches[shift.active]?.id ?? 0) / levels.length) : 0
   const design = packaging(item, arcade ? shift.seed : classicSeed, batch)
+  book.visit(state.level, design, session === lab, !arcade || !!shift.benches[shift.active])
   model = models[item](scene.render, design)
   if (!state.preparation) for (const piece of state.loose) model.detach?.(piece, 1)
   if (item === 'carton' && (state.preparation === 'cut' || state.preparation === 'flat'))
@@ -139,6 +142,7 @@ function refreshUI() {
   if (session === rooms?.session) root.querySelector('#level')!.textContent = rooms.header()
   const isDaily = session === daily.session
   if (isDaily) root.querySelector('#level')!.textContent = 'Daily'
+  book.badge()
   root.querySelector('#fresh')!.textContent = isDaily ? 'Arcade' : 'New shift'
   root.querySelector('#retry')!.textContent = isDaily ? 'Practice' : 'Retry'
   if (isDaily && shift && (shift.status === 'won' || shift.status === 'lost'))
@@ -401,8 +405,7 @@ mode.onclick = () => {
     if (session === rooms?.session) rooms.open()
     else {
       updatePass()
-      root.querySelector<HTMLElement>('#guide')!.hidden =
-        arcade && !session.snapshot.benches[session.snapshot.active]
+      book.updateCount()
       menu.showModal()
     }
   }
@@ -412,7 +415,7 @@ for (const key of ['classic', 'daily', 'arcade', 'midori', 'lab'])
   root.querySelector<HTMLElement>('#' + key)!.onclick = () => switchMode(key)
 root.querySelector<HTMLElement>('#guide')!.onclick = () => {
   menu.close()
-  teach(true)
+  book.open()
 }
 root.querySelector<HTMLElement>('#resume')!.onclick = () => menu.close()
 root.querySelector<HTMLElement>('#share')!.onclick = () =>
@@ -423,6 +426,7 @@ const clock = setInterval(() => {
   if (
     session !== rooms?.session &&
     !menu.open &&
+    !book.dialog.open &&
     !tutor.dialog.open &&
     !root.querySelector<HTMLDialogElement>('#lobby')!.open &&
     !document.hidden &&

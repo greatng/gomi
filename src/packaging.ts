@@ -1,6 +1,9 @@
 import type { Item } from './game.ts'
 
+export const tiers = ['Regular', 'Rare', 'Epic'] as const
+export type Tier = (typeof tiers)[number]
 export interface Design {
+  tier: Tier
   color: string
   accent: string
   ja: string
@@ -66,10 +69,17 @@ const prints: Record<Item, [string, string, string, string][]> = {
   ],
 }
 
+export function edition(item: Item, tier: Tier): Design {
+  const [ja, label, color, accent] = prints[item][tiers.indexOf(tier)]
+  return { ja, label, color, accent, tier }
+}
+
 export function packaging(item: Item, seed: number, batch = 0): Design {
-  const options = prints[item]
   let hash = seed >>> 0
   for (const ch of item) hash = Math.imul(hash ^ ch.charCodeAt(0), 16777619) >>> 0
-  const [ja, label, color, accent] = options[((hash % options.length) + batch) % options.length]
-  return { ja, label, color, accent }
+  // Mix the batch into the seed independently of the delivery and scoring RNG.
+  hash = Math.imul(hash ^ batch, 0x7feb352d)
+  hash = Math.imul(hash ^ (hash >>> 15), 0x846ca68b)
+  const roll = ((hash ^ (hash >>> 16)) >>> 0) / 2 ** 32
+  return edition(item, roll < 0.6 ? 'Regular' : roll < 0.9 ? 'Rare' : 'Epic')
 }

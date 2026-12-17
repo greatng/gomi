@@ -1,4 +1,4 @@
-import { packaging } from './packaging'
+import { packaging, type Design } from './packaging'
 import { levels } from './game'
 import type { Shift } from './shift'
 
@@ -57,7 +57,9 @@ const items = [
 ]
 
 function itemIcon(level: number, seed: number, id: number) {
-  const { color, accent } = packaging(levels[level].item, seed, Math.floor(id / levels.length))
+  return packageIcon(level, packaging(levels[level].item, seed, Math.floor(id / levels.length)))
+}
+export function packageIcon(level: number, { color, accent }: Design) {
   const item = items[level]
   return `<svg aria-hidden="true" viewBox="0 0 48 43" fill="none" stroke="#273e40" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">${item.design.replaceAll('INK', color).replaceAll('TRIM', accent)}</svg>`
 }
