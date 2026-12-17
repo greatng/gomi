@@ -47,3 +47,17 @@ npm run dev
 - **Controls** in `src/input.ts` translate gestures to commands. The HUD and destination controls live in `src/ui.ts`. The entry point wires these modules together.
 
 See [design notes](DESIGN.md) and [font credits](resources/PROVENANCE.md).
+
+## Daily challenge and private rooms
+
+Open Menu for Daily. Its date is set at page load in UTC. Everyone gets the same seeded deliveries that day. The first result stays on this device, and subsequent attempts are practice. Copy result prepares a shareable text summary. Local scores are unverified.
+
+For private rooms run `npm ci`, `npm run build`, then `npm run rooms`. Open http://127.0.0.1:4173/ and choose Menu → Play together. Enter a name, choose a mode, create a room, and share the invitation link with someone who can reach that server. For two players testing locally use separate browser profiles. The standalone file and Vite development server support solo play only.
+
+- **Versus** gives two players the same seed. Highest score wins, with sorted count as the tiebreaker.
+- **Co-op** gives two players one bench each, a shared sink and a team score.
+- **Garbage battle** supports two to four players. Each six-action streak brings forward a delivery for an opponent.
+
+Rooms start when everyone is ready. The server owns the clock, validates commands and computes scores. Reload the same tab to reconnect during the grace period. Room data is in memory and disappears at server restart. For a trusted LAN, set HOST to the machine's LAN address and optionally set PORT. Use HTTPS with WebSocket forwarding on /rooms for remote hosting. This prototype has no managed hosting, accounts or persistent rankings.
+
+Run `python tests/daily.py` after building the standalone file and `python tests/multiplayer.py` with the room server running. The Node suite includes WebSocket integration tests.

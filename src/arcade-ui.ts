@@ -6,7 +6,7 @@ export function arcadeUI(root: HTMLElement) {
   const scoreMusic = music(el('music') as HTMLButtonElement)
   const report = el('report') as HTMLDialogElement
   report.oncancel = (e) => e.preventDefault()
-  return (s: Shift | null) => {
+  return (s: Shift | null, online = false) => {
     const finished = s?.status === 'won' || s?.status === 'lost'
     if (!finished && report.open) report.close()
     if (!s) {
@@ -33,7 +33,7 @@ export function arcadeUI(root: HTMLElement) {
     drain.textContent = s.sink
       ? 'SINK ' + (s.sink.slot ? 'B' : 'A') + ' · ' + s.sink.remaining + 's'
       : 'DRAIN'
-    if (finished && !report.open) {
+    if (finished && !online && !report.open) {
       el('result').textContent =
         s.done === s.total
           ? 'Perfect cleanup!'

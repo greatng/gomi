@@ -43,7 +43,24 @@
 <button id="arcade">Lunch rush <small>3 minutes · 18 items</small></button>
 <button id="daily">Daily challenge <small id="day"></small></button>
 <button id="classic">Classic <small>Three puzzles · no timer</small></button>
-<button id="resume">Back to work</button>
+<button id="friends">Play together <small>Private rooms · 2–4 players</small></button><button id="resume">Back to work</button>
+</dialog>
+<dialog id="lobby">
+<div class="ticket">ゴミ　 /　 PLAY TOGETHER</div>
+<h2 id="room-title">Private room</h2>
+<section id="setup">
+<label>Worker name<input id="worker" maxlength="24" value="Mika"></label>
+<label>Game<select id="kind"><option value="versus">Versus · 2 players</option><option value="coop">Co-op · 2 players</option><option value="battle">Garbage battle · 2–4</option></select></label>
+<button id="host">Create room</button>
+<label>Have a room code?<input id="code" maxlength="6" autocomplete="off" placeholder="ABC234"></label>
+<button id="join">Join room</button>
+</section>
+<div id="workers"></div>
+<p id="room-note" role="status"></p>
+<button id="invite" hidden>Copy invite link</button>
+<button id="ready" hidden>Ready</button>
+<button id="back-game" hidden>Return to match</button>
+<button id="leave">Leave room</button>
 </dialog></main><script type="module" src="/src/main.ts"></script>
 </body>
 </html>

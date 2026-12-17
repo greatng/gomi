@@ -47,3 +47,9 @@
 #menu small{display:block;font-size:12px;font-weight:500}
 #menu #resume,#lobby #leave{background:transparent}
 #report #share{margin-top:12px;width:100%}
+#lobby input,#lobby select{box-sizing:border-box;display:block;margin:4px auto 12px;padding:9px;border:2px solid var(--ink);border-radius:4px;color:inherit;font:600 16px system-ui;width:100%}
+#lobby label{font-weight:700;font-size:13px;text-align:left;display:block}
+#workers{white-space:pre-line;line-height:1.7;background:#eedeba;font-size:14px}
+#room-note{font-size:13px}
+#code{text-transform:uppercase;letter-spacing:.25em}
+#lobby #ready{background:#326442;color:white}
