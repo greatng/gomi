@@ -52,7 +52,11 @@ See [design notes](DESIGN.md) and [font credits](resources/PROVENANCE.md).
 
 Open Menu for Daily. Its date is set at page load in UTC. Everyone gets the same seeded deliveries that day. The first result stays on this device, and subsequent attempts are practice. Copy result prepares a shareable text summary. Local scores are unverified.
 
-For private rooms run `npm ci`, `npm run build`, then `npm run rooms`. Open http://127.0.0.1:4173/ and choose Menu → Play together. Enter a name, choose a mode, create a room, and share the invitation link with someone who can reach that server. For two players testing locally use separate browser profiles. The standalone file and Vite development server support solo play only.
+### Private rooms are temporarily disabled
+
+The game ignores invites and reconnect tokens. The server still serves solo play and refuses room connections. To restore multiplayer, set `multiplayerEnabled` in `src/features.ts` to `true`, rebuild the client and restart the server. The multiplayer browser test applies only when enabled.
+
+For enabled private rooms run `npm ci`, `npm run build`, then `npm run rooms`. Open http://127.0.0.1:4173/ and choose Menu → Play together. Enter a name, choose a mode, create a room, and share the invitation link with someone who can reach that server. For two players testing locally use separate browser profiles. The standalone file and Vite development server support solo play only.
 
 - **Versus** gives two players the same seed. Highest score wins, with sorted count as the tiebreaker.
 - **Co-op** gives two players one bench each, a shared sink and a team score.

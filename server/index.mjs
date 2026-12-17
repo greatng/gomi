@@ -1,3 +1,4 @@
+import { multiplayerEnabled } from '../src/features.ts'
 import { createServer } from 'node:http'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { performance } from 'node:perf_hooks'
@@ -20,7 +21,7 @@ function sameOrigin(request) {
   }
 }
 
-export function createRoomServer({ dist = defaultDist, tickMs = 1_000, reconnectMs, maxRooms } = {}) {
+export function createRoomServer({ dist = defaultDist, multiplayer = multiplayerEnabled, tickMs = 1_000, reconnectMs, maxRooms } = {}) {
   const server = createServer(staticFiles(dist))
   const sockets = new WebSocketServer({ noServer: true, maxPayload: maxMessageBytes, perMessageDeflate: false })
   const send = (socket, message) => {
@@ -30,7 +31,7 @@ export function createRoomServer({ dist = defaultDist, tickMs = 1_000, reconnect
   }
   const rooms = createRooms({ send, reconnectMs, maxRooms })
   server.on('upgrade', (request, socket, head) => {
-    if (request.url !== '/rooms' || !sameOrigin(request) || sockets.clients.size >= 512) {
+    if (!multiplayer || request.url !== '/rooms' || !sameOrigin(request) || sockets.clients.size >= 512) {
       socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\nContent-Length: 0\r\n\r\n')
       return
     }
@@ -99,7 +100,7 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
     const endpoint = new URL('http://localhost')
     endpoint.hostname = host.includes(':') ? '[' + host + ']' : host
     endpoint.port = String(address.port)
-    console.log('Gomi room server listening at ' + endpoint.href)
+    console.log('Gomi server listening at ' + endpoint.href)
   })
   process.once('SIGINT', () => { void app.close() })
   process.once('SIGTERM', () => { void app.close() })

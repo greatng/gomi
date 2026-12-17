@@ -11,7 +11,7 @@ import { createRoomServer } from '../server/index.mjs'
 async function fixture(t, options = {}) {
   const root = await mkdtemp(path.join(tmpdir(), 'gomi-room-'))
   await writeFile(path.join(root, 'index.html'), '<p>Gomi</p>')
-  const app = createRoomServer({ dist: root, tickMs: 20_000, ...options })
+  const app = createRoomServer({ dist: root, multiplayer: true, tickMs: 20_000, ...options })
   app.server.listen(0, '127.0.0.1')
   await once(app.server, 'listening')
   t.after(async () => {
@@ -77,6 +77,14 @@ async function makeRoom(app, mode, size) {
   const opened = await Promise.all(clients.map((client) => client.read(state((s) => s.phase === 'playing'))))
   return { host, clients, opened, code, credentials }
 }
+
+test('solo server serves the game but refuses same-origin room connections', async (t) => {
+  const app = await fixture(t, { multiplayer: false })
+  assert.equal((await fetch(app.http)).status, 200)
+  const socket = new WebSocket(app.ws, { origin: app.http })
+  const [error] = await once(socket, 'error')
+  assert.match(error.message, /403/)
+})
 
 test('serves files without directory traversal, external symlinks or cross-origin upgrades', async (t) => {
   const app = await fixture(t)

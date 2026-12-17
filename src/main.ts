@@ -1,3 +1,4 @@
+import { multiplayerEnabled } from './features'
 import { districtSession, medals } from './district'
 import { labHint, labSigns } from './lab'
 import { makeCell, makeVial, makePod } from './district-models'
@@ -92,11 +93,11 @@ function refreshUI() {
   root.dataset.district = district()
   conveyor(shift)
   ui.update(state, shift)
-  statusPanel(shift, session === rooms.session)
+  statusPanel(shift, session === rooms?.session)
   signs(session === lab, shift)
   if (session === midori) root.querySelector('#level')!.textContent = 'Midori'
-  if (shift?.stars && session !== rooms.session) medals(district(), shift.stars)
-  if (session === rooms.session) root.querySelector('#level')!.textContent = rooms.header()
+  if (shift?.stars && session !== rooms?.session) medals(district(), shift.stars)
+  if (session === rooms?.session) root.querySelector('#level')!.textContent = rooms.header()
   const isDaily = session === daily.session
   if (isDaily) root.querySelector('#level')!.textContent = 'Daily'
   root.querySelector('#fresh')!.textContent = isDaily ? 'Arcade' : 'New shift'
@@ -113,8 +114,8 @@ function refreshUI() {
 function showBench() {
   const s = session.snapshot
   state = arcade ? (s.benches[s.active]?.state ?? initial(0, s.best, s.score, s.combo)) : classic
-  mode.textContent = session === rooms.session ? 'Room' : 'Menu'
-  mode.setAttribute('aria-label', session === rooms.session ? 'Room and scores' : 'Choose a shift')
+  mode.textContent = session === rooms?.session ? 'Room' : 'Menu'
+  mode.setAttribute('aria-label', session === rooms?.session ? 'Room and scores' : 'Choose a shift')
   loadLevel()
   tell(arcade ? prompt(s) : hint(state))
 }
@@ -177,7 +178,7 @@ async function dispatch(action: Action) {
     }
     if (action.type === 'next' || !bench || bench.state.complete) return false
     const command: Command = { type: 'move', id: bench.id, action }
-    if (session === rooms.session) {
+    if (session === rooms?.session) {
       if (!(await rooms.move(command))) return false
     } else send(command)
     return presentation
@@ -316,18 +317,21 @@ function switchMode(name: string) {
   } catch {}
   showBench()
 }
-const rooms = createRooms(
-  (remote) => {
-    report.close()
-    arcade = true
-    session = remote
-    showBench()
-  },
-  () => switchMode('arcade'),
-  (message) => tell(message, 'wrong'),
-)
-rooms.session.subscribe((t) => {
-  if (session !== rooms.session) return
+root.querySelector<HTMLButtonElement>('#friends')!.hidden = !multiplayerEnabled
+const rooms = multiplayerEnabled
+  ? createRooms(
+      (remote) => {
+        report.close()
+        arcade = true
+        session = remote
+        showBench()
+      },
+      () => switchMode('arcade'),
+      (message) => tell(message, 'wrong'),
+    )
+  : null
+rooms?.session.subscribe((t) => {
+  if (session !== rooms?.session) return
   ticking = ['tick', 'delivery', 'rinse', 'overflow', 'finish'].includes(t.effect)
   try {
     receive(t)
@@ -337,7 +341,7 @@ rooms.session.subscribe((t) => {
 })
 mode.onclick = () => {
   if (!busy) {
-    if (session === rooms.session) rooms.open()
+    if (session === rooms?.session) rooms.open()
     else {
       updatePass()
       menu.showModal()
@@ -351,10 +355,10 @@ root.querySelector<HTMLElement>('#resume')!.onclick = () => menu.close()
 root.querySelector<HTMLElement>('#share')!.onclick = () =>
   copyResult(session.snapshot, session === daily.session ? daily.date : district())
 showBench()
-rooms.resume()
+rooms?.resume()
 const clock = setInterval(() => {
   if (
-    session !== rooms.session &&
+    session !== rooms?.session &&
     !menu.open &&
     !root.querySelector<HTMLDialogElement>('#lobby')!.open &&
     !document.hidden &&
