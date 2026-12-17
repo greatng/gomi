@@ -265,3 +265,14 @@ main.sink-running:not([data-district=lab]) .drain-bin .mouth::after{background:#
  #toolbox strong{display:none}
  #toolbox button{min-height:44px;margin-top:1px}
 }
+
+/* Keep labels anchored while extending the touch surface around each part. */
+.piece::before,.piece span::after{content:"";position:absolute;inset:-17px;touch-action:none}
+.piece span::after{inset:-12px -8px}
+.pieces:not(:has(.piece:not([hidden]) ~ .piece:not([hidden]))) .piece::before{inset:-42px -30px}
+.bin.drop-hover{outline:4px solid #fff4ac;outline-offset:2px;border-radius:10px;box-shadow:0 0 0 8px #205862}
+.station .drain.drop-hover svg{filter:drop-shadow(0 0 3px #fff4ac) drop-shadow(0 0 6px #124a52)}
+.station .drain.drop-hover{outline:3px dashed #fff4ac;border-radius:12px}
+@media(pointer:coarse){.flight.drag-ghost{transform:translate(-50%,-130%);opacity:.95}}
+/* The can's handle sits low on its body. Include the upper rim in the grab area. */
+#can-control::before{top:calc(-1 * min(24vw,15vh));left:calc(-1 * min(9vw,7vh));right:calc(-1 * min(9vw,7vh))}
