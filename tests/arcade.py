@@ -42,6 +42,21 @@ def run(page):
             tap('lid-control', 'plastic-target', 'rice-control', 'burnable-target',
                 'tray-control', 'drain-target')
             dest = 'plastic-target'
+        elif page.locator('#carton-control').is_visible():
+            tap('carton-control','drain-target')
+            dest='cartons-target'
+        elif page.locator('#news-control').is_visible():
+            tap('news-control')
+            dest='papers-target'
+        elif page.locator('#box-control').is_visible():
+            tap('box-control')
+            dest='cardboard-target'
+        elif page.locator('#jar-control').is_visible():
+            tap('jarLid-control','lids-target','jar-control','drain-target')
+            dest='glass-target'
+        elif page.locator('#issho-control').is_visible():
+            tap('stopper-control','lids-target','issho-control','drain-target')
+            dest='returnable-target'
         else:
             tap('cap-control', 'plastic-target', 'label-control', 'plastic-target',
                 'bottle-control', 'drain-target', 'drain-target')

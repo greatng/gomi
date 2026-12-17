@@ -45,6 +45,11 @@ def play(page):
     expect(stamp).to_be_visible()
     page.reload()
     expect(stamp).to_be_visible()
+    press('next','carton-control','drain-target','cartons-target')
+    press('next','news-control','papers-target')
+    press('next','box-control','cardboard-target')
+    press('next','jarLid-control','lids-target','jar-control','drain-target','glass-target')
+    press('next','stopper-control','lids-target','issho-control','drain-target','returnable-target')
     press('replay')
     expect(page.locator('#can-control')).to_be_visible()
 

@@ -186,11 +186,11 @@ export function makeCell(redraw: () => void): Model {
       ctx.fillText('!', 50, 134)
       ctx.fillStyle = '#f3cf50'
       ctx.font = 'bold 57px DotGothic, sans-serif'
-      ctx.fillText('放射', 132, 113)
+      ctx.fillText('電池', 132, 113)
       ctx.font = 'bold 22px system-ui'
       ctx.fillText('D13 / ENERGY CELL', 28, 184)
     },
-    '放射',
+    '電池',
     redraw,
   )
   badge.renderOrder = 3

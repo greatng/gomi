@@ -216,3 +216,21 @@ button.belt-pocket:hover:not([aria-disabled=true]){background:#fff1c8}
   .arcade-mode .belt{grid-template-columns:repeat(3,minmax(0,1fr))}
   .arcade-mode .destinations{left:32%}
 }
+.cartons{--side:#507d92;--front:#89b9dc;--rim:#badbef}
+.papers{--side:#808279;--front:#bcbbad;--rim:#e2e2cf}
+.cardboard{--side:#936441;--front:#ce9767;--rim:#deb68d}
+.glass{--side:#418369;--front:#86b599;--rim:#afdbba}
+.lids{--side:#655d79;--front:#b799c3;--rim:#dcbedd}
+.returnable{--side:#975530;--front:#d1804d;--rim:#f5b77d}
+:is(.cartons,.papers,.cardboard,.returnable) .mouth::after{border-radius:4px}
+@media(max-width:700px){
+ main header .station-signage .calendar{width:clamp(60px,16vw,76px);margin-top:0}
+ main header .station-signage{gap:3px}
+ main:not(.arcade-mode) header{top:2%}
+ main:not(.arcade-mode) .bottle:not(.flight){top:max(17%,112px);bottom:23%}
+ main .placard .ja{font-size:clamp(10px,2.9vw,14px)}
+}
+@media(max-height:540px){
+ main header .station-signage .calendar{width:min(13vh,62px)}
+ main:not(.arcade-mode) .bottle:not(.flight){top:6%;bottom:30%}
+}

@@ -11,11 +11,11 @@ const parts: Record<string, string> = {
   lid: 'Lid',
 }
 const destinations: Record<string, [string, string, string]> = {
-  metal: ['放射', 'RADIATION', '☢'],
+  metal: ['放射性廃棄物', 'RADIOACTIVE WASTE', '☢'],
   plastic: ['部品', 'PARTS', '⚙'],
-  burnable: ['卵', 'BIOHAZARD', '☣'],
+  burnable: ['感染性廃棄物', 'BIOHAZARD', '☣'],
   pet: ['検体', 'SPECIMENS', '⚗'],
-  drain: ['安定', 'STABILIZER', '✧'],
+  drain: ['安定化装置', 'STABILIZER', '✧'],
 }
 export function labSigns(root: HTMLElement) {
   const records = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-target]')).map((button) => {
@@ -28,6 +28,7 @@ export function labSigns(root: HTMLElement) {
     if (on !== active) {
       active = on
       for (const { button, plate, original } of records) {
+        if (!destinations[button.dataset.target!]) continue
         const [ja, en, mark] = destinations[button.dataset.target!]
         plate.innerHTML = on
           ? `<b class="sigil">${mark}</b><span class="ja" lang="ja">${ja}</span><span>${en}</span>`
@@ -35,11 +36,13 @@ export function labSigns(root: HTMLElement) {
       }
       for (const b of controls) {
         const key = b.dataset.piece!
+        if (!parts[key]) continue
         b.querySelector('span')!.textContent = (on ? parts[key] : key).toUpperCase()
       }
     }
     if (!on || !s) return
-    for (const b of controls) b.setAttribute('aria-label', parts[b.dataset.piece!])
+    for (const b of controls)
+      if (parts[b.dataset.piece!]) b.setAttribute('aria-label', parts[b.dataset.piece!])
     if (!s.sink) root.querySelector('#drain-target .placard span:last-child')!.textContent = 'STABILIZER'
     root.querySelector('#level')!.textContent = 'Pulse ' + (20 - (s.elapsed % 20)) + 's'
   }

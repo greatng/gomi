@@ -3,6 +3,9 @@ import { levels, suggested, type Destination, type Piece, type State } from './g
 import { reducedMotion } from './scene'
 
 const detachedNames: Partial<Record<Piece, string>> = {
+  box: 'Flatten the box',
+  jarLid: 'Unscrew the lid',
+  stopper: 'Remove the metal cap',
   cap: 'Twist off the cap',
   label: 'Peel off the label',
   lid: 'Lift off the lid',
@@ -56,7 +59,11 @@ export function createUI(root: HTMLElement) {
         const loose = state.loose.includes(piece)
         button.dataset.loose = String(loose)
         button.setAttribute('aria-pressed', String(piece === state.selected))
-        button.setAttribute('aria-label', (!loose && detachedNames[piece]) || 'Select ' + piece)
+        button.setAttribute(
+          'aria-label',
+          (!loose && detachedNames[piece]) ||
+            'Select ' + (piece === 'jarLid' ? 'lid' : piece === 'issho' ? '1.8 L bottle' : piece),
+        )
       }
       for (const button of bins) {
         const bin = button.dataset.target as Destination

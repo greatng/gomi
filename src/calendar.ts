@@ -1,9 +1,14 @@
 import type { Item } from './game'
 
 const notices: Record<Item, [string, string]> = {
-  can: ['空き缶', 'CANS'],
+  can: ['空き缶', 'EMPTY CANS'],
   bottle: ['ペットボトル', 'PET BOTTLES'],
-  bento: ['プラスチック', 'PACKAGING'],
+  bento: ['プラ容器包装', 'PLASTIC PACKAGING'],
+  carton: ['紙パック', 'PAPER CARTONS'],
+  news: ['新聞紙', 'NEWSPAPERS'],
+  box: ['段ボール', 'CARDBOARD'],
+  jar: ['空きびん', 'GLASS'],
+  issho: ['一升びん', '1.8 L BOTTLE'],
 }
 
 let current: Item
@@ -22,9 +27,9 @@ function paint(item: Item) {
   const lab = document.querySelector('main')!.dataset.district === 'lab'
   const [ja, en] = lab
     ? [
-        ['放射', 'CELL'],
-        ['検体', 'VIAL'],
-        ['卵', 'POD'],
+        ['動力電池', 'ENERGY CELL'],
+        ['検体びん', 'SPECIMEN VIAL'],
+        ['卵カプセル', 'EGG POD'],
       ][['can', 'bottle', 'bento'].indexOf(item)]
     : notices[item]
   const canvas = document.querySelector<HTMLCanvasElement>('#calendar')!
@@ -67,7 +72,7 @@ function paint(item: Item) {
   ctx.lineWidth = 5
   ctx.lineJoin = 'round'
   ctx.beginPath()
-  if (item === 'can') {
+  if (item === 'can' || item === 'jar' || item === 'carton') {
     ctx.roundRect(333, 277, 42, 63, 6)
     ctx.moveTo(333, 286)
     ctx.lineTo(375, 286)
@@ -76,7 +81,7 @@ function paint(item: Item) {
     ctx.stroke()
     return
   }
-  if (item === 'bento') {
+  if (item === 'bento' || item === 'news' || item === 'box') {
     ctx.roundRect(309, 287, 80, 47, 8)
     ctx.moveTo(353, 288)
     ctx.lineTo(353, 333)

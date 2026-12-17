@@ -41,7 +41,7 @@ test('loose bottle parts may be sorted after PET', () => {
   assert.deepEqual(play(end, drop('plastic')), end)
 })
 
-test('bento blocks food until open and rinse until cleared, then restarts with best', () => {
+test('bento blocks food until open and rinse until cleared, then advances to carton', () => {
   const blocked = play(initial(2), select('rice'), select('tray'), drop('drain'))
   assert.deepEqual(blocked.loose, [])
   assert.equal(blocked.washed, 0)
@@ -57,7 +57,7 @@ test('bento blocks food until open and rinse until cleared, then restarts with b
   )
   assert.equal(end.complete, true)
   assert.equal(end.score, 450)
-  assert.deepEqual(play(end, replay), initial(0, 450))
+  assert.equal(play(end, next).level, 3)
 })
 
 test('save round trip at each stage and recovery from unavailable storage', () => {

@@ -29,6 +29,7 @@ export interface SinkJob {
   duration: number
 }
 export interface Shift extends Score {
+  original?: boolean
   seed: number
   total: number
   done: number
@@ -54,15 +55,15 @@ export type Command =
   | { type: 'deliver' }
   | { type: 'tick'; seconds?: number }
   | { type: 'retry' }
-  | { type: 'restart'; seed: number }
+  | { type: 'restart'; seed: number; original?: boolean }
   | { type: 'move'; id: number; action: Extract<Action, { type: 'select' | 'drop' }> }
 
 export const capacity = 6
-export const total = levels.length * 6
+export const total = 18
 export const initialDeliveryCount = total - arrivalTimes.length
 
 // Each batch contains one of each material. Conditions use the same seeded generator.
-export function manifest(seed: number): Delivery[] {
+export function manifest(seed: number, original = false): Delivery[] {
   const orders: Delivery[] = []
   let random = seed >>> 0
   const draw = () => {
@@ -70,25 +71,26 @@ export function manifest(seed: number): Delivery[] {
     return random / 2 ** 32
   }
   while (orders.length < total) {
-    const batch = levels.map((_, i) => i)
+    const batch = levels.slice(0, original ? 3 : levels.length).map((_, i) => i)
     if (orders.length) {
       for (let i = batch.length - 1; i > 0; i--) {
         const j = Math.floor(draw() * (i + 1))
         ;[batch[i], batch[j]] = [batch[j], batch[i]]
       }
     }
-    for (const level of batch) {
+    for (const level of batch.slice(0, total - orders.length)) {
       const id = orders.length
-      const condition = draw() < 0.33 && id > 0 ? 'dirty' : 'standard'
+      const condition = draw() < 0.33 && id > 0 && levels[level].bins.includes('drain') ? 'dirty' : 'standard'
       orders.push({ id, level, condition })
     }
   }
   return orders
 }
 
-export function startShift(seed: number, best = 0): Shift {
-  const items = manifest(seed)
+export function startShift(seed: number, best = 0, original = false): Shift {
+  const items = manifest(seed, original)
   return {
+    original,
     seed: seed >>> 0,
     best,
     score: 0,
@@ -123,7 +125,12 @@ function keepWorkAvailable(s: Shift): Shift {
 
 function deliver(s: Shift): Shift {
   if (s.cursor >= total || s.queue.length >= capacity) return s
-  return { ...s, queue: [...s.queue, manifest(s.seed)[s.cursor]], cursor: s.cursor + 1, overflow: 0 }
+  return {
+    ...s,
+    queue: [...s.queue, manifest(s.seed, s.original)[s.cursor]],
+    cursor: s.cursor + 1,
+    overflow: 0,
+  }
 }
 
 function settle(s: Shift): Shift {
@@ -259,8 +266,8 @@ function tick(s: Shift, seconds: number): Transition {
 
 export function reduceShift(s: Shift, command: Command): Transition {
   const blocked = (message: string) => transition(s, 'blocked', message)
-  if (command.type === 'retry') return transition(startShift(s.seed, s.best))
-  if (command.type === 'restart') return transition(startShift(command.seed, s.best))
+  if (command.type === 'retry') return transition(startShift(s.seed, s.best, s.original))
+  if (command.type === 'restart') return transition(startShift(command.seed, s.best, command.original))
   if (command.type === 'tick') return tick(s, command.seconds ?? 1)
   if (terminal(s)) return blocked(prompt(s))
   if (command.type === 'deliver') return transition(deliver(s), 'delivery')

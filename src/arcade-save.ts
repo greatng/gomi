@@ -55,7 +55,8 @@ export function validShift(s: Shift) {
   )
     return false
 
-  const items = manifest(s.seed)
+  if (s.original === undefined) s.original = true
+  const items = manifest(s.seed, s.original)
   const occupied = s.benches.filter((b) => b !== null)
   const ids = [...s.queue, ...occupied].map((entry) => entry?.id)
   if (

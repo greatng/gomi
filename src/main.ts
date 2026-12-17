@@ -7,6 +7,7 @@ import { sound } from './audio'
 import { makeBento } from './bento'
 import { makeBottle } from './bottle'
 import { drawCalendar } from './calendar'
+import { makeCarton, makeNews, makeBox, makeJar, makeIssho } from './recycling-models'
 import { makeCan } from './can'
 import { hint, initial, levels, step, type Action, type Destination, type Piece } from './game'
 import { wireInput } from './input'
@@ -74,15 +75,22 @@ const scene = createScene(canvas, () => {
 
 function loadLevel() {
   const { item } = levels[state.level]
-  const models =
-    session === lab
-      ? { can: makeCell, bottle: makeVial, bento: makePod }
-      : { can: makeCan, bottle: makeBottle, bento: makeBento }
+  const models = {
+    can: makeCan,
+    bottle: makeBottle,
+    bento: makeBento,
+    carton: makeCarton,
+    news: makeNews,
+    box: makeBox,
+    jar: makeJar,
+    issho: makeIssho,
+    ...(session === lab ? { can: makeCell, bottle: makeVial, bento: makePod } : {}),
+  }
   model = models[item](scene.render)
   for (const piece of state.loose) model.detach?.(piece, 1)
   for (const piece of state.sorted) model.sort(piece)
   if (item === 'bottle' && state.washed > 0) model.drain?.(true, 1)
-  if (item === 'can' && state.washed > 0) model.drain?.(false, 1)
+  if (item !== 'bottle' && state.washed > 0) model.drain?.(false, 1)
   refreshUI()
   scene.setModel(model)
   drawCalendar(item)

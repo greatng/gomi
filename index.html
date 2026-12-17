@@ -20,14 +20,27 @@
 <button type="button" class="piece" id="lid-control" data-piece="lid" aria-pressed="false" hidden><span>LID</span></button>
 <button type="button" class="piece" id="rice-control" data-piece="rice" aria-pressed="false" hidden><span>RICE</span></button>
 <button type="button" class="piece" id="tray-control" data-piece="tray" aria-pressed="false" hidden><span>TRAY</span></button>
+<button type="button" class="piece" id="carton-control" data-piece="carton" aria-pressed="false" hidden><span>CARTON</span></button>
+<button type="button" class="piece" id="news-control" data-piece="news" aria-pressed="false" hidden><span>NEWS</span></button>
+<button type="button" class="piece" id="box-control" data-piece="box" aria-pressed="false" hidden><span>BOX</span></button>
+<button type="button" class="piece" id="jarLid-control" data-piece="jarLid" aria-pressed="false" hidden><span>LID</span></button>
+<button type="button" class="piece" id="jar-control" data-piece="jar" aria-pressed="false" hidden><span>JAR</span></button>
+<button type="button" class="piece" id="stopper-control" data-piece="stopper" aria-pressed="false" hidden><span>CAP</span></button>
+<button type="button" class="piece" id="issho-control" data-piece="issho" aria-pressed="false" hidden><span>1.8 L</span></button>
 </div>
 <section class="destinations" aria-label="Sorting destinations">
 <div class="shift-status"><p id="feedback" role="status" aria-atomic="true">Twist off the cap, then take the bottle to the drain.</p><button id="next" type="button" hidden>Next item</button><button id="replay" type="button" hidden>Play again</button></div>
-<button type="button" id="metal-target" hidden data-target="metal" class="bin metal"><span class="mouth" aria-hidden="true"></span><span class="bin-body"><span class="placard"><svg viewBox="0 0 42 42" aria-hidden="true"><path d="M13 7h16l2 5v21l-2 4H13l-2-4V12zM11 13h20M11 31h20M18 9h6"/></svg><span class="ja" lang="ja">缶</span><span>METAL CANS</span></span></span></button>
+<button type="button" id="metal-target" hidden data-target="metal" class="bin metal"><span class="mouth" aria-hidden="true"></span><span class="bin-body"><span class="placard"><svg viewBox="0 0 42 42" aria-hidden="true"><path d="M13 7h16l2 5v21l-2 4H13l-2-4V12zM11 13h20M11 31h20M18 9h6"/></svg><span class="ja" lang="ja">空き缶</span><span>EMPTY CANS</span></span></span></button>
 <button type="button" id="burnable-target" hidden data-target="burnable" class="bin burnable"><span class="mouth" aria-hidden="true"></span><span class="bin-body"><span class="placard"><svg viewBox="0 0 42 42" aria-hidden="true"><path d="M21 5c0 9-13 13-13 23a13 13 0 0 0 26 0c0-6-3-10-7-13 0 4-2 6-4 7 1-7-1-12-2-17zM21 26c-2 3-5 4-5 7a5 5 0 0 0 10 0c0-3-3-5-5-7z"/></svg><span class="ja" lang="ja">燃やすごみ</span><span>BURNABLE WASTE</span></span></span></button>
 <button type="button" id="pet-target" hidden data-target="pet" class="bin pet"><span class="mouth" aria-hidden="true"></span><span class="bin-body"><span class="placard"><svg viewBox="0 0 42 42" aria-hidden="true"><path d="M17 5h8v7l4 6v17c0 2-1 3-3 3H16c-2 0-3-1-3-3V18l4-6zM16 9h10M14 23h14M14 30h14"/></svg><span class="ja" lang="ja">ペットボトル</span><span>PET BOTTLES</span></span></span></button>
-<button type="button" id="plastic-target" hidden data-target="plastic" class="bin plastic"><span class="mouth" aria-hidden="true"></span><span class="bin-body"><span class="placard"><svg viewBox="0 0 42 42" aria-hidden="true"><path d="M11 14h20l4 22H7zM16 17V11a5 5 0 0 1 10 0v6M15 27h12"/></svg><span class="ja" lang="ja">プラスチック資源</span><span>PLASTIC PACKAGING</span></span></span></button>
+<button type="button" id="plastic-target" hidden data-target="plastic" class="bin plastic"><span class="mouth" aria-hidden="true"></span><span class="bin-body"><span class="placard"><svg viewBox="0 0 42 42" aria-hidden="true"><path d="M11 14h20l4 22H7zM16 17V11a5 5 0 0 1 10 0v6M15 27h12"/></svg><span class="ja" lang="ja">プラ容器包装</span><span>PLASTIC PACKAGING</span></span></span></button>
 <button type="button" id="drain-target" hidden data-target="drain" class="bin drain-bin"><span class="mouth" aria-hidden="true"></span><span class="bin-body"><span class="placard"><svg viewBox="0 0 42 42" aria-hidden="true"><path d="M21 5c-3 5-10 12-10 19a10 10 0 0 0 20 0c0-7-7-14-10-19zM16 25c0 3 2 5 5 6"/></svg><span class="ja" lang="ja">排水口</span><span>DRAIN</span></span></span></button>
+<button type="button" id="cartons-target" hidden data-target="cartons" class="bin cartons"><span class="mouth" aria-hidden="true"></span><span class="bin-body"><span class="placard"><svg viewBox="0 0 42 42" aria-hidden="true"><path d="M10 14l6-8h12l5 8v23H10zM10 14h23M24 14v23M24 14l4-8"/></svg><span class="ja" lang="ja">紙パック</span><span>PAPER CARTONS</span></span></span></button>
+<button type="button" id="papers-target" hidden data-target="papers" class="bin papers"><span class="mouth" aria-hidden="true"></span><span class="bin-body"><span class="placard"><svg viewBox="0 0 42 42" aria-hidden="true"><path d="M6 9h26v25H6zM32 14h5v20h-5M11 15h16M11 21h6v7h-6zM21 21h6M21 27h6"/></svg><span class="ja" lang="ja">新聞紙</span><span>NEWSPAPERS</span></span></span></button>
+<button type="button" id="cardboard-target" hidden data-target="cardboard" class="bin cardboard"><span class="mouth" aria-hidden="true"></span><span class="bin-body"><span class="placard"><svg viewBox="0 0 42 42" aria-hidden="true"><path d="M5 13l16-8 16 8v17l-16 8-16-8zM5 13l16 8 16-8M21 21v17M14 9l15 8v6"/></svg><span class="ja" lang="ja">段ボール</span><span>CARDBOARD</span></span></span></button>
+<button type="button" id="glass-target" hidden data-target="glass" class="bin glass"><span class="mouth" aria-hidden="true"></span><span class="bin-body"><span class="placard"><svg viewBox="0 0 42 42" aria-hidden="true"><path d="M11 7h20v6H11zM14 13l-4 6v16h22V19l-4-6M15 21v9"/></svg><span class="ja" lang="ja">空きびん</span><span>GLASS</span></span></span></button>
+<button type="button" id="lids-target" hidden data-target="lids" class="bin lids"><span class="mouth" aria-hidden="true"></span><span class="bin-body"><span class="placard"><svg viewBox="0 0 42 42" aria-hidden="true"><path d="M6 19a15 7 0 1 1 30 0a15 7 0 1 1-30 0M6 19v6a15 7 0 0 0 30 0v-6M14 26v4M21 26v6M28 26v4"/></svg><span class="ja" lang="ja">金属製のふた</span><span>METAL LIDS</span></span></span></button>
+<button type="button" id="returnable-target" hidden data-target="returnable" class="bin returnable"><span class="mouth" aria-hidden="true"></span><span class="bin-body"><span class="placard"><svg viewBox="0 0 42 42" aria-hidden="true"><path d="M7 20v16h28V20M4 18h34l-5-11H9zM25 28H14l4-4M14 28l4 4"/></svg><span class="ja" lang="ja">販売店に返却</span><span>STORE RETURN</span></span></span></button>
 </section><footer>分別ルールは自治体によって異なります。 <span>Sorting rules vary by municipality.</span></footer>
 <dialog id="report" aria-labelledby="result">
 <div class="ticket">ゴミ　/　SHIFT REPORT</div>
@@ -44,7 +57,7 @@
 <button id="daily"><span class="medals"></span>Daily challenge <small id="day"></small></button>
 <button id="midori"><span class="medals"></span>Midori Park <small>Sort during a rinse for +200 points</small></button>
 <button id="lab"><span class="medals"></span>District 13 <small>Start stabilizing every item before the 20s pulse</small></button>
-<button id="classic">Classic <small>Three puzzles · no timer</small></button>
+<button id="classic">Classic <small>Eight puzzles · no timer</small></button>
 <button id="friends" hidden>Play together <small>Private rooms · 2–4 players</small></button><button id="theme"></button><button id="resume">Back to work</button>
 </dialog>
 <dialog id="lobby">

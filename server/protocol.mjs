@@ -1,8 +1,8 @@
 import { total } from '../src/shift.ts'
 
 const modes = new Set(['versus', 'coop', 'battle'])
-const pieces = new Set(['can', 'cap', 'label', 'bottle', 'lid', 'rice', 'tray'])
-const destinations = new Set(['metal', 'pet', 'plastic', 'drain', 'burnable'])
+const pieces = new Set(['can', 'cap', 'label', 'bottle', 'lid', 'rice', 'tray','carton','news','box','jar','jarLid','issho','stopper'])
+const destinations = new Set(['metal', 'pet', 'plastic', 'drain', 'burnable','cartons','papers','cardboard','glass','returnable','lids'])
 const roomCode = /^[A-Z2-9]{6}$/
 const tokenFormat = /^[A-Za-z0-9_-]{32}$/
 const object = (data) => Boolean(data && typeof data === 'object' && !Array.isArray(data))

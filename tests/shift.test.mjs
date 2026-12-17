@@ -23,7 +23,8 @@ test('seeded 18-item manifests are balanced and reproduce object conditions', ()
   assert.notDeepEqual(manifest(42), manifest(1557))
   const items = manifest(42)
   assert.equal(new Set(items.map((item) => item.id)).size, 18)
-  for (const level of [0, 1, 2]) assert.equal(items.filter((x) => x.level === level).length, 6)
+  for (let level = 0; level < 8; level++) assert.ok(items.filter((x) => x.level === level).length >= 2)
+  assert.ok(items.filter((x) => x.level === 4 || x.level === 5).every((x) => x.condition === 'standard'))
   assert.equal(items[0].condition, 'standard')
   assert.ok(items.some((item) => item.condition === 'dirty'))
 })
@@ -169,7 +170,20 @@ test('clearing both benches calls the next delivery early and a full run earns t
   let state = startShift(33)
   const clearBench = () => {
     const { id, state: item } = state.benches[state.active]
-    if (item.level === 0) {
+    if (item.level >= 3) {
+      const [piece, bin, lid] = [
+        ['carton', 'cartons'],
+        ['news', 'papers'],
+        ['box', 'cardboard'],
+        ['jar', 'glass', 'jarLid'],
+        ['issho', 'returnable', 'stopper'],
+      ][item.level - 3]
+      if (lid) state = run(state, select(id, lid), drop(id, 'lids'))
+      state = run(state, select(id, piece))
+      if (!['news', 'box'].includes(piece)) state = run(state, drop(id, 'drain'), tick(5))
+      state = run(state, drop(id, bin))
+      assert.ok(state.benches[state.active].state.complete)
+    } else if (item.level === 0) {
       state = run(state, select(id, 'can'), drop(id, 'drain'), tick(5), drop(id, 'metal'))
     } else if (item.level === 1) {
       state = run(
@@ -211,4 +225,14 @@ test('clearing both benches calls the next delivery early and a full run earns t
   const store = softStore()
   persist(state, store)
   assert.deepEqual(restore(store), state)
+})
+
+test('legacy shifts keep their deliveries on retry and get new items on restart', () => {
+  const store = softStore()
+  const legacy = startShift(23, 0, true)
+  delete legacy.original
+  persist(legacy, store)
+  const saved = restore(store)
+  assert.deepEqual(run(saved, { type: 'retry' }), startShift(23, 0, true))
+  assert.deepEqual(run(saved, { type: 'restart', seed: 32 }), startShift(32))
 })

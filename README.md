@@ -8,7 +8,7 @@ Choose any item on the six-slot belt to load a free bench. Select **A** or **B**
 
 Sort 18 objects in three minutes. Play starts on the first move. Load another bench while the shared sink rinses for three seconds, or five for items marked 5s. Rushes begin at 40 and 108 seconds. If the belt cannot accept an arrival, make space within eight seconds or lose a life and a delivery. Three losses end the shift. Every six consecutive successes trigger 12 seconds of double points. Earn stars at 6, 12 and 18 sorted items. Retry repeats the seed, while New shift reshuffles. The music toggle controls an original synthesized chiptune. Switching modes or hiding the tab pauses local simulation.
 
-**Classic** switches to the original three puzzles in order. Each mode saves separately. This phase runs locally with no time limit or online players.
+**Classic** switches to eight puzzles in order. Each mode saves separately. This phase runs locally with no time limit or online players.
 
 ## Sorting guide
 
@@ -19,6 +19,13 @@ Tap a piece and then its destination, drag it there, or use Tab and Enter. Follo
 | 1 | Ramune soda | Rinse the can at the drain and recycle it as metal. |
 | 2 | Green tea | Remove the cap, pour out the tea and rinse. Peel the label. Recycle the cap and label as plastic packaging and the bottle as PET. |
 | 3 | Bento | Lift the lid, remove the leftover rice and rinse the tray. Send the rice to burnable waste and both container parts to plastic packaging. |
+| 4 | Milk carton 牛乳パック | Rinse to flatten it, then sort as Paper Cartons. |
+| 5 | Newspapers 新聞紙 | Sort the tied bundle as Newspapers. |
+| 6 | Cardboard 段ボール | Press the box to flatten it before recycling. |
+| 7 | Jam jar 空きびん | Remove the metal lid, then rinse and recycle the glass. |
+| 8 | Returnable bottle 一升びん | Sort the metal cap separately. Rinse and return this marked bottle to the store. |
+
+The return mark determines the route for this bottle. Size alone does not guarantee that a shop accepts it.
 
 Pouring and rinsing earn 50 points each. Sorting earns 100 per piece. Every three consecutive successes increase the multiplier by one, up to 5×. A wrong destination or blocked removal resets the combo. Selecting a piece earns no points.
 
@@ -80,4 +87,4 @@ The Phase 4A nine-item save and the new timed format have separate keys. The pre
 
 To export the stereo listening version after a build, run `python scripts/render-theme.py` with Playwright, Chromium and FFmpeg available. The output is `dist/Gomi-One-More-Time.mp3`.
 
-For the district browser test, run `python tests/districts.py` with the room server running.
+Run `python tests/phone.py` against the room server to check touch controls and calendar clearance. For the district browser test, run `python tests/districts.py` with the room server running.

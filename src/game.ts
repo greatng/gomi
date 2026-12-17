@@ -1,8 +1,33 @@
 import { award, type Score } from './score.ts'
 
-export type Piece = 'can' | 'cap' | 'label' | 'bottle' | 'lid' | 'rice' | 'tray'
-export type Destination = 'metal' | 'pet' | 'plastic' | 'drain' | 'burnable'
-export type Item = 'can' | 'bottle' | 'bento'
+export type Piece =
+  | 'can'
+  | 'cap'
+  | 'label'
+  | 'bottle'
+  | 'lid'
+  | 'rice'
+  | 'tray'
+  | 'carton'
+  | 'news'
+  | 'box'
+  | 'jar'
+  | 'jarLid'
+  | 'issho'
+  | 'stopper'
+export type Destination =
+  | 'metal'
+  | 'pet'
+  | 'plastic'
+  | 'drain'
+  | 'burnable'
+  | 'cartons'
+  | 'papers'
+  | 'cardboard'
+  | 'glass'
+  | 'returnable'
+  | 'lids'
+export type Item = 'can' | 'bottle' | 'bento' | 'carton' | 'news' | 'box' | 'jar' | 'issho'
 export interface Level {
   item: Item
   title: string
@@ -22,6 +47,16 @@ export const levels: Level[] = [
     title: 'Bento box',
     pieces: ['lid', 'rice', 'tray'],
     bins: ['burnable', 'plastic', 'drain'],
+  },
+  { item: 'carton', title: 'Milk carton', pieces: ['carton'], bins: ['papers', 'cartons', 'drain'] },
+  { item: 'news', title: 'Newspapers', pieces: ['news'], bins: ['papers', 'cardboard', 'cartons'] },
+  { item: 'box', title: 'Cardboard', pieces: ['box'], bins: ['cartons', 'papers', 'cardboard'] },
+  { item: 'jar', title: 'Jam jar', pieces: ['jarLid', 'jar'], bins: ['glass', 'lids', 'drain'] },
+  {
+    item: 'issho',
+    title: '1.8 L bottle',
+    pieces: ['stopper', 'issho'],
+    bins: ['lids', 'returnable', 'drain'],
   },
 ]
 
@@ -59,7 +94,31 @@ interface Rule {
 
 // A dependency means the part must be detached, even if it is still on the bench.
 const rules: Record<Piece, Rule> = {
-  can: { bin: 'metal', instruction: 'Place the rinsed can in Metal.', wash: ['rinse'] },
+  carton: {
+    bin: 'cartons',
+    wash: ['rinse'],
+    instruction: 'Send the clean, flattened carton to Paper Cartons.',
+  },
+  news: { bin: 'papers', instruction: 'Take the bundle to Newspapers.' },
+  box: {
+    bin: 'cardboard',
+    release: 'Press the box to flatten it.',
+    instruction: 'Sort the flattened box as Cardboard.',
+  },
+  jarLid: {
+    bin: 'lids',
+    release: 'Unscrew the metal lid.',
+    instruction: 'Send the metal lid to Metal Lids.',
+  },
+  jar: { bin: 'glass', requires: 'jarLid', wash: ['rinse'], instruction: 'Recycle the clean jar in Glass.' },
+  stopper: { bin: 'lids', release: 'Remove the metal cap.', instruction: 'Send the cap to Metal Lids.' },
+  issho: {
+    bin: 'returnable',
+    requires: 'stopper',
+    wash: ['rinse'],
+    instruction: 'Take this marked 1.8 L bottle to Store Return.',
+  },
+  can: { bin: 'metal', instruction: 'Place the rinsed can in Empty Cans.', wash: ['rinse'] },
   cap: {
     bin: 'plastic',
     instruction: 'The cap goes in Plastic Packaging.',
@@ -134,7 +193,8 @@ function instruction(s: State, p: Piece): string {
   const reason = blocked(s, p)
   if (reason) return reason
   if (nextWash(s, p) === 'pour') return 'Pour out the tea at the drain.'
-  if (nextWash(s, p) === 'rinse') return 'Rinse the ' + p + ' at the drain.'
+  if (nextWash(s, p) === 'rinse')
+    return 'Rinse the ' + (p === 'issho' ? '1.8 L bottle' : p) + ' at the drain.'
   if (p === 'bottle' && attached(s, 'label')) return rules.label.release!
   return rules[p].instruction
 }

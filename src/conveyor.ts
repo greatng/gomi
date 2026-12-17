@@ -16,6 +16,29 @@ const items = [
     design:
       '<path fill="#ac624d" d="M7 14h31l5 6-2 13-6 5H11l-6-5-2-12z"/><path fill="#384638" d="M7 13h28l8 7-5 12H9L3 21z"/><path fill="#e9d8a7" d="M8 15h16l-2 14H10l-4-8z"/><path fill="#ad5544" d="M13 21q2-4 5-1 2 3-2 5-4 0-3-4z"/><path fill="#a4b977" d="m27 16 11 3-3 4-9-1z"/><path fill="#d69b60" d="m26 24 9 1-1 4h-9z"/><path fill="#eff4d1" fill-opacity=".4" d="M7 11h27l8 8-4 12H10L3 21z"/><path fill="none" stroke="#ffecd0" d="M10 15h21"/>',
   },
+  {
+    name: 'Carton',
+    design:
+      '<path d="M10 14l6-8h12l5 8v23H10zM10 14h23M24 14v23M24 14l4-8" fill="#99c6ed" stroke-width="2"/>',
+  },
+  {
+    name: 'Newspapers',
+    design:
+      '<path d="M6 9h26v25H6zM32 14h5v20h-5M11 15h16M11 21h6v7h-6zM21 21h6M21 27h6" fill="#fff6dc" stroke-width="2"/>',
+  },
+  {
+    name: 'Cardboard',
+    design:
+      '<path d="M5 13l16-8 16 8v17l-16 8-16-8zM5 13l16 8 16-8M21 21v17M14 9l15 8v6" fill="#dbac74" stroke-width="2"/>',
+  },
+  {
+    name: 'Jam jar',
+    design: '<path d="M11 7h20v6H11zM14 13l-4 6v16h22V19l-4-6M15 21v9" fill="#ef8383" stroke-width="2"/>',
+  },
+  {
+    name: '1.8 L',
+    design: '<path d="M18 3h8v10l5 8v18H13V21l5-8zM13 24h18v9H13z" fill="#c08342" stroke-width="2"/>',
+  },
 ]
 
 function itemIcon(level: number) {

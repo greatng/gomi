@@ -7,7 +7,10 @@ export const districtNames = { midori: 'Midori Park', lab: 'District 13' }
 
 export function districtRules(district: District) {
   return (previous: Shift, command: Command) => {
-    const event = reduceShift(previous, command)
+    const event = reduceShift(
+      previous,
+      command.type === 'restart' ? { ...command, original: district === 'lab' } : command,
+    )
     const s = event.shift
     if (previous.status !== 'running' || s.status === 'ready' || event.effect === 'blocked') return event
     const park = district === 'midori'
@@ -40,7 +43,7 @@ export function districtRules(district: District) {
 
 export function districtSession(district: District) {
   const key = 'gomi.district.' + district
-  let initial = startShift(newSeed())
+  let initial = startShift(newSeed(), 0, district === 'lab')
   try {
     const saved = JSON.parse(localStorage.getItem(key) ?? 'null')
     if (validShift(saved)) initial = saved
