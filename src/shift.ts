@@ -289,7 +289,10 @@ export function reduceShift(s: Shift, command: Command): Transition {
       benches[active] = {
         id: item.id,
         condition: item.condition,
-        state: initial(item.level, s.best, s.score, s.combo),
+        state: {
+          ...initial(item.level, s.best, s.score, s.combo),
+          ...(['box', 'carton'].includes(levels[item.level].item) ? { preparation: 'raw' as const } : {}),
+        },
       }
       return transition(
         clearWaitingDelivery({

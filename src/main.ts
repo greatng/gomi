@@ -1,3 +1,6 @@
+import { createLessons } from './lessons'
+import { createToolbox } from './toolbox'
+import { requiredTool } from './tools'
 import { multiplayerEnabled } from './features'
 import { districtSession, medals } from './district'
 import { labHint, labSigns } from './lab'
@@ -81,7 +84,16 @@ const scene = createScene(canvas, () => {
   }
 })
 
+const tutor = createLessons(root)
+const toolbox = createToolbox(root, tell, () => busy)
+function teach(review = false) {
+  const level = levels[state.level]
+  if (arcade && (!session.snapshot.benches[session.snapshot.active] || session === rooms?.session)) return
+  if (!review && (state.complete || report.open)) return
+  tutor.show(level.item, level.title, session === lab ? state.level : -1, !!state.preparation, review)
+}
 function loadLevel() {
+  toolbox.reset()
   const { item } = levels[state.level]
   const models = {
     yogurt: makeYogurt,
@@ -101,13 +113,18 @@ function loadLevel() {
   const batch = arcade ? Math.floor((shift.benches[shift.active]?.id ?? 0) / levels.length) : 0
   const design = packaging(item, arcade ? shift.seed : classicSeed, batch)
   model = models[item](scene.render, design)
-  for (const piece of state.loose) model.detach?.(piece, 1)
+  if (!state.preparation) for (const piece of state.loose) model.detach?.(piece, 1)
+  if (item === 'carton' && (state.preparation === 'cut' || state.preparation === 'flat'))
+    model.detach?.('cut', 1)
+  if (state.preparation === 'flat' || (item === 'carton' && !state.preparation && state.washed))
+    model.detach?.(item, 1)
   for (const piece of state.sorted) model.sort(piece)
   if (item === 'bottle' && state.washed > 0) model.drain?.(true, 1)
   if (item !== 'bottle' && state.washed > 0) model.drain?.(false, 1)
   refreshUI()
   scene.setModel(model)
   drawCalendar(item)
+  teach()
 }
 
 function refreshUI() {
@@ -131,6 +148,8 @@ function refreshUI() {
   const washing = shift?.sink && shift.sink.slot === shift.active
   root.querySelector<HTMLElement>('.pieces')!.inert = !!washing
   root.classList.toggle('rinsing', !!washing)
+  const tool = requiredTool(state, levels[state.level].pieces[0])
+  toolbox.update(!!tool, tool)
   canvas.style.visibility = shift && (!shift.benches[shift.active] || state.complete) ? 'hidden' : ''
 }
 
@@ -200,6 +219,7 @@ async function dispatch(action: Action) {
       return true
     }
     if (action.type === 'next' || !bench || bench.state.complete) return false
+    if (action.type === 'select') action = { ...action, tool: toolbox.take() }
     const command: Command = { type: 'move', id: bench.id, action }
     if (session === rooms?.session) {
       if (!(await rooms.move(command))) return false
@@ -234,6 +254,13 @@ async function present(
       loadLevel()
       if (wasKeyboard) ui.focusFirst()
       break
+    case 'press':
+    case 'cut':
+      busy = true
+      sound(effect)
+      await scene.animate(effect === 'cut' ? 330 : 440, (p) => model.detach?.(effect, p))
+      busy = false
+      break
     case 'detach':
       if (updated.selected) {
         const piece = updated.selected
@@ -252,6 +279,7 @@ async function present(
       sound('water')
       await scene.animate(660, (p) => {
         model.drain?.(effect === 'pour', p)
+        if (levels[state.level].item === 'carton' && !state.preparation) model.detach?.('carton', p)
         const outlet = model.anchors.outlet
         if (outlet && session !== lab) ui.flow(effect, scene.point(outlet()), p)
       })
@@ -373,6 +401,8 @@ mode.onclick = () => {
     if (session === rooms?.session) rooms.open()
     else {
       updatePass()
+      root.querySelector<HTMLElement>('#guide')!.hidden =
+        arcade && !session.snapshot.benches[session.snapshot.active]
       menu.showModal()
     }
   }
@@ -380,6 +410,10 @@ mode.onclick = () => {
 root.querySelector<HTMLElement>('#day')!.textContent = daily.date + ' · UTC'
 for (const key of ['classic', 'daily', 'arcade', 'midori', 'lab'])
   root.querySelector<HTMLElement>('#' + key)!.onclick = () => switchMode(key)
+root.querySelector<HTMLElement>('#guide')!.onclick = () => {
+  menu.close()
+  teach(true)
+}
 root.querySelector<HTMLElement>('#resume')!.onclick = () => menu.close()
 root.querySelector<HTMLElement>('#share')!.onclick = () =>
   copyResult(session.snapshot, session === daily.session ? daily.date : district())
@@ -389,6 +423,7 @@ const clock = setInterval(() => {
   if (
     session !== rooms?.session &&
     !menu.open &&
+    !tutor.dialog.open &&
     !root.querySelector<HTMLDialogElement>('#lobby')!.open &&
     !document.hidden &&
     arcade &&

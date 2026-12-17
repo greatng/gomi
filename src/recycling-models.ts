@@ -216,6 +216,15 @@ export function makeCarton(redraw: () => void, design: Design): Model {
     anchors: { carton: anchor(carton, 0, 1.12, 0.57), outlet: anchor(carton, 0.04, 3.17, 0.23) },
     drain(_, progress) {
       rinse(carton, -0.19, -0.1, progress)
+    },
+    detach(piece, progress) {
+      if (piece === 'cut') {
+        roof.rotation.z = -0.78 + 0.78 * progress
+        other.rotation.z = 0.78 - 0.78 * progress
+        roof.position.x = 0.37 + 0.53 * progress
+        other.position.x = -0.37 - 0.53 * progress
+        return
+      }
       carton.scale.z = 1 - 0.89 * progress
       carton.scale.x = 1 + 0.27 * progress
     },

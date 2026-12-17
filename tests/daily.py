@@ -11,6 +11,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,direct
     page.set_default_timeout(4000)
     page.add_init_script("""const timer = window.setInterval;
     window.setInterval = (fn,ms) => ms === 1000 ? (window.advance=fn, -1) : timer(fn,ms)""")
+    page.add_locator_handler(page.locator('#lesson[open]'), lambda: page.click('#lesson button'))
     page.goto(f'http://127.0.0.1:{server.server_port}/Gomi.html')
     for id in ['mode','daily','can-control','drain-target']:
         page.click('#'+id)

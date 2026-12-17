@@ -10,6 +10,10 @@ Sort 18 objects in three minutes. Play starts on the first move. Load another be
 
 **Classic** switches to eleven puzzles in order. Each mode saves separately. This phase runs locally with no time limit or online players.
 
+## Tools and tutorials
+
+A short guide pauses the clock when you first encounter an item. Choose **Menu → Review this item** to read it again. Classic handles carton preparation automatically and flattens boxes with a tap. In timed shifts, rinse the carton first, choose **Scissors** (1) and tap the carton, then choose **Press** (2) and tap again. Cardboard only needs the press. Tap the selected tool again to cancel. Each use returns you to hands. Preparation stays with its bench.
+
 ## Sorting guide
 
 Tap a piece and then its destination, drag it there, or use Tab and Enter. Follow the Tuesday collection card and the hint above the bins. The red 済 stamp marks each completed level.
@@ -19,9 +23,9 @@ Tap a piece and then its destination, drag it there, or use Tab and Enter. Follo
 | 1 | Ramune soda | Rinse the can at the sink and recycle it as metal. |
 | 2 | Bottled tea | Remove the cap, pour out the tea and rinse. Peel the label. Recycle the cap and label as plastic packaging and the bottle as PET. |
 | 3 | Bento | Lift the lid, remove the leftover rice and rinse the tray. Send the rice to burnable waste and both container parts to plastic packaging. |
-| 4 | Milk carton 牛乳パック | Rinse to flatten it, then sort as Paper Cartons. |
+| 4 | Milk carton 牛乳パック | Rinse, cut and flatten it, then sort as Paper Cartons. |
 | 5 | Newspapers 新聞紙 | Sort the tied bundle as Newspapers. |
-| 6 | Cardboard 段ボール | Press the box to flatten it before recycling. |
+| 6 | Cardboard 段ボール | Flatten the box before recycling. |
 | 7 | Jam jar 空きびん | Remove the metal lid, then rinse and recycle the glass. |
 | 8 | Returnable bottle 一升びん | Sort the metal cap separately. Rinse and return this marked bottle to the store. |
 | 9 | Yogurt ヨーグルト | Peel off the laminated lid for burnable waste, then rinse and sort the plastic cup. |

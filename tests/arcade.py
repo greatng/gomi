@@ -75,6 +75,12 @@ def run(page):
                 'bottle-control', 'drain-target', 'drain-target')
             dest = 'pet-target'
         seconds(5)
+        if dest=='cartons-target':
+            page.tap('[data-tool="scissors"]')
+            tap('carton-control')
+        if dest in ['cartons-target','cardboard-target']:
+            page.tap('[data-tool="press"]')
+            tap('carton-control' if dest=='cartons-target' else 'box-control')
         tap(dest)
         expect(page.locator('#shift-progress')).to_have_text(f'{count}/18 sorted')
     best = page.locator('#score').inner_text()
@@ -99,6 +105,7 @@ if __name__ == '__main__':
         page.set_default_timeout(3500)
         page.add_init_script("""const timer = window.setInterval;
         window.setInterval = (fn,ms) => ms === 1000 ? (window.advance=fn, -1) : timer(fn,ms)""")
+        page.add_locator_handler(page.locator('#lesson[open]'), lambda: page.click('#lesson button'))
         page.goto(f'http://127.0.0.1:{server.server_port}/Gomi.html')
         run(page)
         browser.close()

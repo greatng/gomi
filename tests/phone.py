@@ -7,8 +7,10 @@ with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path=which('chromium'),args=['--enable-unsafe-swiftshader'])
     page=browser.new_page(has_touch=True,is_mobile=True,reduced_motion='reduce',device_scale_factor=2)
     page.set_default_timeout(4000)
+    page.add_locator_handler(page.locator('#lesson[open]'), lambda: page.click('#lesson button'))
     page.goto(os.getenv('ROOM_URL','http://127.0.0.1:4173/'))
     def check_clearance():
+        if page.locator('#lesson').is_visible(): page.tap('#lesson button')
         for w,h in [(915,412),(320,568),(384,824),(412,915)]:
             page.set_viewport_size(dict(width=w,height=h))
             page.wait_for_timeout(200)

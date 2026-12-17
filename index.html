@@ -82,6 +82,14 @@
 <div class="choices"><button id="retry">Retry</button><button id="fresh">New shift</button></div>
 <button id="share">Copy result</button>
 </dialog>
+<div id="toolbox" role="group" aria-label="Tools" hidden>
+<strong lang="ja">道具</strong>
+<button data-tool="scissors" aria-pressed="false" aria-keyshortcuts="1"><svg viewBox="0 0 24 24"><path fill="#bedada" d="M4 1h3v4h3v4h4V5h3V1h3v6h-3v4h-3v4h3v3h-5v-4h-2v4H7v-4h3v-3H7V7H4Z"/><path fill="#ef8065" fill-rule="evenodd" d="M2 15h8v8H2zm2 2v4h4v-4zm10-2h8v8h-8zm2 2v4h4v-4z"/></svg>Scissors</button>
+<button data-tool="press" aria-pressed="false" aria-keyshortcuts="2"><svg viewBox="0 0 24 24"><path fill="#95babd" d="M2 2h20v21H2zm3 4v14h14V6z" fill-rule="evenodd"/><path fill="#ecad51" d="M10 5h4v5h4v4H6v-4h4zM6 17h12v2H6z"/></svg>Press</button>
+</div>
+<dialog id="lesson" aria-labelledby="lesson-title"><form method="dialog">
+<small>分別ガイド · SORTING GUIDE</small><h2 id="lesson-title"></h2><ol></ol>
+<button autofocus>Got it</button></form></dialog>
 <dialog id="menu">
 <div class="ticket">ゴミ　 /　 WORKER PASS</div>
 <h2>Choose a shift</h2>
@@ -89,8 +97,8 @@
 <button id="daily"><span class="medals"></span>Daily challenge <small id="day"></small></button>
 <button id="midori"><span class="medals"></span>Midori Park <small>Sort during a rinse for +200 points</small></button>
 <button id="lab"><span class="medals"></span>District 13 <small>Start stabilizing every item before the 20s pulse</small></button>
-<button id="classic">Classic <small>Eight puzzles · no timer</small></button>
-<button id="friends" hidden>Play together <small>Private rooms · 2–4 players</small></button><button id="theme"></button><button id="resume">Back to work</button>
+<button id="classic">Classic <small>Eleven puzzles · no timer</small></button>
+<button id="friends" hidden>Play together <small>Private rooms · 2–4 players</small></button><button id="theme"></button><button id="guide">Review this item</button><button id="resume">Back to work</button>
 </dialog>
 <dialog id="lobby">
 <div class="ticket">ゴミ　 /　 PLAY TOGETHER</div>

@@ -1,3 +1,4 @@
+import { requiredTool, toolHint, type Tool, type Preparation } from './tools.ts'
 import { award, type Score } from './score.ts'
 
 export type Piece =
@@ -76,6 +77,7 @@ export const levels: Level[] = [
 ]
 
 export interface State extends Score {
+  preparation?: Preparation
   level: number
   startScore: number
   startCombo: number
@@ -87,7 +89,7 @@ export interface State extends Score {
 }
 
 export type Action =
-  | { type: 'select'; piece: Piece }
+  | { type: 'select'; piece: Piece; tool?: Tool }
   | { type: 'drop'; target: Destination }
   | { type: 'next' }
   | { type: 'replay' }
@@ -95,7 +97,7 @@ export type Action =
 interface Result {
   state: State
   message: string
-  effect: 'detach' | 'select' | 'wrong' | 'pour' | 'rinse' | 'sort' | 'start'
+  effect: 'cut' | 'press' | 'detach' | 'select' | 'wrong' | 'pour' | 'rinse' | 'sort' | 'start'
 }
 
 type Wash = 'pour' | 'rinse'
@@ -236,8 +238,7 @@ function instruction(s: State, p: Piece): string {
   const reason = blocked(s, p)
   if (reason) return reason
   if (nextWash(s, p) === 'pour') return 'Pour out the tea at the sink.'
-  if (nextWash(s, p) === 'rinse')
-    return 'Rinse the ' + (p === 'issho' ? '1.8 L bottle' : p) + ' at the sink.'
+  if (nextWash(s, p) === 'rinse') return 'Rinse the ' + (p === 'issho' ? '1.8 L bottle' : p) + ' at the sink.'
   if (p === 'bottle' && attached(s, 'label')) return rules.label.release!
   return rules[p].instruction
 }
@@ -245,6 +246,8 @@ function instruction(s: State, p: Piece): string {
 export function hint(s: State): string {
   if (s.complete)
     return s.level === levels.length - 1 ? 'Shift complete! ' + s.score + ' pts' : 'Sorting complete!'
+  const tool = requiredTool(s, levels[s.level].pieces[0])
+  if (tool) return toolHint(tool)
   if (s.selected) return instruction(s, s.selected)
   const piece = levels[s.level].pieces.find((p) => !s.sorted.includes(p))!
   return (attached(s, piece) && rules[piece].release) || instruction(s, piece)
@@ -252,7 +255,7 @@ export function hint(s: State): string {
 
 export function suggested(s: State): Destination | null {
   const p = s.selected
-  if (!p || blocked(s, p)) return null
+  if (!p || blocked(s, p) || requiredTool(s, p)) return null
   if (nextWash(s, p)) return 'drain'
   if (p === 'bottle' && attached(s, 'label')) return null
   return rules[p].bin
@@ -280,6 +283,16 @@ export function step(s: State, action: Action): Result {
   if (action.type === 'select') {
     const p = action.piece
     if (!level.pieces.includes(p) || s.sorted.includes(p)) return result(s, 'select')
+    const tool = requiredTool(s, p)
+    if (action.tool) {
+      if (!tool || tool !== action.tool) return result(s, 'select', hint(s))
+      const cut = tool === 'scissors'
+      return result(
+        { ...s, selected: p, preparation: cut ? 'cut' : 'flat', loose: [p] },
+        cut ? 'cut' : 'press',
+      )
+    }
+    if (tool) return result({ ...s, selected: p }, 'select', toolHint(tool))
     if (rules[p].release && attached(s, p)) {
       const reason = blocked(s, p)
       if (reason) return wrong(reason)
@@ -290,6 +303,8 @@ export function step(s: State, action: Action): Result {
 
   const p = s.selected
   if (!p) return result(s, 'select', 'Select a piece first, or drag it to a destination.')
+  const tool = requiredTool(s, p)
+  if (tool) return result(s, 'select', toolHint(tool))
   if (action.target !== suggested(s)) return wrong(instruction(s, p))
   const wash = nextWash(s, p)
   if (wash) return result(award({ ...s, washed: s.washed + 1 }, 50), wash)

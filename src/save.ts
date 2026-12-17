@@ -14,6 +14,13 @@ export function valid(s: State): boolean {
   const level = levels[s.level]
   if (!level || s.best < s.score || s.score < s.startScore || s.washed > washCount(level)) return false
   if (!Array.isArray(s.sorted) || !Array.isArray(s.loose)) return false
+  if (s.preparation !== undefined) {
+    if (!['raw', 'cut', 'flat'].includes(s.preparation) || !['box', 'carton'].includes(level.item))
+      return false
+    if (s.preparation === 'cut' && level.item !== 'carton') return false
+    if (s.preparation !== 'raw' && level.item === 'carton' && !s.washed) return false
+    if (s.complete && s.preparation !== 'flat') return false
+  }
   const pieces = [...s.sorted, ...s.loose]
   return (
     pieces.every((p) => level.pieces.includes(p)) &&

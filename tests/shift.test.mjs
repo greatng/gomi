@@ -184,6 +184,9 @@ test('clearing both benches calls the next delivery early and a full run earns t
       if (lid) state = run(state, select(id, lid), drop(id, lidBin))
       state = run(state, select(id, piece))
       if (!['news', 'box', 'crumbs'].includes(piece)) state = run(state, drop(id, 'drain'), tick(5))
+      if (piece === 'carton') state = run(state, move(id, { type: 'select', piece, tool: 'scissors' }))
+      if (['box', 'carton'].includes(piece))
+        state = run(state, move(id, { type: 'select', piece, tool: 'press' }))
       state = run(state, drop(id, bin))
       assert.ok(state.benches[state.active].state.complete)
     } else if (item.level === 0) {
@@ -248,4 +251,18 @@ test('existing eight-item shifts retain their lineup until a new shift starts', 
   const restored = restore(store)
   assert.deepEqual(run(restored, { type: 'retry' }), startShift(133, 0, false, true))
   assert.deepEqual(run(restored, { type: 'restart', seed: 1 }), startShift(1))
+})
+
+test('carton tools require a rinse, survive focus changes and cannot be skipped', () => {
+  const use = (tool) => move(3, { type: 'select', piece: 'carton', tool })
+  let s = run(startShift(42), pick(3), use('scissors'))
+  assert.equal(s.benches[1].state.preparation, 'raw')
+  s = run(s, select(3, 'carton'), drop(3, 'drain'), tick(5), use('press'), drop(3, 'cartons'))
+  assert.equal(s.done, 0)
+  assert.equal(s.combo, 1)
+  s = run(s, use('scissors'), focus(0), focus(1), drop(3, 'cartons'))
+  assert.equal(s.benches[1].state.preparation, 'cut')
+  assert.equal(s.done, 0)
+  s = run(s, use('press'), drop(3, 'cartons'))
+  assert.equal(s.done, 1)
 })

@@ -9,6 +9,7 @@ with sync_playwright() as pw:
     page.set_default_timeout(4500)
     page.add_init_script("""const timer=window.setInterval;
     window.setInterval=(fn,ms)=>ms===1000?(window.advance=fn,-1):timer(fn,ms)""")
+    page.add_locator_handler(page.locator('#lesson[open]'), lambda: page.click('#lesson button'))
     page.goto(environ.get('ROOM_URL','http://127.0.0.1:4173/'))
     errors=[]
     page.on('pageerror', lambda e:errors.append(str(e)))
