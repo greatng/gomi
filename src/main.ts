@@ -15,17 +15,22 @@ import { prompt, type Command, type Transition } from './shift'
 import { newSeed, persist, restore } from './arcade-save'
 import './style.css'
 import './arcade.css'
+import { dailyChallenge, copyResult } from './daily'
 import { arcadeUI } from './arcade-ui'
 
 const root = document.querySelector('main')!
 const canvas = document.querySelector<HTMLCanvasElement>('#scene')!
 const ui = createUI(root)
 const statusPanel = arcadeUI(root)
-const session: GameSession = localSession(restore())
+const solo = localSession(restore())
+const daily = dailyChallenge()
+let session: GameSession = solo
 persist(session.snapshot)
 let arcade = true
 try {
-  arcade = localStorage.getItem('gomi.mode') !== 'classic'
+  const lastMode=localStorage.getItem('gomi.mode')
+  arcade=lastMode!=='classic'
+  if(lastMode==='daily') session=daily.session
 } catch {}
 const mode = root.querySelector<HTMLButtonElement>('#mode')!
 const conveyor = createConveyor(
@@ -62,6 +67,12 @@ function refreshUI() {
   conveyor(shift)
   ui.update(state, shift)
   statusPanel(shift)
+  const isDaily=session===daily.session
+  if(isDaily) root.querySelector('#level')!.textContent='Daily'
+  root.querySelector('#fresh')!.textContent=isDaily?'Arcade':'New shift'
+  root.querySelector('#retry')!.textContent=isDaily?'Practice':'Retry'
+  if(isDaily && shift && (shift.status==='won'||shift.status==='lost'))
+    root.querySelector('#summary')!.textContent=daily.summary(shift)
   if (!shift) root.querySelector('#drain-target .placard span:last-child')!.textContent = 'DRAIN'
   const washing = shift?.sink && shift.sink.slot === shift.active
   root.querySelector<HTMLElement>('.pieces')!.inert = !!washing
@@ -72,8 +83,8 @@ function refreshUI() {
 function showBench() {
   const s = session.snapshot
   state = arcade ? (s.benches[s.active]?.state ?? initial(0, s.best, s.score, s.combo)) : classic
-  mode.textContent = arcade ? 'Classic' : 'Arcade'
-  mode.setAttribute('aria-label', 'Switch to ' + mode.textContent)
+  mode.textContent = 'Menu'
+  mode.setAttribute('aria-label','Choose a shift')
   loadLevel()
   ui.tell(arcade ? prompt(s) : hint(state))
 }
@@ -85,8 +96,7 @@ function send(command: Command) {
 // Keep animation promises outside the simulation. A drag waits for detachment before dropping.
 let ticking = false
 let presentation: Promise<boolean> = Promise.resolve(false)
-session.subscribe(({ shift, effect, message, target }) => {
-  persist(shift)
+function receive({shift,effect,message,target}:Transition) {
   if (ticking) {
     const bench = shift.benches[shift.active]
     if (bench) state = bench.state
@@ -112,7 +122,9 @@ session.subscribe(({ shift, effect, message, target }) => {
   }
   const active = shift.benches[shift.active]!
   presentation = present(active.state, effect, message, target)
-})
+}
+solo.subscribe(t=>{persist(t.shift); if(session===solo)receive(t)})
+daily.session.subscribe(t=>{if(session===daily.session)receive(t)})
 
 async function dispatch(action: Action) {
   if (busy) return false
@@ -226,17 +238,24 @@ ui.replay.addEventListener('click', () => {
   void dispatch({ type: 'replay' })
 })
 
-mode.addEventListener('click', () => {
-  if (busy) return
-  arcade = !arcade
-  try {
-    localStorage.setItem('gomi.mode', arcade ? 'arcade' : 'classic')
-  } catch {}
+const menu=root.querySelector<HTMLDialogElement>('#menu')!
+const report=root.querySelector<HTMLDialogElement>('#report')!
+function switchMode(name:string) {
+  menu.close()
+  report.close()
+  arcade=name!=='classic'
+  session=name==='daily'?daily.session:solo
+  try {localStorage.setItem('gomi.mode',name)}catch{}
   showBench()
-})
+}
+mode.onclick=()=>{if(!busy) menu.showModal()}
+root.querySelector<HTMLElement>('#day')!.textContent=daily.date+' · UTC'
+for (const key of ['classic','daily','arcade']) root.querySelector<HTMLElement>('#'+key)!.onclick=()=>switchMode(key)
+root.querySelector<HTMLElement>('#resume')!.onclick=()=>menu.close()
+root.querySelector<HTMLElement>('#share')!.onclick=()=>copyResult(session.snapshot,session===daily.session?daily.date:'Arcade')
 showBench()
 const clock = setInterval(() => {
-  if (!document.hidden && arcade && session.snapshot.status === 'running') {
+  if (!menu.open && !document.hidden && arcade && session.snapshot.status === 'running') {
     ticking = true
     try {
       session.dispatch({ type: 'tick', seconds: 1 })
@@ -246,7 +265,7 @@ const clock = setInterval(() => {
   }
 }, 1000)
 root.querySelector('#retry')!.addEventListener('click', () => send({ type: 'retry' }))
-root.querySelector('#fresh')!.addEventListener('click', () => send({ type: 'restart', seed: newSeed() }))
+root.querySelector('#fresh')!.addEventListener('click', () => session===daily.session ? switchMode('arcade') : send({ type: 'restart', seed: newSeed() }))
 window.addEventListener('pagehide', (event) => {
   if (!event.persisted) {
     clearInterval(clock)

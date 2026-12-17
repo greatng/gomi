@@ -40,3 +40,10 @@
 .rinsing .piece{visibility:hidden}
 .rinsing .bottle:not(.flight){filter:drop-shadow(0 0 10px #72dce4)}
 .rinsing .drain-bin .mouth:after{background:#247f99}
+#menu,#lobby{color:var(--ink);background:var(--paper);border:3px solid;border-radius:8px;text-align:center;padding:20px;box-shadow:6px 8px var(--ink);width:min(325px,80vw);max-height:80dvh}
+#menu::backdrop,#lobby::backdrop{background:#102633aa}
+#menu button,#lobby button{display:block;width:100%;background:#c6dfca;color:var(--ink);border:2px solid;border-radius:5px;padding:10px;font:bold 15px system-ui;margin:8px auto;cursor:pointer;min-height:44px}
+#menu button:hover,#lobby button:hover{background:#f3cb76}
+#menu small{display:block;font-size:12px;font-weight:500}
+#menu #resume,#lobby #leave{background:transparent}
+#report #share{margin-top:12px;width:100%}

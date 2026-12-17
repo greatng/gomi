@@ -15,7 +15,7 @@ function integer(value: number, min: number, max = Number.MAX_SAFE_INTEGER) {
   return Number.isSafeInteger(value) && value >= min && value <= max
 }
 
-function validShift(s: Shift) {
+export function validShift(s: Shift) {
   if (
     !s ||
     s.total !== total ||
