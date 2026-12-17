@@ -1,0 +1,43 @@
+"""Run after npm run standalone with Python Playwright and Chromium installed."""
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from shutil import which
+from threading import Thread
+
+from playwright.sync_api import expect, sync_playwright
+
+
+def play(page):
+    def press(*ids):
+        for key in ids:
+            page.locator('#' + key).press('Enter')
+
+    stamp = page.locator('#completion-stamp')
+    press('bottle-control', 'drain-target')
+    expect(page.locator('#feedback')).to_contain_text('cap')
+    press('cap-control', 'pet-target')
+    expect(page.locator('#feedback')).to_contain_text('Plastic')
+    press('label-control', 'bottle-control', 'drain-target', 'pet-target')
+    expect(page.locator('#feedback')).to_contain_text('Rinse')
+    press('drain-target', 'pet-target')
+    expect(stamp).to_be_hidden()
+    expect(page.locator('#bottle-control')).to_be_hidden()
+    press('cap-control', 'plastic-target', 'label-control', 'plastic-target')
+    expect(stamp).to_be_visible()
+    press('replay')
+    expect(stamp).to_be_hidden()
+    for part in ['cap', 'label', 'bottle']:
+        expect(page.locator('#' + part + '-control')).to_be_visible()
+
+
+if __name__ == '__main__':
+    files = partial(SimpleHTTPRequestHandler, directory='dist')
+    with ThreadingHTTPServer(('127.0.0.1', 0), files) as server, sync_playwright() as pw:
+        Thread(target=server.serve_forever, daemon=True).start()
+        browser = pw.chromium.launch(executable_path=which('chromium'), args=['--enable-unsafe-swiftshader'])
+        page = browser.new_page(reduced_motion='reduce', viewport={'width': 360, 'height': 800})
+        page.goto(f'http://127.0.0.1:{server.server_port}/Gomi.html')
+        play(page)
+        browser.close()
+        server.shutdown()

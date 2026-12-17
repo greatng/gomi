@@ -4,12 +4,18 @@
 <body>
 <main aria-label="Gomi neighborhood recycling station">
 <div class="station" aria-hidden="true"><div class="roof"></div><div class="window"><i></i></div><div class="tiles"></div><div class="rail"></div><div class="counter"></div><div class="drain"><i></i><i></i><i></i><i></i><i></i></div><div class="counter-edge"></div></div>
-<header><div class="brand"><h1>GOMI<span lang="ja">ゴミ</span></h1><p>NEIGHBORHOOD COLLECTION STATION</p></div><div class="calendar"><canvas id="calendar" width="420" height="370" role="img" aria-label="Collection calendar: Tuesday, PET bottles"></canvas></div></header>
-<div class="bottle" role="img" aria-label="A capped, partly full green tea PET bottle with a green label"><canvas id="scene"></canvas></div>
+<header><div class="brand"><h1>GOMI<span lang="ja">ゴミ</span></h1><p>NEIGHBORHOOD COLLECTION STATION</p></div><div class="calendar"><canvas id="calendar" width="420" height="370" role="img" aria-label="Collection calendar: Tuesday, PET bottles"></canvas><span id="completion-stamp" lang="ja" aria-hidden="true" hidden>済</span></div></header>
+<div class="bottle" aria-hidden="true"><canvas id="scene"></canvas></div>
+<div class="pieces" aria-label="Bottle pieces">
+<button type="button" class="piece" id="cap-control" data-piece="cap" aria-label="Twist off the cap" aria-pressed="false"><span>CAP</span></button>
+<button type="button" class="piece" id="label-control" data-piece="label" aria-label="Peel off the label" aria-pressed="false"><span>LABEL</span></button>
+<button type="button" class="piece" id="bottle-control" data-piece="bottle" aria-label="Select the bottle" aria-pressed="false"><span>BOTTLE</span></button>
+</div>
 <section class="destinations" aria-label="Sorting destinations">
-<article class="bin pet"><div class="mouth" aria-hidden="true"></div><div class="bin-body"><div class="placard"><svg viewBox="0 0 42 42" aria-hidden="true"><path d="M17 5h8v7l4 6v17c0 2-1 3-3 3H16c-2 0-3-1-3-3V18l4-6zM16 9h10M14 23h14M14 30h14"/></svg><p lang="ja">ペットボトル</p><span>PET BOTTLES</span></div></div></article>
-<article class="bin plastic"><div class="mouth" aria-hidden="true"></div><div class="bin-body"><div class="placard"><svg viewBox="0 0 42 42" aria-hidden="true"><path d="M11 14h20l4 22H7zM16 17V11a5 5 0 0 1 10 0v6M15 27h12"/></svg><p lang="ja">プラスチック資源</p><span>PLASTIC PACKAGING</span></div></div></article>
-<article class="bin drain-bin"><div class="mouth" aria-hidden="true"></div><div class="bin-body"><div class="placard"><svg viewBox="0 0 42 42" aria-hidden="true"><path d="M21 5c-3 5-10 12-10 19a10 10 0 0 0 20 0c0-7-7-14-10-19zM16 25c0 3 2 5 5 6"/></svg><p lang="ja">排水口</p><span>DRAIN</span></div></div></article>
+<div class="shift-status"><p id="feedback" role="status" aria-atomic="true">Twist off the cap, then take the bottle to the drain.</p><button id="replay" type="button" hidden>Play again</button></div>
+<button type="button" id="pet-target" data-target="pet" class="bin pet"><span class="mouth" aria-hidden="true"></span><span class="bin-body"><span class="placard"><svg viewBox="0 0 42 42" aria-hidden="true"><path d="M17 5h8v7l4 6v17c0 2-1 3-3 3H16c-2 0-3-1-3-3V18l4-6zM16 9h10M14 23h14M14 30h14"/></svg><span class="ja" lang="ja">ペットボトル</span><span>PET BOTTLES</span></span></span></button>
+<button type="button" id="plastic-target" data-target="plastic" class="bin plastic"><span class="mouth" aria-hidden="true"></span><span class="bin-body"><span class="placard"><svg viewBox="0 0 42 42" aria-hidden="true"><path d="M11 14h20l4 22H7zM16 17V11a5 5 0 0 1 10 0v6M15 27h12"/></svg><span class="ja" lang="ja">プラスチック資源</span><span>PLASTIC PACKAGING</span></span></span></button>
+<button type="button" id="drain-target" data-target="drain" class="bin drain-bin"><span class="mouth" aria-hidden="true"></span><span class="bin-body"><span class="placard"><svg viewBox="0 0 42 42" aria-hidden="true"><path d="M21 5c-3 5-10 12-10 19a10 10 0 0 0 20 0c0-7-7-14-10-19zM16 25c0 3 2 5 5 6"/></svg><span class="ja" lang="ja">排水口</span><span>DRAIN</span></span></span></button>
 </section><footer>分別ルールは自治体によって異なります。 <span>Sorting rules vary by municipality.</span></footer>
 </main><script type="module" src="/src/main.ts"></script>
 </body>
