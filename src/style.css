@@ -1,0 +1,56 @@
+@font-face{font-family:DotGothic;src:url('../resources/dotgothic16-subset.woff2') format('woff2');font-display:swap}
+:root{font-family:system-ui,sans-serif;color:#243749;background:#243749;--ink:#243749;--paper:#fff6dc}
+*{box-sizing:border-box}body{margin:0}main{height:100svh;min-height:540px;position:relative;isolation:isolate;overflow:hidden;background:#d8d1a9}
+.station,.station>div{position:absolute}.station{inset:0;z-index:-2;background:linear-gradient(111deg,#f3eaba 0 24%,#e1deb2 24% 55%,#b7c39c 55% 100%)}
+.roof{inset:0 0 auto;height:10%;border-bottom:5px solid #526052;background:repeating-linear-gradient(90deg,#899478 0 14%,#5c6e5b 14.1% 14.6%,#a7a68a 14.7% 15%);box-shadow:0 9px #344f4930}
+.window{left:5%;top:18%;width:32%;height:33%;border:6px solid #587260;border-radius:4px;background:linear-gradient(160deg,#dce2b1 0 47%,#9bac77 48% 56%,#6f8b60 57% 73%,#879e6d 74%);box-shadow:5px 9px 0 #5666586a,inset 0 0 0 5px #a2aa88;overflow:hidden}
+.window::before,.window::after{content:"";position:absolute;inset:0;background:linear-gradient(151deg,transparent 38%,#fffae14d 39% 47%,transparent 48% 55%,#fffae144 56% 61%,transparent 62%)}
+.window::after{background:linear-gradient(90deg,transparent 48%,#587260 48% 51%,transparent 51%),linear-gradient(0deg,transparent 46%,#587260 46% 50%,transparent 50%)}
+.window i{position:absolute;width:110%;height:40%;bottom:-9%;left:-5%;background:#5e7f60;clip-path:polygon(0 42%,13% 8%,20% 29%,35% 5%,46% 42%,54% 27%,62% 46%,77% 0%,90% 33%,100% 15%,100% 100%,0 100%)}
+.tiles{inset:31% 0 35%;background:repeating-linear-gradient(90deg,transparent 0 calc(9vw - 2px),#546b4c38 calc(9vw - 2px) 9vw),repeating-linear-gradient(0deg,#f1e9cc22 0 calc(6vh - 2px),#546b4c38 calc(6vh - 2px) 6vh);z-index:-1}
+.rail{top:54%;width:100%;height:2%;background:#9ea685;border-block:2px solid #526858}
+.counter{inset:56% -6% 19%;border-top:4px solid #465f62;background:repeating-linear-gradient(104deg,#d9f1ed38 0 1px,transparent 1px 160px),linear-gradient(170deg,#afc9c6,#7ba7ae 85%);transform:perspective(500px) rotateX(15deg);transform-origin:bottom}
+.counter-edge{top:78%;bottom:0;width:100%;border-top:7px solid #46676c;background:repeating-linear-gradient(90deg,#4c686a 0 24%,#415d5e 24% 24.5%,#77908a 24.5% 25%);box-shadow:inset 0 14px #1d393d46}
+.drain{z-index:1;right:14%;top:63%;width:10%;height:5%;display:flex;align-items:center;justify-content:center;gap:7%;border:3px solid #445e60;border-radius:50%;background:#829898;box-shadow:0 5px #54777d;transform:rotate(-6deg)}
+.drain i{width:5%;height:55%;border-radius:4px;background:#354e56}
+header{position:absolute;inset:4% 5% auto;display:flex;justify-content:space-between;align-items:flex-start;z-index:2;pointer-events:none}
+.brand{padding:.65rem 1.15rem .8rem;background:var(--paper);border:2px solid var(--ink);box-shadow:5px 5px #243749;transform:rotate(-2deg)}
+h1{font-size:clamp(2rem,6.5vw,6.7rem);margin:0;line-height:.87;letter-spacing:-.065em;font-weight:950}
+h1 span{font: .48em DotGothic,sans-serif;margin-left:.27em;color:#326442;letter-spacing:0}
+.brand p{margin:.55rem 0 0;font-weight:800;font-size:clamp(.46rem,1vw,.83rem);letter-spacing:.11em}
+.calendar{margin-top:2vh;width:clamp(110px,17vw,230px);transform:rotate(4deg);filter:drop-shadow(5px 8px 0 #39423865)}
+.calendar canvas,.bottle canvas{width:100%;height:100%;display:block}
+.bottle{position:absolute;top:7%;bottom:24%;left:50%;width:min(55vw,690px);transform:translateX(-50%);pointer-events:none}
+.destinations{position:absolute;inset:auto 10% 7%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4%;align-items:end}
+.bin{--side:#547c7b;--front:#96b7ac;--rim:#b1cac0;position:relative;filter:drop-shadow(7px 9px 0 #213c3d66)}
+.plastic{--side:#9a743c;--front:#cfad67;--rim:#e9cc89}
+.drain-bin{--side:#8b6051;--front:#ba8874;--rim:#d1a08c}
+.mouth{height:clamp(25px,4.8vh,45px);border:3px solid var(--ink);border-radius:24px 24px 7px 7px;background:var(--rim);position:relative;z-index:1}
+.mouth::after{content:"";position:absolute;inset:19% 13% 25%;border:2px solid var(--ink);border-radius:50%;background:#293b42;box-shadow:inset 0 4px #182b31}
+.plastic .mouth{border-radius:12px 16px 6px 6px}.plastic .mouth::after{border-radius:4px}
+.drain-bin .mouth{border-radius:36px 36px 5px 5px}.drain-bin .mouth::after{inset-inline:22%}
+.bin-body{margin:-3px 3% 0;padding:clamp(8px,1.6vh,18px) 8% clamp(8px,1.7vh,16px);background:linear-gradient(97deg,var(--side) 0 8%,var(--front) 8% 92%,var(--side) 92%);border:3px solid var(--ink);border-radius:0 0 11px 11px}
+.placard{text-align:center;padding:4px 1px 7px;border:2px solid var(--ink);border-radius:3px;background:var(--paper);box-shadow:2px 2px #24374955}
+.placard svg{width:clamp(25px,4.4vh,43px);fill:none;stroke:currentColor;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round;display:block;margin:0 auto 3px}
+.placard p{font:clamp(.7rem,1.5vw,1.2rem) DotGothic,sans-serif;margin:0;white-space:nowrap}
+.placard span{display:block;font-size:clamp(.41rem,.85vw,.75rem);font-weight:850;letter-spacing:.075em;margin-top:2px}
+footer{position:absolute;bottom:1.5%;width:100%;text-align:center;color:var(--paper);font-size:clamp(.56rem,1.1vw,.75rem);line-height:1.3}
+footer span{margin-left:.45rem}
+@media(max-width:600px){header{inset:4% 5% auto}.brand{padding:.65rem .6rem}.calendar{margin-top:1vh}.bottle{top:14%;bottom:24%;width:90vw}.window{width:48%;left:-12%;top:22%}.destinations{inset:auto 3% 8%;gap:2%}.mouth,.bin-body{border-width:2px}.bin-body{padding-inline:4%}.placard{border-width:1px}.placard p{font-size:clamp(.55rem,2.65vw,.8rem)}.placard span{font-size:clamp(.38rem,1.7vw,.65rem);letter-spacing:.01em}.drain{right:8%;width:17%;top:65%}footer span{display:block;margin:0}}
+
+.drain-bin .mouth::after{border-radius:4px;background:repeating-linear-gradient(90deg,#253f47 0 11%,#6e8789 11% 20%)}
+footer{font-family:DotGothic,sans-serif}
+@media(max-height:700px){
+ main{min-height:0}
+ .bottle{top:5%;bottom:30%}
+ .destinations{bottom:6%}
+ .mouth{height:5vh}
+ .bin-body{padding-block:1vh}
+ .placard{padding:1px}
+ .placard svg{width:4vh;margin-bottom:0}
+ .placard p{font-size:min(1.8vw,2.6vh)}
+ .placard span{font-size:1.9vh;margin:0}
+ .calendar{width:23vh}
+ .brand{font-size:10px;transform:scale(.76);transform-origin:top left}
+ footer{font-size:8px;bottom:1%}
+}
