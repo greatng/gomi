@@ -3,7 +3,7 @@ import { initial, levels, washCount, type State } from './game.ts'
 const key = 'gomi.shift.v1'
 type Store = Pick<Storage, 'getItem' | 'setItem'>
 
-function valid(s: State): boolean {
+export function valid(s: State): boolean {
   if (
     !s ||
     ![s.level, s.score, s.combo, s.best, s.startScore, s.startCombo, s.washed].every(

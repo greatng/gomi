@@ -120,3 +120,99 @@ footer{font-family:DotGothic,sans-serif}
   .shift-status:has(#next:not([hidden])){flex-wrap:wrap;gap:4px;justify-content:center;width:min(280px,90%)}
   .shift-status:has(#next:not([hidden])) #feedback{flex-basis:100%}
 }
+
+.station-signage{display:grid;justify-items:end;gap:7px}
+#mode{pointer-events:auto;min-width:72px;min-height:48px;background:var(--paper);color:var(--ink);border:2px solid var(--ink);border-radius:4px;padding:0 10px;font:800 .75rem system-ui;box-shadow:2px 3px #24374967;cursor:pointer}
+#mode::before{content:"↔";margin-right:.38em;color:#48745e}
+#mode:hover,.bench-button:hover{background:#fff2cc}
+#mode:focus-visible,.belt-pocket:focus-visible,.bench-button:focus-visible{outline:3px solid #fff7d7;outline-offset:2px;box-shadow:0 0 0 5px var(--ink)}
+.arcade-panel{position:absolute;z-index:4;top:clamp(162px,27%,246px);left:5%;width:min(32vw,392px);padding:8px;background:#67877c;border:2px solid var(--ink);border-radius:5px 5px 9px 9px;box-shadow:5px 7px #24374959,inset 0 0 0 2px #91aa94}
+.belt-heading{display:flex;justify-content:space-between;align-items:baseline;gap:4px;color:#fff6df;padding:0 2px 4px}
+.belt-heading h2{margin:0;font:800 clamp(.65rem,1.3vw,.9rem) system-ui}
+.belt-heading h2 span{margin-right:.25em;font:inherit;font-family:DotGothic,sans-serif}
+#shift-progress{font:750 clamp(.56rem,1vw,.72rem) system-ui;white-space:nowrap;font-variant-numeric:tabular-nums}
+.belt{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;padding:4px 3px;background:repeating-linear-gradient(0deg,#344d4b 0 3px,#415f59 3px 6px);border:2px solid #243749;border-radius:5px;box-shadow:inset 0 2px 2px #182c2b70}
+.belt-pocket{position:relative;display:grid;justify-items:center;align-content:center;width:100%;min-width:0;min-height:48px;padding:0 1px;color:#243749;background:#d9dec2;border:1px solid #243749;border-radius:4px;font:800 clamp(.42rem,.9vw,.62rem) system-ui;white-space:nowrap;box-shadow:inset 0 -3px #66837064;touch-action:manipulation}
+button.belt-pocket{cursor:pointer}
+button.belt-pocket:hover:not([aria-disabled=true]){background:#fff1c8}
+.belt-pocket[aria-disabled=true]{opacity:.68;cursor:default}
+.belt-pocket svg{display:block;width:min(94%,36px);height:clamp(24px,4.2vh,39px)}
+.empty-pocket{background:#577267;border-color:#304a44;box-shadow:inset 0 2px 3px #233e3a77}
+.empty-pocket::after{content:"";width:4px;aspect-ratio:1;border-radius:50%;background:#9bad86;opacity:.55}
+.benches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin-top:4px}
+.bench-button{position:relative;display:flex;align-items:center;gap:5px;min-height:48px;min-width:0;padding:2px 4px;border:1px solid var(--ink);border-radius:4px;color:var(--ink);background:#d9ddbb;text-align:left;cursor:pointer;touch-action:manipulation}
+.bench-button[aria-pressed=true]{background:#fff1c8;border-color:#273d39;box-shadow:inset 0 0 0 2px #c5a568}
+.bench-letter{display:grid;place-items:center;flex:0 0 auto;width:1.4em;aspect-ratio:1;background:#466a58;border-radius:3px;color:#fff4d4;font:800 .75rem system-ui}
+.bench-info{display:grid;gap:1px;min-width:0}
+.bench-info strong,.bench-info small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bench-info strong{font:800 clamp(.56rem,1.15vw,.75rem) system-ui}
+.bench-info small{font:650 .56rem system-ui;color:#436056}
+.belt-hint{margin:4px 2px 0;color:#fff6df;font:650 clamp(.54rem,1vw,.68rem) system-ui}
+.arcade-mode .bottle:not(.flight){left:57%}
+.arcade-mode .destinations{min-height:85px}
+@media(min-width:701px) and (max-width:1040px){
+  .arcade-panel{width:clamp(218px,29vw,302px)}
+  .belt{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:700px) and (min-height:541px){
+  .arcade-panel{top:clamp(148px,22%,200px);left:4%;right:4%;width:auto;padding:5px}
+  .belt-heading{padding-bottom:2px}
+  .belt{padding:2px;gap:2px}
+  .belt-pocket svg{height:32px}
+  .benches{margin-top:3px}
+  .bench-button{padding-inline:6px}
+  .bench-info{display:flex;align-items:baseline;gap:4px}
+  .arcade-mode .bottle:not(.flight){top:clamp(246px,36%,340px);bottom:22%;left:50%}
+  .arcade-mode .brand .hud{max-width:175px}
+  .arcade-mode .calendar{width:clamp(88px,25vw,130px)}
+  .arcade-mode .station-signage{gap:2px}
+  .arcade-mode #mode{min-height:48px}
+}
+@media(max-height:540px){
+  .arcade-mode header{top:2%;left:3%;right:3%}
+  .arcade-mode .brand h1{font-size:clamp(1.9rem,5vw,3.4rem)}
+  .arcade-mode .brand p{margin-top:3px}
+  .arcade-mode .brand .hud{margin-top:3px;padding-top:2px}
+  .arcade-mode .calendar{width:clamp(62px,16vh,95px);margin-top:0}
+  .arcade-mode .station-signage{gap:2px}
+  .arcade-panel{top:clamp(80px,24%,128px);left:3%;width:clamp(144px,24vw,230px);padding:5px}
+  .belt{grid-template-columns:repeat(3,minmax(0,1fr));padding:2px}
+  .belt-pocket svg{height:27px}
+  .bench-info small{font-size:.49rem}
+  .arcade-mode .bottle:not(.flight){top:2%;bottom:30%;left:63%;width:50vw}
+  .arcade-mode .destinations{left:30%;right:3%}
+}
+@media(max-width:390px) and (min-height:541px){
+  .arcade-panel{left:3%;right:3%}
+  .belt{gap:1px}
+  .belt-pocket{font-size:.43rem}
+}
+@media(max-width:330px) and (min-height:541px){
+  .arcade-panel{left:1%;right:1%;padding-inline:2px}
+  .belt{padding-inline:1px;gap:1px}
+}
+@media(max-width:700px) and (min-height:541px){
+  .arcade-mode .bottle:not(.flight){bottom:25%}
+  .arcade-mode .belt-hint{display:none}
+  .arcade-mode .arcade-panel{top:clamp(142px,20%,184px)}
+  .arcade-mode header{top:2%}
+  .arcade-mode .calendar{margin-top:0}
+}
+@media(max-width:700px) and (min-height:541px) and (max-height:750px){
+  .arcade-mode .station-signage{display:flex;align-items:center}
+  .arcade-mode .calendar{display:none}
+  .arcade-mode .arcade-panel{top:98px}
+  .arcade-mode .brand{transform:scale(.73);transform-origin:top left}
+  .arcade-mode .bottle:not(.flight){top:218px;bottom:26%}
+  .arcade-mode .bin-body{padding-block:4px}
+  .arcade-mode .placard{padding:2px}
+  .arcade-mode .placard svg{width:20px}
+  .arcade-mode .mouth{height:22px}
+  .arcade-mode .destinations{bottom:6%;min-height:0}
+}
+@media(max-height:540px){
+  .arcade-mode .belt-hint{display:none}
+  .arcade-mode .arcade-panel{width:clamp(162px,29vw,275px);left:1%;top:25%}
+  .arcade-mode .belt{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .arcade-mode .destinations{left:32%}
+}

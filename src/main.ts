@@ -3,18 +3,35 @@ import { makeBento } from './bento'
 import { makeBottle } from './bottle'
 import { drawCalendar } from './calendar'
 import { makeCan } from './can'
-import { hint, levels, step, type Action, type Destination, type Piece } from './game'
+import { hint, initial, levels, step, type Action, type Destination, type Piece } from './game'
 import { wireInput } from './input'
 import type { Model } from './model'
 import { load, save } from './save'
 import { createScene } from './scene'
 import { createUI } from './ui'
+import { createConveyor } from './conveyor'
+import { localSession, type GameSession } from './session'
+import { prompt, type Command, type Transition } from './shift'
+import { newSeed, persist, restore } from './arcade-save'
 import './style.css'
 
 const root = document.querySelector('main')!
 const canvas = document.querySelector<HTMLCanvasElement>('#scene')!
 const ui = createUI(root)
-let state = load()
+const session: GameSession = localSession(restore())
+persist(session.snapshot)
+let arcade = true
+try {
+  arcade = localStorage.getItem('gomi.mode') !== 'classic'
+} catch {}
+const mode = root.querySelector<HTMLButtonElement>('#mode')!
+const conveyor = createConveyor(
+  root,
+  (id) => send({ type: 'pick', id }),
+  (slot) => send({ type: 'focus', slot }),
+)
+let classic = load()
+let state = classic
 let model: Model
 let busy = false
 
@@ -32,19 +49,80 @@ function loadLevel() {
   for (const piece of state.loose) model.detach?.(piece, 1)
   for (const piece of state.sorted) model.sort(piece)
   if (item === 'bottle' && state.washed > 0) model.drain?.(true, 1)
-  ui.update(state)
+  refreshUI()
   scene.setModel(model)
   drawCalendar(item)
 }
 
+function refreshUI() {
+  const shift = arcade ? session.snapshot : null
+  conveyor(shift)
+  ui.update(state, shift)
+  canvas.style.visibility = shift && (!shift.benches[shift.active] || state.complete) ? 'hidden' : ''
+}
+
+function showBench() {
+  const s = session.snapshot
+  state = arcade ? (s.benches[s.active]?.state ?? initial(0, s.best, s.score, s.combo)) : classic
+  mode.textContent = arcade ? 'Classic' : 'Arcade'
+  mode.setAttribute('aria-label', 'Switch to ' + mode.textContent)
+  loadLevel()
+  ui.tell(arcade ? prompt(s) : hint(state))
+}
+
+function send(command: Command) {
+  if (arcade && (!busy || command.type === 'deliver')) session.dispatch(command)
+}
+
+// Keep animation promises outside the simulation. A drag waits for detachment before dropping.
+let presentation: Promise<boolean> = Promise.resolve(false)
+session.subscribe(({ shift, effect, message, target }) => {
+  persist(shift)
+  if (effect === 'delivery') {
+    conveyor(shift)
+    return
+  }
+  if (effect === 'blocked') {
+    ui.tell(message, 'wrong')
+    return
+  }
+  if (effect === 'start') {
+    showBench()
+    return
+  }
+  const active = shift.benches[shift.active]!
+  presentation = present(active.state, effect, message, target)
+})
+
 async function dispatch(action: Action) {
   if (busy) return false
+  if (arcade) {
+    const s = session.snapshot
+    const bench = s.benches[s.active]
+    if (action.type === 'replay') {
+      send({ type: 'restart', seed: newSeed() })
+      return true
+    }
+    if (action.type === 'next' || !bench || bench.state.complete) return false
+    send({ type: 'move', id: bench.id, action })
+    return presentation
+  }
+  const { state: updated, effect, message } = step(state, action)
+  classic = updated
+  save(classic)
+  return present(updated, effect, message, action.type === 'drop' ? action.target : undefined)
+}
+
+async function present(
+  updated: typeof state,
+  effect: Transition['effect'],
+  message: string,
+  target?: Destination,
+) {
   const previous = state
   const wasKeyboard =
     root.matches(':focus-within') && Boolean(document.activeElement?.matches(':focus-visible'))
-  const { state: updated, effect, message } = step(state, action)
   state = updated
-  save(state)
 
   switch (effect) {
     case 'start':
@@ -52,10 +130,11 @@ async function dispatch(action: Action) {
       if (wasKeyboard) ui.focusFirst()
       break
     case 'detach':
-      if (action.type === 'select') {
+      if (updated.selected) {
+        const piece = updated.selected
         busy = true
-        sound(action.piece === 'cap' ? 'click' : 'peel')
-        await scene.animate(300, (p) => model.detach?.(action.piece, p))
+        sound(piece === 'cap' ? 'click' : 'peel')
+        await scene.animate(300, (p) => model.detach?.(piece, p))
         busy = false
       }
       break
@@ -72,25 +151,27 @@ async function dispatch(action: Action) {
       break
     }
     case 'sort':
-      if (action.type === 'drop' && previous.selected) {
-        ui.flyTo(previous.selected, action.target)
+      if (previous.selected && target) {
+        ui.flyTo(previous.selected, target)
         model.sort(previous.selected)
         scene.render()
         sound(state.complete ? 'done' : 'drop')
       }
       break
     case 'wrong':
-      if (action.type === 'drop') ui.shake(action.target)
+      if (target) ui.shake(target)
       break
   }
 
-  ui.update(state)
+  refreshUI()
   ui.tell(
     message,
     effect === 'wrong' ? 'wrong' : ['sort', 'pour', 'rinse'].includes(effect) ? 'good' : 'normal',
   )
   if (wasKeyboard && effect === 'sort') {
-    if (state.complete) (ui.next.hidden ? ui.replay : ui.next).focus()
+    if (state.complete && arcade && ui.replay.hidden)
+      root.querySelector<HTMLButtonElement>('[data-pick], [data-bench][aria-pressed=false]')?.focus()
+    else if (state.complete) (ui.next.hidden ? ui.replay : ui.next).focus()
     else ui.focusFirst()
   }
   return effect !== 'wrong'
@@ -122,5 +203,21 @@ ui.replay.addEventListener('click', () => {
   void dispatch({ type: 'replay' })
 })
 
-loadLevel()
-ui.tell(hint(state))
+mode.addEventListener('click', () => {
+  if (busy) return
+  arcade = !arcade
+  try {
+    localStorage.setItem('gomi.mode', arcade ? 'arcade' : 'classic')
+  } catch {}
+  showBench()
+})
+showBench()
+const clock = setInterval(() => {
+  if (!document.hidden) send({ type: 'deliver' })
+}, 8000)
+window.addEventListener('pagehide', (event) => {
+  if (!event.persisted) {
+    clearInterval(clock)
+    session.dispose()
+  }
+})

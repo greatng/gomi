@@ -1,3 +1,4 @@
+import type { Shift } from './shift'
 import { levels, suggested, type Destination, type Piece, type State } from './game'
 import { reducedMotion } from './scene'
 
@@ -35,18 +36,23 @@ export function createUI(root: HTMLElement) {
   return {
     next,
     replay,
-    update(state: State) {
+    update(state: State, shift: Shift | null) {
+      const empty = !!shift && !shift.benches[shift.active]
       const level = levels[state.level]
       root.dataset.item = level.item
       const recommendation = suggested(state)
       const final = state.level === levels.length - 1
-      hud.level.textContent = `${state.level + 1}/${levels.length} · ${level.title}`
+      hud.level.textContent = shift
+        ? empty
+          ? 'Empty bench'
+          : level.title
+        : `${state.level + 1}/${levels.length} · ${level.title}`
       hud.score.textContent = String(state.score)
       hud.combo.textContent = String(state.combo)
       hud.best.textContent = String(state.best)
       for (const button of pieces) {
         const piece = button.dataset.piece as Piece
-        button.hidden = !level.pieces.includes(piece) || state.sorted.includes(piece)
+        button.hidden = empty || !level.pieces.includes(piece) || state.sorted.includes(piece)
         const loose = state.loose.includes(piece)
         button.dataset.loose = String(loose)
         button.setAttribute('aria-pressed', String(piece === state.selected))
@@ -55,15 +61,15 @@ export function createUI(root: HTMLElement) {
       for (const button of bins) {
         const bin = button.dataset.target as Destination
         const index = level.bins.indexOf(bin)
-        button.hidden = index === -1
+        button.hidden = empty || index === -1
         button.style.order = String(index)
         button.classList.toggle('suggested', bin === recommendation)
       }
       stationDrain.classList.toggle('suggested', recommendation === 'drain')
       stamp.hidden = !state.complete
-      next.hidden = !state.complete || final
-      replay.hidden = !state.complete
-      replay.textContent = final ? 'Play again' : 'Replay item'
+      next.hidden = !!shift || !state.complete || final
+      replay.hidden = shift ? shift.done !== shift.total : !state.complete
+      replay.textContent = shift ? 'New shift' : final ? 'Play again' : 'Replay item'
     },
     tell(message: string, tone = 'normal') {
       feedback.textContent = message

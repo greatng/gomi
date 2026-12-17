@@ -12,6 +12,7 @@ def play(page):
         for key in ids:
             page.locator('#' + key).press('Enter')
 
+    press('mode')
     stamp = page.locator('#completion-stamp')
     press('can-control', 'metal-target')
     expect(page.locator('#feedback')).to_contain_text('Rinse')

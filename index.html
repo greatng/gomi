@@ -4,7 +4,13 @@
 <body>
 <main aria-label="Gomi neighborhood recycling station">
 <div class="station" aria-hidden="true"><div class="roof"></div><div class="window"><i></i></div><div class="tiles"></div><div class="rail"></div><div class="counter"></div><div class="drain"><i></i><i></i><i></i><i></i><i></i></div><div class="counter-edge"></div></div>
-<header><div class="brand"><h1>GOMI<span lang="ja">ゴミ</span></h1><p>NEIGHBORHOOD COLLECTION STATION</p><div class="hud"><span id="level"></span><span>Score <b id="score">0</b></span><span>Combo <b id="combo">0</b></span><span>Best <b id="best">0</b></span></div></div><div class="calendar"><canvas id="calendar" width="420" height="370" role="img" aria-label="Collection calendar: Tuesday, PET bottles"></canvas><span id="completion-stamp" lang="ja" aria-hidden="true" hidden>済</span></div></header>
+<header><div class="brand"><h1>GOMI<span lang="ja">ゴミ</span></h1><p>NEIGHBORHOOD COLLECTION STATION</p><div class="hud"><span id="level"></span><span>Score <b id="score">0</b></span><span>Combo <b id="combo">0</b></span><span>Best <b id="best">0</b></span></div></div><div class="station-signage"><div class="calendar"><canvas id="calendar" width="420" height="370" role="img" aria-label="Collection calendar: Tuesday, PET bottles"></canvas><span id="completion-stamp" lang="ja" aria-hidden="true" hidden>済</span></div><button type="button" id="mode">Arcade</button></div></header>
+<aside id="conveyor" class="arcade-panel" aria-label="Arcade conveyor and workbenches" hidden>
+  <div class="belt-heading"><h2><span lang="ja">搬送</span> Conveyor</h2><span id="shift-progress"></span></div>
+  <div id="belt" class="belt" role="group" aria-label="Items in the conveyor queue"></div>
+  <div id="benches" class="benches" role="group" aria-label="Workbenches"></div>
+  <p id="belt-hint" class="belt-hint" hidden></p>
+</aside>
 <div class="bottle" aria-hidden="true"><canvas id="scene"></canvas></div>
 <div class="pieces" aria-label="Item pieces">
 <button type="button" class="piece" id="can-control" data-piece="can" aria-pressed="false" hidden><span>CAN</span></button>

@@ -13,7 +13,7 @@ gradient.minFilter = gradient.magFilter = THREE.NearestFilter
 gradient.needsUpdate = true
 
 export function toon(color: string, map?: THREE.Texture) {
-  return new THREE.MeshToonMaterial({ color, map, gradientMap: gradient })
+  return new THREE.MeshToonMaterial({ color, map: map ?? null, gradientMap: gradient })
 }
 
 export function lathe(parent: THREE.Group, profile: [number, number][], material: THREE.Material) {
