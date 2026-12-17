@@ -1,4 +1,5 @@
 """Run after npm run standalone with Python Playwright and Chromium installed."""
+import os
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from shutil import which
@@ -15,12 +16,22 @@ def run(page):
         page.evaluate('(n) => {while(n--) window.advance()}', count)
 
     tap('can-control')
+    clock = page.locator('#sink-clock')
+    expect(clock).to_be_hidden()
     page.tap('.station .drain')
+    expect(clock).to_be_visible()
+    expect(clock).to_have_text('3s')
     expect(page.locator('.tap-water')).to_be_visible()
     page.locator('[data-pick="1"]').tap()
     tap('cap-control', 'plastic-target')
     expect(page.locator('.tap-water')).to_be_visible()
-    seconds(3)
+    seconds(1)
+    expect(clock).to_be_visible()
+    expect(clock).to_have_text('2s')
+    if os.getenv('CAPTURE'):
+        page.screenshot(path='../sink-clock.png')
+    seconds(2)
+    expect(clock).to_be_hidden()
     expect(page.locator('.tap-water')).to_be_hidden()
     page.reload()
     expect(page.locator('#score')).to_have_text('150')

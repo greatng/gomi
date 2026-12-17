@@ -72,3 +72,38 @@
 .night .window{background:radial-gradient(circle at 69% 24%,#ffedbf 0 8%,transparent 8.5%),radial-gradient(ellipse at 25% 80%,#605491 0 37%,transparent 38%),linear-gradient(#282457,#54758e)}
 .night .window i{opacity:.25}
 .night .arcade-panel{box-shadow:0 0 0 2px #92d9e1,0 0 14px #aafff3}
+
+/* Position the stopwatch above the basin, clear of the faucet. */
+#sink-clock {
+  position:absolute;
+  top:0; transform:translateY(-50%);
+  left:2%;
+  width:clamp(34px,7vh,50px);
+  aspect-ratio:1;
+  pointer-events:none;
+  border:2px solid var(--ink);
+  border-radius:50%;
+  background:conic-gradient(#ffce57 var(--remaining),#627d87 0);
+  box-shadow:1px 3px #24374970;
+  color:var(--ink);
+  font:bold clamp(13px,2.2vh,18px) monospace;
+}
+#sink-clock::before {
+  content:"";
+  position:absolute;
+  width:28%;
+  height:12%;
+  bottom:100%;
+  left:36%;
+  background:var(--ink);
+  border-radius:2px 2px 0 0;
+}
+#sink-clock b {
+  display:grid;
+  place-items:center;
+  position:absolute;
+  inset:12%;
+  background:var(--paper);
+  border:1px solid var(--ink);
+  border-radius:50%;
+}

@@ -4,11 +4,19 @@ import { music } from './music'
 export function arcadeUI(root: HTMLElement) {
   const el = (id: string) => root.querySelector<HTMLElement>('#' + id)!
   const scoreMusic = music(el('music') as HTMLButtonElement)
+  const clock = el('sink-clock')
+  const readout = clock.querySelector('b')!
   const report = el('report') as HTMLDialogElement
   report.oncancel = (e) => e.preventDefault()
   return (s: Shift | null, online = false) => {
     const finished = s?.status === 'won' || s?.status === 'lost'
     if (!finished && report.open) report.close()
+    clock.hidden = !s?.sink
+    if (s?.sink) {
+      const { remaining, duration } = s.sink
+      readout.textContent = remaining + 's'
+      clock.style.setProperty('--remaining', (remaining / duration) * 360 + 'deg')
+    }
     if (!s) {
       scoreMusic('normal')
       return
