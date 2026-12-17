@@ -50,7 +50,9 @@ export function createConveyor(
     if (!shift) return
 
     progress.textContent = `${shift.done}/${shift.total} sorted`
-    const queue = JSON.stringify(shift.queue)
+    const lab = root.dataset.district === 'lab'
+    const title = (level: number) => (lab ? ['Cell', 'Vial', 'Pod'][level] : items[level].name)
+    const queue = JSON.stringify(shift.queue) + lab
     const full = shift.benches.every((bench) => bench && !bench.state.complete)
     const queueKey = queue + full
     const benchStatus = shift.benches.map((slot) =>
@@ -65,7 +67,7 @@ export function createConveyor(
           }
         : null,
     )
-    const benchKey = JSON.stringify(benchStatus) + shift.active
+    const benchKey = JSON.stringify(benchStatus) + shift.active + lab
     let restoreBenchFocus = false
     if (!initialized || previousQueue !== queueKey) {
       const active = document.activeElement as HTMLButtonElement | null
@@ -73,8 +75,8 @@ export function createConveyor(
       belt.innerHTML = Array.from({ length: 6 }, (_, index) => {
         const entry = shift.queue[index]
         if (!entry) return '<span class="belt-pocket empty-pocket" aria-hidden="true"></span>'
-        const item = items[entry.level]
-        return `<button type="button" class="belt-pocket ${entry.condition}" data-pick="${entry.id}" aria-label="Move ${entry.condition === 'dirty' ? 'dirty ' : ''}${item.name} to a workbench" title="${item.name}" ${full ? 'aria-disabled="true"' : ''}>${itemIcon(entry.level)}<span>${item.name.split(' ')[0]}</span></button>`
+        const item = { name: title(entry.level) }
+        return `<button type="button" class="belt-pocket ${entry.condition}" data-pick="${entry.id}" aria-label="Move ${entry.condition === 'dirty' ? 'dirty ' : ''}${item.name} to a workbench" title="${item.name}" ${full ? 'aria-disabled="true"' : ''}>${lab ? '<b class="pocket-symbol">' + ['☢', '⚗', '☣'][entry.level] + '</b>' : itemIcon(entry.level)}<span>${item.name.split(' ')[0]}</span></button>`
       }).join('')
       previousQueue = queueKey
       if (focusedPick) {
@@ -102,7 +104,7 @@ export function createConveyor(
                   : slot.started
                     ? 'In progress'
                     : 'Ready'
-          const item = slot ? items[slot.level].name : 'Empty'
+          const item = slot ? title(slot.level) : 'Empty'
           return `<button type="button" class="bench-button ${slot?.remaining ? 'washing' : ''}" data-bench="${index}" aria-pressed="${index === shift.active}" aria-label="Bench ${name}, ${slot ? item + ', ' + status : status}"><span class="bench-letter">${name}</span><span class="bench-info"><strong>${item}</strong><small>${slot ? status : 'Work bench'}</small></span></button>`
         })
         .join('')

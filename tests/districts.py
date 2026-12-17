@@ -1,0 +1,39 @@
+"""Run against npm run rooms with the built game."""
+from playwright.sync_api import sync_playwright,expect
+from shutil import which
+from os import environ
+
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(executable_path=which('chromium'),args=['--enable-unsafe-swiftshader'])
+    page = browser.new_page(viewport={'width':360,'height':800},has_touch=True,is_mobile=True,reduced_motion='reduce')
+    page.set_default_timeout(4500)
+    page.add_init_script("""const timer=window.setInterval;
+    window.setInterval=(fn,ms)=>ms===1000?(window.advance=fn,-1):timer(fn,ms)""")
+    page.goto(environ.get('ROOM_URL','http://127.0.0.1:4173/'))
+    errors=[]
+    page.on('pageerror', lambda e:errors.append(str(e)))
+    def taps(*selectors):
+        for selector in selectors:
+            page.tap('#' + selector)
+    def rinse():
+        page.evaluate('for(let i=0;i<5;i++)window.advance()')
+    taps('mode','lab','can-control','drain-target')
+    rinse()
+    taps('metal-target')
+    page.tap('[data-pick="1"]')
+    taps('cap-control','label-control','bottle-control','drain-target','drain-target')
+    rinse()
+    taps('pet-target','cap-control','plastic-target','label-control','plastic-target')
+    page.tap('[data-pick="2"]')
+    taps('lid-control','plastic-target','rice-control','burnable-target','tray-control','drain-target')
+    rinse()
+    taps('plastic-target')
+    expect(page.locator('#shift-progress')).to_have_text('3/18 sorted')
+    taps('mode','midori','can-control','drain-target')
+    page.tap('[data-pick="1"]')
+    taps('cap-control','plastic-target')
+    expect(page.locator('#score')).to_have_text('300')
+    taps('mode','lab')
+    expect(page.locator('#shift-progress')).to_have_text('3/18 sorted')
+    assert not errors,errors
+    browser.close()

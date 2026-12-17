@@ -19,7 +19,14 @@ const paper = '#fff6dc'
 const ink = '#243749'
 
 function paint(item: Item) {
-  const [ja, en] = notices[item]
+  const lab = document.querySelector('main')!.dataset.district === 'lab'
+  const [ja, en] = lab
+    ? [
+        ['放射', 'CELL'],
+        ['検体', 'VIAL'],
+        ['卵', 'POD'],
+      ][['can', 'bottle', 'bento'].indexOf(item)]
+    : notices[item]
   const canvas = document.querySelector<HTMLCanvasElement>('#calendar')!
   canvas.setAttribute('aria-label', 'Tuesday collection · ' + en)
   const ctx = canvas.getContext('2d')!
@@ -32,9 +39,9 @@ function paint(item: Item) {
   ctx.fillRect(7, 22, 406, 67)
   ctx.fillStyle = paper
   ctx.font = '38px DotGothic, sans-serif'
-  ctx.fillText('資源回収', 25, 67)
+  ctx.fillText(lab ? '第十三地区' : '資源回収', 25, 67)
   ctx.font = 'bold 16px system-ui'
-  ctx.fillText('COLLECTION DAY', 241, 63)
+  ctx.fillText(lab ? 'DISTRICT 13' : 'COLLECTION DAY', 241, 63)
   ctx.fillStyle = '#89988b'
   for (const x of [84, 329]) {
     ctx.fillRect(x, 2, 13, 33)

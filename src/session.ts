@@ -8,7 +8,7 @@ export interface GameSession {
   dispose(): void
 }
 
-export function localSession(initial: Shift): GameSession {
+export function localSession(initial: Shift, reduce = reduceShift): GameSession {
   let snapshot = initial
   const listeners = new Set<Listener>()
   let disposed = false
@@ -18,7 +18,7 @@ export function localSession(initial: Shift): GameSession {
     },
     dispatch(command) {
       if (disposed) return
-      const transition = reduceShift(snapshot, command)
+      const transition = reduce(snapshot, command)
       if ((transition.effect === 'delivery' || transition.effect === 'tick') && snapshot === transition.shift)
         return
       snapshot = transition.shift

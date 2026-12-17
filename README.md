@@ -61,3 +61,11 @@ For private rooms run `npm ci`, `npm run build`, then `npm run rooms`. Open http
 Rooms start when everyone is ready. The server owns the clock, validates commands and computes scores. Reload the same tab to reconnect during the grace period. Room data is in memory and disappears at server restart. For a trusted LAN, set HOST to the machine's LAN address and optionally set PORT. Use HTTPS with WebSocket forwarding on /rooms for remote hosting. This prototype has no managed hosting, accounts or persistent rankings.
 
 Run `python tests/daily.py` after building the standalone file and `python tests/multiplayer.py` with the room server running. The Node suite includes WebSocket integration tests.
+
+## Districts and worker pass
+
+- **Midori Park** awards 200 extra points each time you sort a part while the opposite bench is rinsing.
+- **District 13** is a fictional containment lab. Route cells to Radiation, eggs to Biohazard, vials to Specimens, and removable packaging to Parts. A vial needs two stabilizer steps. Every 20 seconds a pulse checks both benches. Begin processing every occupied item before the pulse to keep your streak and earn 350 bonus points. An exposed item clears fever and the streak.
+- **Worker pass** remembers the highest star count in each of the four scored modes. Earn three stars across modes to unlock night lights in the menu. Progress and settings are local to this browser.
+
+The Phase 4A nine-item save and the new timed format have separate keys. The previous personal best carries over, while timed shifts start from the beginning.

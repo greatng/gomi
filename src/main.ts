@@ -1,3 +1,6 @@
+import { districtSession, medals } from './district'
+import { labHint, labSigns } from './lab'
+import { makeCell, makeVial, makePod } from './district-models'
 import { createRooms } from './rooms'
 import { sound } from './audio'
 import { makeBento } from './bento'
@@ -25,12 +28,29 @@ const ui = createUI(root)
 const statusPanel = arcadeUI(root)
 const solo = localSession(restore())
 const daily = dailyChallenge()
+const midori = districtSession('midori')
+const lab = districtSession('lab')
+const signs = labSigns(root)
+function district() {
+  return session === lab
+    ? 'lab'
+    : session === midori
+      ? 'midori'
+      : session === daily.session
+        ? 'daily'
+        : 'arcade'
+}
+function tell(text: string, tone = 'normal') {
+  ui.tell(session === lab ? labHint(session.snapshot, text) : text, tone)
+}
 let session: GameSession = solo
 persist(session.snapshot)
 let arcade = true
 try {
   const lastMode = localStorage.getItem('gomi.mode')
   arcade = lastMode !== 'classic'
+  if (lastMode === 'lab') session = lab
+  if (lastMode === 'midori') session = midori
   if (lastMode === 'daily') session = daily.session
 } catch {}
 const mode = root.querySelector<HTMLButtonElement>('#mode')!
@@ -53,11 +73,15 @@ const scene = createScene(canvas, () => {
 
 function loadLevel() {
   const { item } = levels[state.level]
-  const models = { can: makeCan, bottle: makeBottle, bento: makeBento }
+  const models =
+    session === lab
+      ? { can: makeCell, bottle: makeVial, bento: makePod }
+      : { can: makeCan, bottle: makeBottle, bento: makeBento }
   model = models[item](scene.render)
   for (const piece of state.loose) model.detach?.(piece, 1)
   for (const piece of state.sorted) model.sort(piece)
   if (item === 'bottle' && state.washed > 0) model.drain?.(true, 1)
+  if (item === 'can' && state.washed > 0) model.drain?.(false, 1)
   refreshUI()
   scene.setModel(model)
   drawCalendar(item)
@@ -65,9 +89,13 @@ function loadLevel() {
 
 function refreshUI() {
   const shift = arcade ? session.snapshot : null
+  root.dataset.district = district()
   conveyor(shift)
   ui.update(state, shift)
   statusPanel(shift, session === rooms.session)
+  signs(session === lab, shift)
+  if (session === midori) root.querySelector('#level')!.textContent = 'Midori'
+  if (shift?.stars && session !== rooms.session) medals(district(), shift.stars)
   if (session === rooms.session) root.querySelector('#level')!.textContent = rooms.header()
   const isDaily = session === daily.session
   if (isDaily) root.querySelector('#level')!.textContent = 'Daily'
@@ -86,9 +114,9 @@ function showBench() {
   const s = session.snapshot
   state = arcade ? (s.benches[s.active]?.state ?? initial(0, s.best, s.score, s.combo)) : classic
   mode.textContent = session === rooms.session ? 'Room' : 'Menu'
-  mode.setAttribute('aria-label', 'Choose a shift')
+  mode.setAttribute('aria-label', session === rooms.session ? 'Room and scores' : 'Choose a shift')
   loadLevel()
-  ui.tell(arcade ? prompt(s) : hint(state))
+  tell(arcade ? prompt(s) : hint(state))
 }
 
 function send(command: Command) {
@@ -101,11 +129,15 @@ let presentation: Promise<boolean> = Promise.resolve(false)
 function receive({ shift, effect, message, target }: Transition) {
   if (ticking) {
     const bench = shift.benches[shift.active]
-    if (bench) state = bench.state
+    state = bench?.state ?? initial(0, shift.best, shift.score, shift.combo)
+    if (effect === 'rinse' && target && shift.benches[shift.active]?.state.washed) model.drain?.(false, 1)
+    if (effect === 'rinse') scene.render()
     refreshUI()
     if (effect === 'rinse') sound('done')
-    if (effect === 'rinse' || effect === 'overflow' || effect === 'finish') ui.tell(message)
-    if (effect === 'tick' && shift.sink?.slot === shift.active) ui.tell(prompt(shift))
+    if (message.startsWith('Pulse') || effect === 'rinse' || effect === 'overflow' || effect === 'finish')
+      tell(message)
+    if (effect === 'tick' && shift.sink?.slot === shift.active && !message.startsWith('Pulse'))
+      tell(prompt(shift))
     return
   }
   if (effect === 'delivery') {
@@ -115,7 +147,7 @@ function receive({ shift, effect, message, target }: Transition) {
   if (effect === 'blocked') {
     presentation = Promise.resolve(false)
     refreshUI()
-    ui.tell(message, 'wrong')
+    tell(message, 'wrong')
     return
   }
   if (effect === 'start') {
@@ -129,9 +161,10 @@ solo.subscribe((t) => {
   persist(t.shift)
   if (session === solo) receive(t)
 })
-daily.session.subscribe((t) => {
-  if (session === daily.session) receive(t)
-})
+for (const game of [daily.session, midori, lab])
+  game.subscribe((t) => {
+    if (session === game) receive(t)
+  })
 
 async function dispatch(action: Action) {
   if (busy) return false
@@ -209,10 +242,7 @@ async function present(
   }
 
   refreshUI()
-  ui.tell(
-    message,
-    effect === 'wrong' ? 'wrong' : ['sort', 'pour', 'rinse'].includes(effect) ? 'good' : 'normal',
-  )
+  tell(message, effect === 'wrong' ? 'wrong' : ['sort', 'pour', 'rinse'].includes(effect) ? 'good' : 'normal')
   if (wasKeyboard && effect === 'sort') {
     if (state.complete && arcade && ui.replay.hidden)
       root.querySelector<HTMLButtonElement>('[data-pick], [data-bench][aria-pressed=false]')?.focus()
@@ -250,11 +280,37 @@ ui.replay.addEventListener('click', () => {
 
 const menu = root.querySelector<HTMLDialogElement>('#menu')!
 const report = root.querySelector<HTMLDialogElement>('#report')!
+const theme = root.querySelector<HTMLButtonElement>('#theme')!
+function updatePass() {
+  let stars = 0
+  for (const key of ['arcade', 'midori', 'lab', 'daily']) {
+    const stamp = medals(key)
+    root.querySelector('#' + key + ' .medals')!.textContent = stamp
+    stars += stamp.split('★').length - 1
+  }
+  theme.disabled = stars < 3
+  let night = false
+  try {
+    night = localStorage.getItem('gomi.night') === 'yes'
+  } catch {}
+  root.classList.toggle('night', !theme.disabled && night)
+  theme.textContent =
+    stars +
+    '/12 ★ · ' +
+    (theme.disabled ? 'Night lights unlock at 3' : night ? 'Turn off night lights' : 'Turn on night lights')
+}
+theme.onclick = () => {
+  try {
+    localStorage.setItem('gomi.night', root.classList.contains('night') ? 'no' : 'yes')
+  } catch {}
+  updatePass()
+}
+updatePass()
 function switchMode(name: string) {
   menu.close()
   report.close()
   arcade = name !== 'classic'
-  session = name === 'daily' ? daily.session : solo
+  session = name === 'lab' ? lab : name === 'midori' ? midori : name === 'daily' ? daily.session : solo
   try {
     localStorage.setItem('gomi.mode', name)
   } catch {}
@@ -268,11 +324,11 @@ const rooms = createRooms(
     showBench()
   },
   () => switchMode('arcade'),
-  (message) => ui.tell(message, 'wrong'),
+  (message) => tell(message, 'wrong'),
 )
 rooms.session.subscribe((t) => {
   if (session !== rooms.session) return
-  ticking = t.effect === 'tick' || t.effect === 'rinse'
+  ticking = ['tick', 'delivery', 'rinse', 'overflow', 'finish'].includes(t.effect)
   try {
     receive(t)
   } finally {
@@ -282,15 +338,18 @@ rooms.session.subscribe((t) => {
 mode.onclick = () => {
   if (!busy) {
     if (session === rooms.session) rooms.open()
-    else menu.showModal()
+    else {
+      updatePass()
+      menu.showModal()
+    }
   }
 }
 root.querySelector<HTMLElement>('#day')!.textContent = daily.date + ' · UTC'
-for (const key of ['classic', 'daily', 'arcade'])
+for (const key of ['classic', 'daily', 'arcade', 'midori', 'lab'])
   root.querySelector<HTMLElement>('#' + key)!.onclick = () => switchMode(key)
 root.querySelector<HTMLElement>('#resume')!.onclick = () => menu.close()
 root.querySelector<HTMLElement>('#share')!.onclick = () =>
-  copyResult(session.snapshot, session === daily.session ? daily.date : 'Arcade')
+  copyResult(session.snapshot, session === daily.session ? daily.date : district())
 showBench()
 rooms.resume()
 const clock = setInterval(() => {

@@ -135,7 +135,8 @@ export function createRooms(
     }
     if (prior?.sink && !snapshot.sink && !own) event.effect = 'rinse'
     listeners.forEach((fn) => fn(event))
-    if (own) pending?.(effect !== 'blocked' && effect !== 'wrong')
+    if (own && ['select', 'detach', 'sort', 'pour', 'rinse-start', 'blocked', 'wrong'].includes(effect))
+      pending?.(effect !== 'blocked' && effect !== 'wrong')
   }
   function connect(data: object) {
     if (!/^https?:$/.test(location.protocol)) {

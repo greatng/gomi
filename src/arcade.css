@@ -53,3 +53,22 @@
 #room-note{font-size:13px}
 #code{text-transform:uppercase;letter-spacing:.25em}
 #lobby #ready{background:#326442;color:white}
+.medals{float:right;color:#9e4b14;letter-spacing:1px}
+[data-district=lab] .station{filter:hue-rotate(182deg) saturate(1.45) brightness(.72)}
+[data-district=lab] .arcade-panel{background:#544970}
+[data-district=lab] .metal{--front:#fed339;--rim:#ffeb83;--side:#ba7e28}
+[data-district=lab] .burnable{--front:#df83ad;--rim:#fab4b7;--side:#96325b}
+[data-district=lab] .pet{--front:#9587c6;--rim:#c1bef2;--side:#5f558c}
+[data-district=lab] .sigil{display:block;font-size:clamp(20px,4vh,42px);line-height:1}
+.pocket-symbol{font-size:22px;line-height:1.15}
+[data-district=midori] .station{filter:hue-rotate(35deg) saturate(1.25)}
+[data-district=midori] .window{background:radial-gradient(ellipse at 20% 70%,#efb9b6 0 28%,transparent 29%),radial-gradient(ellipse at 75% 65%,#fad4ca 0 43%,transparent 44%),#a2d4ce}
+[data-district=midori] .window i{opacity:.2}
+#menu #theme{font-size:12px;color:var(--paper);background:#333452}
+#menu #theme:disabled{background:#ddd4bb;color:#485156;cursor:default}
+.night .station{filter:brightness(.52) hue-rotate(134deg) saturate(1.5)}
+.night .brand,.night .calendar{filter:drop-shadow(0 0 9px #fadd99aa)}
+.night .mouth{box-shadow:0 -3px 13px #aafff3}
+.night .window{background:radial-gradient(circle at 69% 24%,#ffedbf 0 8%,transparent 8.5%),radial-gradient(ellipse at 25% 80%,#605491 0 37%,transparent 38%),linear-gradient(#282457,#54758e)}
+.night .window i{opacity:.25}
+.night .arcade-panel{box-shadow:0 0 0 2px #92d9e1,0 0 14px #aafff3}
