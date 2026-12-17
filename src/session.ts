@@ -19,7 +19,8 @@ export function localSession(initial: Shift): GameSession {
     dispatch(command) {
       if (disposed) return
       const transition = reduceShift(snapshot, command)
-      if (transition.effect === 'delivery' && snapshot === transition.shift) return
+      if ((transition.effect === 'delivery' || transition.effect === 'tick') && snapshot === transition.shift)
+        return
       snapshot = transition.shift
       listeners.forEach((listener) => listener(transition))
     },

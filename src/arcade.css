@@ -1,0 +1,42 @@
+.switches{display:flex;gap:5px;pointer-events:auto}
+.switches button,#report button{min-height:44px;padding:0 9px;background:var(--paper);color:var(--ink);font:800 12px system-ui;border:2px solid;border-radius:5px;box-shadow:2px 3px #24374977;cursor:pointer}
+#music[aria-pressed=true],#report #retry{background:#326442;color:var(--paper);border-color:var(--ink)}
+.arcade-mode .brand p,main:not(.arcade-mode) #ticker{display:none}
+#ticker{display:flex;align-items:center;gap:8px;font:bold clamp(10px,1.3vw,16px) monospace}
+#time{font-size:1.25em}
+#lives{color:#ac392c}
+#phase{font:bold .86em system-ui;text-transform:uppercase}
+.arcade-mode[data-pace=warning] #phase,.arcade-mode[data-pace=rush] #phase{color:#ae3025}
+.arcade-mode[data-pace=warning] .belt{background:#d97457}
+.arcade-mode[data-pace=fever] .arcade-panel{background:#926023;box-shadow:0 0 0 4px #fcd071,5px 8px #61442b}
+.belt-pocket.dirty:before{content:'5s';position:absolute;top:-4px;right:-3px;padding:1px 3px;color:white;background:#924826;border-radius:4px;font:bold 10px monospace}
+.bench-button.washing{background:#bce9eb}
+.bench-button.washing small{color:#164c65;font-weight:900}
+#report{color:var(--ink);background:var(--paper);border:3px solid;border-radius:8px;text-align:center;padding:24px;box-shadow:6px 8px var(--ink);width:min(310px,80vw);max-height:82dvh}
+#report::backdrop{background:#102633aa}
+.ticket{border-bottom:2px dashed #b3a783;font:700 15px DotGothic,monospace;padding-bottom:12px}
+#report h2{margin:14px 0 0}
+#stars{color:#b74a23;font-size:36px;letter-spacing:5px}
+.pay{margin:10px;font:700 23px monospace}
+#goal{font-size:14px}
+.choices{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.choices button{flex:1}
+@media(max-width:700px){
+.switches{gap:3px}
+.switches #mode,.switches #music{min-width:46px;font-size:10px;padding:0 5px}
+.switches #mode::before{content:none}
+.brand{min-width:0}
+#ticker{gap:4px}
+.brand h1{white-space:nowrap}
+}
+@media(max-height:750px) and (max-width:700px){
+.arcade-mode .station-signage{position:absolute;right:0;top:2px}
+}
+@media(max-height:540px){
+.arcade-mode .station-signage{display:grid;justify-items:end;gap:4px}
+#report{padding:10px}
+#report h2,.pay,#goal{margin:4px}
+}
+.rinsing .piece{visibility:hidden}
+.rinsing .bottle:not(.flight){filter:drop-shadow(0 0 10px #72dce4)}
+.rinsing .drain-bin .mouth:after{background:#247f99}

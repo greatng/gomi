@@ -68,7 +68,7 @@ export function createUI(root: HTMLElement) {
       stationDrain.classList.toggle('suggested', recommendation === 'drain')
       stamp.hidden = !state.complete
       next.hidden = !!shift || !state.complete || final
-      replay.hidden = shift ? shift.done !== shift.total : !state.complete
+      replay.hidden = shift ? true : !state.complete
       replay.textContent = shift ? 'New shift' : final ? 'Play again' : 'Replay item'
     },
     tell(message: string, tone = 'normal') {

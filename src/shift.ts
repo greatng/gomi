@@ -1,13 +1,32 @@
 import { hint, initial, levels, step, type Action, type Destination, type State } from './game.ts'
 import type { Score } from './score.ts'
+import {
+  arrivalTimes,
+  feverCombo,
+  feverSeconds,
+  isRush,
+  maxLives,
+  overflowGrace,
+  shiftSeconds,
+  starRating,
+} from './arcade-clock.ts'
 
+export type Condition = 'standard' | 'dirty'
 export interface Delivery {
   id: number
   level: number
+  condition: Condition
 }
-interface Bench {
+export interface Bench {
   id: number
   state: State
+  condition: Condition
+}
+export interface SinkJob {
+  id: number
+  slot: number
+  remaining: number
+  duration: number
 }
 export interface Shift extends Score {
   seed: number
@@ -17,32 +36,52 @@ export interface Shift extends Score {
   benches: (Bench | null)[]
   active: number
   cursor: number
+  started: boolean
+  status: 'ready' | 'running' | 'won' | 'lost'
+  elapsed: number
+  lives: number
+  lost: number
+  rush: boolean
+  overflow: number
+  fever: number
+  stars: number
+  sink: SinkJob | null
 }
 
 export type Command =
   | { type: 'pick'; id: number }
   | { type: 'focus'; slot: number }
   | { type: 'deliver' }
+  | { type: 'tick'; seconds?: number }
+  | { type: 'retry' }
   | { type: 'restart'; seed: number }
   | { type: 'move'; id: number; action: Extract<Action, { type: 'select' | 'drop' }> }
 
 export const capacity = 6
-export const total = levels.length * 3
+export const total = levels.length * 6
+export const initialDeliveryCount = total - arrivalTimes.length
 
-// Start with one of each item, then shuffle each subsequent set independently.
+// Each batch contains one of each material. Conditions use the same seeded generator.
 export function manifest(seed: number): Delivery[] {
   const orders: Delivery[] = []
   let random = seed >>> 0
+  const draw = () => {
+    random = (Math.imul(1664525, random) + 1013904223) >>> 0
+    return random / 2 ** 32
+  }
   while (orders.length < total) {
     const batch = levels.map((_, i) => i)
     if (orders.length) {
       for (let i = batch.length - 1; i > 0; i--) {
-        random = (Math.imul(1664525, random) + 1013904223) >>> 0
-        const j = Math.floor((random / 2 ** 32) * (i + 1))
+        const j = Math.floor(draw() * (i + 1))
         ;[batch[i], batch[j]] = [batch[j], batch[i]]
       }
     }
-    for (const level of batch) orders.push({ id: orders.length, level })
+    for (const level of batch) {
+      const id = orders.length
+      const condition = draw() < 0.33 && id > 0 ? 'dirty' : 'standard'
+      orders.push({ id, level, condition })
+    }
   }
   return orders
 }
@@ -50,78 +89,225 @@ export function manifest(seed: number): Delivery[] {
 export function startShift(seed: number, best = 0): Shift {
   const items = manifest(seed)
   return {
-    seed,
+    seed: seed >>> 0,
     best,
     score: 0,
     combo: 0,
     total,
     done: 0,
-    cursor: 4,
-    queue: items.slice(1, 4),
+    cursor: initialDeliveryCount,
+    queue: items.slice(1, initialDeliveryCount),
     active: 0,
-    benches: [{ id: 0, state: initial(0, best) }, null],
+    benches: [{ id: 0, condition: items[0].condition, state: initial(0, best) }, null],
+    started: false,
+    status: 'ready',
+    elapsed: 0,
+    lives: maxLives,
+    lost: 0,
+    rush: false,
+    overflow: 0,
+    fever: 0,
+    stars: 0,
+    sink: null,
   }
+}
+
+function terminal(s: Shift) {
+  return s.status === 'won' || s.status === 'lost'
+}
+
+function keepWorkAvailable(s: Shift): Shift {
+  if (terminal(s) || s.queue.length || s.benches.some((bench) => bench && !bench.state.complete)) return s
+  return deliver(s)
 }
 
 function deliver(s: Shift): Shift {
   if (s.cursor >= total || s.queue.length >= capacity) return s
-  return { ...s, queue: [...s.queue, manifest(s.seed)[s.cursor]], cursor: s.cursor + 1 }
+  return { ...s, queue: [...s.queue, manifest(s.seed)[s.cursor]], cursor: s.cursor + 1, overflow: 0 }
+}
+
+function settle(s: Shift): Shift {
+  const won = s.done + s.lost === total && s.lives > 0
+  const lost = s.lives === 0 || s.elapsed === shiftSeconds
+  if (!won && !lost) return s
+  return {
+    ...s,
+    status: won ? 'won' : 'lost',
+    stars: starRating(s.done),
+    rush: false,
+    overflow: 0,
+    fever: 0,
+    sink: null,
+  }
 }
 
 export function prompt(s: Shift): string {
-  if (s.done === total) return 'Shift complete! ' + s.score + ' pts'
+  if (s.status === 'won') return 'Shift complete! ' + s.score + ' pts'
+  if (s.status === 'lost')
+    return s.lives === 0 ? 'Shift over. The conveyor overflowed.' : 'Time is up. Shift over.'
+  if (s.sink?.slot === s.active) return 'Rinsing on this bench. You can work on the other bench.'
   const bench = s.benches[s.active]
   if (bench && !bench.state.complete) return hint(bench.state)
   return s.queue.length ? 'Choose an item from the belt.' : 'Finish the other bench.'
 }
 
-type Effect = ReturnType<typeof step>['effect'] | 'delivery' | 'blocked'
+type Effect =
+  ReturnType<typeof step>['effect'] | 'delivery' | 'blocked' | 'rinse-start' | 'tick' | 'overflow' | 'finish'
 export interface Transition {
   shift: Shift
   effect: Effect
   message: string
   target?: Destination
+  bench?: number
+}
+
+function transition(shift: Shift, effect: Effect = 'start', message = prompt(shift)): Transition {
+  return { shift, effect, message }
+}
+
+function updateBench(s: Shift, slot: number, next: State, effect: Effect): Shift {
+  const points = next.score - s.score
+  const score = next.score + (s.fever > 0 ? points : 0)
+  const combo = next.combo
+  const best = Math.max(s.best, next.best, score)
+  const fever = effect === 'wrong' ? 0 : points > 0 && combo % feverCombo === 0 ? feverSeconds : s.fever
+  const benches = s.benches.map(
+    (bench, index) =>
+      bench && {
+        ...bench,
+        state: { ...(index === slot ? next : bench.state), score, combo, best },
+      },
+  )
+  return keepWorkAvailable(
+    settle({ ...s, score, combo, best, fever, benches, done: s.done + Number(next.complete) }),
+  )
+}
+
+function arriving(s: Shift) {
+  return s.cursor < total && s.elapsed >= arrivalTimes[s.cursor - initialDeliveryCount]
+}
+
+function clearWaitingDelivery(s: Shift): Shift {
+  return s.overflow > 0 ? deliver(s) : s
+}
+
+function oneSecond(s: Shift): Transition {
+  let next = { ...s, elapsed: s.elapsed + 1, fever: Math.max(0, s.fever - 1) }
+  next.rush = isRush(next.elapsed)
+  let effect: Effect = 'tick'
+  let bench: number | undefined
+  if (next.sink) {
+    const job = next.sink
+    if (job.remaining > 1) next.sink = { ...job, remaining: job.remaining - 1 }
+    else {
+      next.sink = null
+      const parked = next.benches[job.slot]
+      if (parked?.id === job.id) {
+        const result = step(parked.state, { type: 'drop', target: 'drain' })
+        if (result.effect === 'rinse') {
+          next = updateBench(next, job.slot, result.state, 'rinse')
+          effect = 'rinse'
+          bench = job.slot
+        }
+      }
+    }
+  }
+  if (arriving(next)) {
+    if (next.queue.length < capacity) {
+      next = deliver(next)
+      if (effect === 'tick') effect = 'delivery'
+    } else {
+      next.overflow = s.overflow === 0 ? overflowGrace : s.overflow - 1
+      if (s.overflow === 0 && effect === 'tick') effect = 'overflow'
+      if (s.overflow === 1) {
+        next = { ...next, cursor: next.cursor + 1, lives: next.lives - 1, lost: next.lost + 1 }
+        if (effect === 'tick') effect = 'overflow'
+      }
+    }
+  }
+  next = settle(next)
+  const message = terminal(next)
+    ? prompt(next)
+    : effect === 'overflow'
+      ? next.lives < s.lives
+        ? 'Missed a delivery. Clear the conveyor before the next overflow.'
+        : 'Conveyor full. Load an item to recover.'
+      : effect === 'rinse' && bench !== next.active
+        ? 'Rinse finished on Bench ' + (bench === 0 ? 'A.' : 'B.')
+        : prompt(next)
+  return {
+    ...transition(next, terminal(next) ? 'finish' : effect, message),
+    bench,
+    target: bench === undefined ? undefined : 'drain',
+  }
+}
+
+function tick(s: Shift, seconds: number): Transition {
+  if (s.status !== 'running' || !Number.isFinite(seconds) || seconds < 1) return transition(s, 'tick')
+  let result = transition(s, 'tick')
+  let notable: Transition | undefined
+  const count = Math.min(shiftSeconds - s.elapsed, Math.floor(seconds))
+  for (let i = 0; i < count && !terminal(result.shift); i++) {
+    result = oneSecond(result.shift)
+    if (result.effect !== 'tick') {
+      if (notable?.effect !== 'rinse' || result.effect === 'rinse' || result.effect === 'finish')
+        notable = result
+    }
+  }
+  return notable ? { ...notable, shift: result.shift } : result
 }
 
 export function reduceShift(s: Shift, command: Command): Transition {
-  const change = (shift: Shift, effect: Effect = 'start', message = prompt(shift)) => ({
-    shift,
-    effect,
-    message,
-  })
-  const blocked = (message: string) => change(s, 'blocked', message)
+  const blocked = (message: string) => transition(s, 'blocked', message)
+  if (command.type === 'retry') return transition(startShift(s.seed, s.best))
+  if (command.type === 'restart') return transition(startShift(command.seed, s.best))
+  if (command.type === 'tick') return tick(s, command.seconds ?? 1)
+  if (terminal(s)) return blocked(prompt(s))
+  if (command.type === 'deliver') return transition(deliver(s), 'delivery')
+  const running: Shift = s.started ? s : { ...s, started: true, status: 'running' }
   switch (command.type) {
-    case 'deliver':
-      return change(deliver(s), 'delivery')
-    case 'restart':
-      return s.done === total ? change(startShift(command.seed, s.best)) : blocked('Finish the shift first.')
     case 'focus':
       if (command.slot !== 0 && command.slot !== 1) return blocked('Unknown bench.')
-      return change({ ...s, active: command.slot })
+      return transition({ ...running, active: command.slot })
     case 'pick': {
-      const item = s.queue.find((x) => x.id === command.id)
+      const item = s.queue.find((entry) => entry.id === command.id)
       if (!item) return blocked('Choose an available item.')
-      const active = [s.active, 1 - s.active].find((i) => !s.benches[i] || s.benches[i]?.state.complete)
+      const active = [s.active, 1 - s.active].find(
+        (slot) => !s.benches[slot] || s.benches[slot]?.state.complete,
+      )
       if (active === undefined) return blocked('Both benches are full. Finish one first.')
       const benches = s.benches.slice()
-      benches[active] = { id: item.id, state: initial(item.level, s.best, s.score, s.combo) }
-      const updated = { ...s, active, benches, queue: s.queue.filter((x) => x.id !== item.id) }
-      // A fast player never has to wait for the arrival clock.
-      return change(updated.queue.length ? updated : deliver(updated))
+      benches[active] = {
+        id: item.id,
+        condition: item.condition,
+        state: initial(item.level, s.best, s.score, s.combo),
+      }
+      return transition(
+        clearWaitingDelivery({
+          ...running,
+          active,
+          benches,
+          queue: s.queue.filter((entry) => entry.id !== item.id),
+        }),
+      )
     }
     case 'move': {
       const bench = s.benches[s.active]
       if (!bench || bench.id !== command.id || bench.state.complete) return blocked(prompt(s))
+      if (s.sink?.slot === s.active) return blocked(prompt(s))
       const { state, effect, message } = step(bench.state, command.action)
-      const { score, combo, best } = state
-      const benches = s.benches.map((b, i) => {
-        if (!b) return null
-        return { id: b.id, state: i === s.active ? state : { ...b.state, score, combo, best } }
-      })
-      const shift = { ...s, score, combo, best, benches, done: s.done + Number(state.complete) }
+      const target = command.action.type === 'drop' ? command.action.target : undefined
+      if (effect === 'rinse') {
+        if (s.sink) return blocked('The sink is busy on the other bench.')
+        const duration = bench.condition === 'dirty' ? 5 : 3
+        const shift = { ...running, sink: { id: bench.id, slot: s.active, remaining: duration, duration } }
+        return { ...transition(shift, 'rinse-start'), target, bench: s.active }
+      }
+      const shift = updateBench(running, s.active, state, effect)
       return {
-        ...change(shift, effect, state.complete ? prompt(shift) : message),
-        target: command.action.type === 'drop' ? command.action.target : undefined,
+        ...transition(shift, effect, state.complete ? prompt(shift) : message),
+        target,
+        bench: s.active,
       }
     }
   }

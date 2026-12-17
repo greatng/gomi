@@ -4,7 +4,7 @@
 <body>
 <main aria-label="Gomi neighborhood recycling station">
 <div class="station" aria-hidden="true"><div class="roof"></div><div class="window"><i></i></div><div class="tiles"></div><div class="rail"></div><div class="counter"></div><div class="drain"><i></i><i></i><i></i><i></i><i></i></div><div class="counter-edge"></div></div>
-<header><div class="brand"><h1>GOMI<span lang="ja">ゴミ</span></h1><p>NEIGHBORHOOD COLLECTION STATION</p><div class="hud"><span id="level"></span><span>Score <b id="score">0</b></span><span>Combo <b id="combo">0</b></span><span>Best <b id="best">0</b></span></div></div><div class="station-signage"><div class="calendar"><canvas id="calendar" width="420" height="370" role="img" aria-label="Collection calendar: Tuesday, PET bottles"></canvas><span id="completion-stamp" lang="ja" aria-hidden="true" hidden>済</span></div><button type="button" id="mode">Arcade</button></div></header>
+<header><div class="brand"><h1>GOMI<span lang="ja">ゴミ</span></h1><p>NEIGHBORHOOD COLLECTION STATION</p><div id="ticker"><b id="time"></b><span id="lives"></span><span id="phase"></span></div><div class="hud"><span id="level"></span><span>Score <b id="score">0</b></span><span>Combo <b id="combo">0</b></span><span>Best <b id="best">0</b></span></div></div><div class="station-signage"><div class="calendar"><canvas id="calendar" width="420" height="370" role="img" aria-label="Collection calendar: Tuesday, PET bottles"></canvas><span id="completion-stamp" lang="ja" aria-hidden="true" hidden>済</span></div><div class="switches"><button type="button" id="mode">Arcade</button><button id="music" aria-label="8-bit music">♫ On</button></div></div></header>
 <aside id="conveyor" class="arcade-panel" aria-label="Arcade conveyor and workbenches" hidden>
   <div class="belt-heading"><h2><span lang="ja">搬送</span> Conveyor</h2><span id="shift-progress"></span></div>
   <div id="belt" class="belt" role="group" aria-label="Items in the conveyor queue"></div>
@@ -29,6 +29,12 @@
 <button type="button" id="plastic-target" hidden data-target="plastic" class="bin plastic"><span class="mouth" aria-hidden="true"></span><span class="bin-body"><span class="placard"><svg viewBox="0 0 42 42" aria-hidden="true"><path d="M11 14h20l4 22H7zM16 17V11a5 5 0 0 1 10 0v6M15 27h12"/></svg><span class="ja" lang="ja">プラスチック資源</span><span>PLASTIC PACKAGING</span></span></span></button>
 <button type="button" id="drain-target" hidden data-target="drain" class="bin drain-bin"><span class="mouth" aria-hidden="true"></span><span class="bin-body"><span class="placard"><svg viewBox="0 0 42 42" aria-hidden="true"><path d="M21 5c-3 5-10 12-10 19a10 10 0 0 0 20 0c0-7-7-14-10-19zM16 25c0 3 2 5 5 6"/></svg><span class="ja" lang="ja">排水口</span><span>DRAIN</span></span></span></button>
 </section><footer>分別ルールは自治体によって異なります。 <span>Sorting rules vary by municipality.</span></footer>
-</main><script type="module" src="/src/main.ts"></script>
+<dialog id="report" aria-labelledby="result">
+<div class="ticket">ゴミ　/　SHIFT REPORT</div>
+<h2 id="result"></h2><strong id="stars"></strong>
+<div class="pay"><b id="points"></b> pts</div>
+<div id="summary"></div><p id="goal"></p>
+<div class="choices"><button id="retry">Retry</button><button id="fresh">New shift</button></div>
+</dialog></main><script type="module" src="/src/main.ts"></script>
 </body>
 </html>

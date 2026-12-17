@@ -14,10 +14,13 @@ import { localSession, type GameSession } from './session'
 import { prompt, type Command, type Transition } from './shift'
 import { newSeed, persist, restore } from './arcade-save'
 import './style.css'
+import './arcade.css'
+import { arcadeUI } from './arcade-ui'
 
 const root = document.querySelector('main')!
 const canvas = document.querySelector<HTMLCanvasElement>('#scene')!
 const ui = createUI(root)
+const statusPanel = arcadeUI(root)
 const session: GameSession = localSession(restore())
 persist(session.snapshot)
 let arcade = true
@@ -58,6 +61,11 @@ function refreshUI() {
   const shift = arcade ? session.snapshot : null
   conveyor(shift)
   ui.update(state, shift)
+  statusPanel(shift)
+  if (!shift) root.querySelector('#drain-target .placard span:last-child')!.textContent = 'DRAIN'
+  const washing = shift?.sink && shift.sink.slot === shift.active
+  root.querySelector<HTMLElement>('.pieces')!.inert = !!washing
+  root.classList.toggle('rinsing', !!washing)
   canvas.style.visibility = shift && (!shift.benches[shift.active] || state.complete) ? 'hidden' : ''
 }
 
@@ -71,18 +79,30 @@ function showBench() {
 }
 
 function send(command: Command) {
-  if (arcade && (!busy || command.type === 'deliver')) session.dispatch(command)
+  if (arcade && !busy) session.dispatch(command)
 }
 
 // Keep animation promises outside the simulation. A drag waits for detachment before dropping.
+let ticking = false
 let presentation: Promise<boolean> = Promise.resolve(false)
 session.subscribe(({ shift, effect, message, target }) => {
   persist(shift)
+  if (ticking) {
+    const bench = shift.benches[shift.active]
+    if (bench) state = bench.state
+    refreshUI()
+    if (effect === 'rinse') sound('done')
+    if (effect === 'rinse' || effect === 'overflow' || effect === 'finish') ui.tell(message)
+    if (effect === 'tick' && shift.sink?.slot === shift.active) ui.tell(prompt(shift))
+    return
+  }
   if (effect === 'delivery') {
     conveyor(shift)
     return
   }
   if (effect === 'blocked') {
+    presentation = Promise.resolve(false)
+    refreshUI()
     ui.tell(message, 'wrong')
     return
   }
@@ -137,6 +157,9 @@ async function present(
         await scene.animate(300, (p) => model.detach?.(piece, p))
         busy = false
       }
+      break
+    case 'rinse-start':
+      sound('water')
       break
     case 'pour':
     case 'rinse': {
@@ -213,8 +236,17 @@ mode.addEventListener('click', () => {
 })
 showBench()
 const clock = setInterval(() => {
-  if (!document.hidden) send({ type: 'deliver' })
-}, 8000)
+  if (!document.hidden && arcade && session.snapshot.status === 'running') {
+    ticking = true
+    try {
+      session.dispatch({ type: 'tick', seconds: 1 })
+    } finally {
+      ticking = false
+    }
+  }
+}, 1000)
+root.querySelector('#retry')!.addEventListener('click', () => send({ type: 'retry' }))
+root.querySelector('#fresh')!.addEventListener('click', () => send({ type: 'restart', seed: newSeed() }))
 window.addEventListener('pagehide', (event) => {
   if (!event.persisted) {
     clearInterval(clock)

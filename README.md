@@ -6,7 +6,7 @@ Sort the leftovers from a convenience store lunch at a Japanese neighborhood col
 
 Choose any item on the six-slot belt to load a free bench. Select **A** or **B** to return to a parked puzzle, including its loose parts and washing progress. A completed bench can immediately take another item. Both benches share a score and combo.
 
-Sort nine objects to finish. The belt starts with three deliveries and adds one every eight seconds while Arcade is visible. A full belt waits, and an empty belt refills immediately while deliveries remain. Each shift includes three of each object. **New shift** reshuffles later deliveries and keeps your best score.
+Sort 18 objects in three minutes. Play starts on the first move. Load another bench while the shared sink rinses for three seconds, or five for items marked 5s. Rushes begin at 40 and 108 seconds. If the belt cannot accept an arrival, make space within eight seconds or lose a life and a delivery. Three losses end the shift. Every six consecutive successes trigger 12 seconds of double points. Earn stars at 6, 12 and 18 sorted items. Retry repeats the seed, while New shift reshuffles. The music toggle controls an original synthesized chiptune. Switching modes or hiding the tab pauses local simulation.
 
 **Classic** switches to the original three puzzles in order. Each mode saves separately. This phase runs locally with no time limit or online players.
 
@@ -36,7 +36,7 @@ npm run dev
 - `npm run build` type-checks and builds the Vite site in `dist/`.
 - `npm run standalone` also creates `dist/Gomi.html` with scripts, styles, font and license notices embedded.
 - `npm test` exercises rules, scoring, replay and persistence without rendering.
-- After building the standalone version, run `python tests/puzzle.py` with Python Playwright and Chromium installed to exercise Classic via keyboard. Run `python tests/arcade.py` for a nine-item touch run with bench switching, reload and replay.
+- After building the standalone version, run `python tests/puzzle.py` with Python Playwright and Chromium installed to exercise Classic via keyboard. Run `python tests/arcade.py` for a timed 18-item touch run with bench switching, reload and replay.
 
 ## Where to make changes
 

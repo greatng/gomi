@@ -11,37 +11,55 @@ def run(page):
         for key in controls:
             page.locator('#' + key).tap()
 
-    page.locator('[data-bench="1"]').tap()
-    expect(page.locator('#can-control')).to_be_hidden()
-    page.locator('[data-pick="1"]').tap()
-    tap('cap-control', 'plastic-target', 'bottle-control', 'drain-target')
-    page.locator('[data-bench="0"]').tap()
+    def seconds(count):
+        page.evaluate('(n) => {while(n--) window.advance()}', count)
+
     tap('can-control', 'drain-target')
+    page.locator('[data-pick="1"]').tap()
+    tap('cap-control', 'plastic-target')
+    seconds(3)
     page.reload()
-    expect(page.locator('#score')).to_have_text('200')
+    expect(page.locator('#score')).to_have_text('150')
+    page.locator('[data-bench="0"]').tap()
     tap('metal-target')
     page.locator('[data-bench="1"]').tap()
     expect(page.locator('#cap-control')).to_be_hidden()
-    tap('drain-target', 'label-control', 'plastic-target', 'bottle-control', 'pet-target')
-    expect(page.locator('#shift-progress')).to_have_text('2/9 sorted')
-
-    for count in range(3, 10):
+    tap('bottle-control', 'drain-target', 'drain-target')
+    seconds(5)
+    tap('label-control', 'plastic-target', 'bottle-control', 'pet-target')
+    expect(page.locator('#shift-progress')).to_have_text('2/18 sorted')
+    expect(page.locator('#phase')).to_contain_text('FEVER')
+    for count in range(3, 19):
+        for _ in range(20):
+            if page.locator('[data-pick]').count():
+                break
+            seconds(1)
         page.locator('[data-pick]').first.tap()
         if page.locator('#can-control').is_visible():
-            tap('can-control', 'drain-target', 'metal-target')
+            tap('can-control', 'drain-target')
+            dest = 'metal-target'
         elif page.locator('#lid-control').is_visible():
             tap('lid-control', 'plastic-target', 'rice-control', 'burnable-target',
-                'tray-control', 'drain-target', 'plastic-target')
+                'tray-control', 'drain-target')
+            dest = 'plastic-target'
         else:
             tap('cap-control', 'plastic-target', 'label-control', 'plastic-target',
-                'bottle-control', 'drain-target', 'drain-target', 'pet-target')
-        expect(page.locator('#shift-progress')).to_have_text(f'{count}/9 sorted')
+                'bottle-control', 'drain-target', 'drain-target')
+            dest = 'pet-target'
+        seconds(5)
+        tap(dest)
+        expect(page.locator('#shift-progress')).to_have_text(f'{count}/18 sorted')
     best = page.locator('#score').inner_text()
     page.reload()
-    tap('replay')
+    expect(page.locator('#stars')).to_have_text('★★★')
+    tap('retry')
     expect(page.locator('#best')).to_have_text(best)
     expect(page.locator('#score')).to_have_text('0')
-    expect(page.locator('#shift-progress')).to_have_text('0/9 sorted')
+    tap('can-control')
+    seconds(80)
+    expect(page.locator('#report')).to_be_visible()
+    tap('fresh')
+    expect(page.locator('#shift-progress')).to_have_text('0/18 sorted')
 
 
 if __name__ == '__main__':
@@ -51,6 +69,8 @@ if __name__ == '__main__':
         browser = pw.chromium.launch(executable_path=which('chromium'), args=['--enable-unsafe-swiftshader'])
         page = browser.new_page(reduced_motion='reduce', has_touch=True, is_mobile=True, viewport={'width':360,'height':800})
         page.set_default_timeout(3500)
+        page.add_init_script("""const timer = window.setInterval;
+        window.setInterval = (fn,ms) => ms === 1000 ? (window.advance=fn, -1) : timer(fn,ms)""")
         page.goto(f'http://127.0.0.1:{server.server_port}/Gomi.html')
         run(page)
         browser.close()

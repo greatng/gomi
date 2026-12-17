@@ -58,6 +58,8 @@ export function createConveyor(
         ? {
             id: slot.id,
             level: slot.state.level,
+            dirty: slot.condition === 'dirty',
+            remaining: shift.sink?.id === slot.id ? shift.sink.remaining : 0,
             complete: slot.state.complete,
             started: Boolean(slot.state.loose.length || slot.state.sorted.length || slot.state.washed),
           }
@@ -72,7 +74,7 @@ export function createConveyor(
         const entry = shift.queue[index]
         if (!entry) return '<span class="belt-pocket empty-pocket" aria-hidden="true"></span>'
         const item = items[entry.level]
-        return `<button type="button" class="belt-pocket" data-pick="${entry.id}" aria-label="Move ${item.name} to a workbench" title="${item.name}" ${full ? 'aria-disabled="true"' : ''}>${itemIcon(entry.level)}<span>${item.name.split(' ')[0]}</span></button>`
+        return `<button type="button" class="belt-pocket ${entry.condition}" data-pick="${entry.id}" aria-label="Move ${entry.condition === 'dirty' ? 'dirty ' : ''}${item.name} to a workbench" title="${item.name}" ${full ? 'aria-disabled="true"' : ''}>${itemIcon(entry.level)}<span>${item.name.split(' ')[0]}</span></button>`
       }).join('')
       previousQueue = queueKey
       if (focusedPick) {
@@ -89,9 +91,19 @@ export function createConveyor(
       benches.innerHTML = benchStatus
         .map((slot, index) => {
           const name = index === 0 ? 'A' : 'B'
-          const status = !slot ? 'Empty' : slot.complete ? 'Sorted' : slot.started ? 'In progress' : 'Ready'
+          const status = slot?.remaining
+            ? 'Rinse ' + slot.remaining + 's'
+            : slot?.dirty && !slot.complete && !slot.started
+              ? 'Dirty · 5s'
+              : !slot
+                ? 'Empty'
+                : slot.complete
+                  ? 'Sorted'
+                  : slot.started
+                    ? 'In progress'
+                    : 'Ready'
           const item = slot ? items[slot.level].name : 'Empty'
-          return `<button type="button" class="bench-button" data-bench="${index}" aria-pressed="${index === shift.active}" aria-label="Bench ${name}, ${slot ? item + ', ' + status : status}"><span class="bench-letter">${name}</span><span class="bench-info"><strong>${item}</strong><small>${slot ? status : 'Work bench'}</small></span></button>`
+          return `<button type="button" class="bench-button ${slot?.remaining ? 'washing' : ''}" data-bench="${index}" aria-pressed="${index === shift.active}" aria-label="Bench ${name}, ${slot ? item + ', ' + status : status}"><span class="bench-letter">${name}</span><span class="bench-info"><strong>${item}</strong><small>${slot ? status : 'Work bench'}</small></span></button>`
         })
         .join('')
       previousBenches = benchKey
