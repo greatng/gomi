@@ -1,0 +1,253 @@
+#menu #campaign,
+#depart {
+  background: #ffd075;
+  box-shadow: 0 3px #784d37;
+}
+#journey {
+  width: min(640px, 96vw);
+  max-height: 94dvh;
+  padding: 0;
+  border: 3px solid var(--ink);
+  border-radius: 9px;
+  box-shadow: 6px 7px #152c3c;
+  background: var(--paper);
+  color: var(--ink);
+  font: 14px system-ui;
+  overscroll-behavior: contain;
+}
+#journey::backdrop {
+  background: #102633ce;
+}
+#journey button {
+  cursor: pointer;
+  touch-action: manipulation;
+  font-weight: bold;
+  color: inherit;
+  border: 2px solid var(--ink);
+  border-radius: 5px;
+  min-height: 44px;
+}
+#journey button:focus-visible {
+  outline: 3px solid #d34b33;
+  outline-offset: 2px;
+}
+#journey .mapbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: #274a50;
+  color: var(--paper);
+  font: bold clamp(14px, 4vw, 19px) system-ui;
+}
+#journey .mapbar button {
+  width: 44px;
+  background: #f9ce7b;
+  color: var(--ink);
+  font-size: 22px;
+}
+.passport {
+  margin-left: auto;
+  font: bold 13px monospace;
+  color: #ffda82;
+}
+.atlas {
+  position: relative;
+  border-block: 3px solid var(--ink);
+}
+.atlas canvas {
+  display: block;
+  width: 100%;
+  image-rendering: pixelated;
+}
+#journey .atlas button {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  width: 28px;
+  min-height: 28px;
+  background: #fff2c9;
+  box-shadow: 1px 3px #263d48;
+}
+.atlas button::before {
+  content: '';
+  position: absolute;
+  inset: -10px;
+}
+#journey .atlas .locked-pin {
+  background: #475767;
+  color: #e3e3cd;
+}
+#journey .atlas .cleared-pin {
+  background: #b0edbe;
+}
+#journey button[aria-pressed='true'] {
+  background: #ffcb61 !important;
+  color: #243749 !important;
+  box-shadow:
+    0 0 0 2px #fff5c4,
+    0 0 0 4px #9a462c;
+}
+.itinerary {
+  padding: 12px 18px 16px;
+}
+.town {
+  font-size: 20px;
+  margin-right: 10px;
+}
+.town-ja {
+  font:
+    16px DotGothic,
+    sans-serif;
+  color: #a74434;
+}
+.speech {
+  margin: 8px 0 12px;
+  border-left: 4px solid #44817a;
+  padding: 7px 10px;
+  background: #e3ebd2;
+  font-size: 13px;
+}
+.speaker {
+  color: #295952;
+  margin-right: 6px;
+}
+.stops {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+.stops button {
+  background: #fffcf0;
+  font-size: 14px;
+  padding: 3px;
+}
+.stops small {
+  display: block;
+  font-size: 11px;
+  color: #884222;
+}
+.mission {
+  font-size: 17px;
+  display: block;
+  margin-top: 11px;
+}
+.orders {
+  margin: 4px 0;
+}
+.bonus {
+  color: #7c4427;
+  font-weight: 700;
+  font-size: 12px;
+  white-space: pre-wrap;
+}
+.best-run {
+  font-size: 12px;
+  margin-top: 4px;
+}
+#depart {
+  width: 100%;
+  margin-top: 9px;
+  font-size: 16px;
+}
+#depart:disabled {
+  background: #dedccb;
+  box-shadow: none;
+  cursor: default;
+}
+#report {
+  max-height: 92dvh;
+  overflow: auto;
+}
+@media (min-width: 900px) and (max-height: 825px) {
+  #journey {
+    width: min(1080px, 94vw);
+  }
+  .travel {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    align-items: center;
+  }
+}
+@media (max-width: 420px) {
+  .itinerary {
+    padding: 10px;
+  }
+  .stops {
+    gap: 6px;
+  }
+  .passport {
+    font-size: 11px;
+  }
+  .bonus {
+    font-size: 11px;
+  }
+}
+.cells {
+  --side: #79632c;
+  --front: #ebbf5f;
+  --rim: #f7d891;
+}
+.electronics {
+  --side: #554b7b;
+  --front: #988bc9;
+  --rim: #c8b9ef;
+}
+[data-chapter='0'] .window i {
+  background: #d79194;
+}
+[data-chapter='1'] .roof {
+  background: repeating-linear-gradient(90deg, #b95542 0 7%, #ffe7b3 7% 14%);
+}
+[data-chapter='2'] .tiles {
+  background-color: #8bb2ac;
+}
+[data-chapter='3'] .roof {
+  background: repeating-linear-gradient(90deg, #367e73 0 7%, #ecd79f 7% 14%);
+}
+[data-chapter='4'] .station {
+  background: #b3bfc0;
+}
+[data-chapter='5'] .station {
+  background: linear-gradient(#3b4061, #ac675a);
+}
+[data-chapter='5'] .roof {
+  background: repeating-linear-gradient(90deg, #903a31 0 6%, #ffcb71 6% 10%);
+}
+[data-chapter='6'] .rail {
+  background: repeating-linear-gradient(120deg, #374651 0 18px, #f1c059 18px 36px);
+}
+/* Keep the egg label away from the pod lid on short touch screens. */
+[data-district='lab'] #rice-control span {
+  left: auto;
+  right: 100%;
+}
+[data-district='lab'] #rice-control span::before {
+  right: auto;
+  left: 100%;
+}
+#menu .postcard {
+  display: block;
+  width: 100%;
+  height: 100px;
+  object-fit: cover;
+  image-rendering: pixelated;
+  border: 2px solid var(--ink);
+  margin-bottom: 8px;
+}
+#menu h2 {
+  margin: 8px auto;
+  font-size: 24px;
+}
+#menu.welcome {
+  max-height: 92dvh;
+  width: min(366px, 91vw);
+  padding: 12px 16px;
+}
+#menu.welcome .ticket,
+#menu:not(.welcome) .postcard {
+  display: none;
+}
+#menu.welcome::backdrop {
+  background: #192f3bed;
+}

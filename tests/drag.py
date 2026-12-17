@@ -8,6 +8,7 @@ with sync_playwright() as pw:
     page = browser.new_page(has_touch=True, is_mobile=True, reduced_motion='reduce', viewport={'width':412,'height':915})
     page.set_default_timeout(3500)
     page.goto(os.getenv('ROOM_URL','http://127.0.0.1:4173/'))
+    page.click('#arcade')
     page.tap('#lesson button')
     page.tap('#mode')
     page.tap('#classic')

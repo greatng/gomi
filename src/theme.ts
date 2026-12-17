@@ -110,7 +110,9 @@ export function createTheme(ctx: BaseAudioContext, output: AudioNode) {
     osc.start(time)
     osc.stop(time + 0.2)
   }
-  function play(index: number, time: number, pace: Pace) {
+  function play(index: number, time: number, pace: Pace, chapter?: number) {
+    const keyChange = chapter === undefined ? 0 : [0, 2, -3, 4, 5, -2, -5, -7][chapter]
+    if (chapter !== undefined) index += chapter * 32
     const t = 30 / { normal: themeBpm, rush: 168, fever: 176, warning: 172 }[pace]
     const bar = Math.floor(index / 8) % score.length,
       beat = index % 8
@@ -118,7 +120,7 @@ export function createTheme(ctx: BaseAudioContext, output: AudioNode) {
       [bass, ...chord] = chords[key]
     const chorus = bar >= 16 || pace !== 'normal'
     const quiet = bar === 0 || bar === 1 || (bar === 15 && beat >= 4) || (bar === 31 && beat >= 3)
-    const pitch = line[beat]
+    const pitch = line[beat] > 0 ? line[beat] + keyChange : line[beat]
     if (pitch > 0) {
       let steps = 1
       while (line[beat + steps] === -1) steps++
@@ -128,13 +130,20 @@ export function createTheme(ctx: BaseAudioContext, output: AudioNode) {
       if (chorus) tone(pitch - 12, time, len, 0.053, 'triangle', -0.22)
     }
     if (beat === 0 || beat === 3 || beat === 5 || beat === 7) {
-      const p = bass + (beat === 7 ? 12 : beat === 5 ? 7 : 0)
+      const p = bass + keyChange + (beat === 7 ? 12 : beat === 5 ? 7 : 0)
       tone(p, time, t * (beat === 0 ? 2.7 : 1.13), 0.202, 'triangle')
       tone(p + 12, time, t * 0.71, 0.037, 'pulse')
     }
     if (beat === 0 || beat === 3 || beat === 6) {
       chord.forEach((p, i) =>
-        tone(p, time + i * 0.007, t * (beat === 0 ? 2.3 : 1.06), 0.051, 'triangle', i % 2 ? 0.39 : -0.39),
+        tone(
+          p + keyChange,
+          time + i * 0.007,
+          t * (beat === 0 ? 2.3 : 1.06),
+          0.051,
+          'triangle',
+          i % 2 ? 0.39 : -0.39,
+        ),
       )
     }
     if (!quiet) {
@@ -145,11 +154,12 @@ export function createTheme(ctx: BaseAudioContext, output: AudioNode) {
       }
       if (beat % 2 === 1) hit(time, false)
       if (bar >= 12 || pace !== 'normal') {
-        tone(chord[beat % 4] + 12, time + t / 2, t * 0.5, 0.035, 'square', -0.5)
-        if (pace === 'fever') tone(chord[(beat + 1) % 4] + 24, time, t * 0.45, 0.031, 'sine', 0.45)
+        tone(keyChange + chord[beat % 4] + 12, time + t / 2, t * 0.5, 0.035, 'square', -0.5)
+        if (pace === 'fever')
+          tone(keyChange + chord[(beat + 1) % 4] + 24, time, t * 0.45, 0.031, 'sine', 0.45)
       }
       if (bar % 8 === 7 && beat > 4) hit(time + t / 2, true)
-    } else if (beat % 2 === 1) tone(chord[beat % 4] + 12, time, t * 0.61, 0.055, 'triangle', -0.5)
+    } else if (beat % 2 === 1) tone(keyChange + chord[beat % 4] + 12, time, t * 0.61, 0.055, 'triangle', -0.5)
     return t
   }
   function ending(time: number, won: boolean) {

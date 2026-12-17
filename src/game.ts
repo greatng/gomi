@@ -22,6 +22,10 @@ export type Piece =
   | 'crumbs'
   | 'seal'
   | 'pot'
+  | 'battery'
+  | 'device'
+  | 'spoon'
+  | 'ice'
 export type Destination =
   | 'metal'
   | 'pet'
@@ -34,15 +38,29 @@ export type Destination =
   | 'glass'
   | 'returnable'
   | 'lids'
+  | 'cells'
+  | 'electronics'
 export type Item =
-  'can' | 'bottle' | 'bento' | 'carton' | 'news' | 'box' | 'jar' | 'issho' | 'yogurt' | 'onigiri' | 'pudding'
+  | 'can'
+  | 'bottle'
+  | 'bento'
+  | 'carton'
+  | 'news'
+  | 'box'
+  | 'jar'
+  | 'issho'
+  | 'yogurt'
+  | 'onigiri'
+  | 'pudding'
+  | 'ice'
+  | 'device'
 export interface Level {
   item: Item
   title: string
   pieces: Piece[]
   bins: Destination[]
 }
-export const levels: Level[] = [
+export const everyday: Level[] = [
   { item: 'can', title: 'Soda can', pieces: ['can'], bins: ['metal', 'plastic', 'drain'] },
   {
     item: 'bottle',
@@ -76,6 +94,16 @@ export const levels: Level[] = [
   { item: 'pudding', title: 'Pudding', pieces: ['seal', 'pot'], bins: ['burnable', 'plastic', 'drain'] },
 ]
 
+export const levels: Level[] = [
+  ...everyday,
+  { item: 'ice', title: 'Shaved ice', pieces: ['spoon', 'ice'], bins: ['burnable', 'plastic', 'drain'] },
+  {
+    item: 'device',
+    title: 'Handheld',
+    pieces: ['battery', 'device'],
+    bins: ['electronics', 'cells', 'metal'],
+  },
+]
 export interface State extends Score {
   preparation?: Preparation
   level: number
@@ -111,6 +139,23 @@ interface Rule {
 
 // A dependency means the part must be detached, even if it is still on the bench.
 const rules: Record<Piece, Rule> = {
+  spoon: {
+    release: 'Remove the wooden spoon.',
+    instruction: 'Send the wooden spoon to Burnable Waste.',
+    bin: 'burnable',
+  },
+  ice: {
+    requires: 'spoon',
+    bin: 'plastic',
+    wash: ['rinse'],
+    instruction: 'Recycle the clean ice cup as Plastic Packaging.',
+  },
+  battery: {
+    release: 'Slide out the dry cell.',
+    bin: 'cells',
+    instruction: 'Take the dry cell to Batteries.',
+  },
+  device: { requires: 'battery', bin: 'electronics', instruction: 'Take the handheld to Small Electronics.' },
   foil: {
     bin: 'burnable',
     release: 'Peel back the laminated lid.',
@@ -238,14 +283,15 @@ function instruction(s: State, p: Piece): string {
   const reason = blocked(s, p)
   if (reason) return reason
   if (nextWash(s, p) === 'pour') return 'Pour out the tea at the sink.'
-  if (nextWash(s, p) === 'rinse') return 'Rinse the ' + (p === 'issho' ? '1.8 L bottle' : p) + ' at the sink.'
+  if (nextWash(s, p) === 'rinse')
+    return 'Rinse the ' + (p === 'ice' ? 'ice cup' : p === 'issho' ? '1.8 L bottle' : p) + ' at the sink.'
   if (p === 'bottle' && attached(s, 'label')) return rules.label.release!
   return rules[p].instruction
 }
 
 export function hint(s: State): string {
   if (s.complete)
-    return s.level === levels.length - 1 ? 'Shift complete! ' + s.score + ' pts' : 'Sorting complete!'
+    return s.level === everyday.length - 1 ? 'Shift complete! ' + s.score + ' pts' : 'Sorting complete!'
   const tool = requiredTool(s, levels[s.level].pieces[0])
   if (tool) return toolHint(tool)
   if (s.selected) return instruction(s, s.selected)
@@ -269,13 +315,13 @@ export function step(s: State, action: Action): Result {
   })
   const wrong = (message: string) => result({ ...s, combo: 0 }, 'wrong', message)
   if (action.type === 'replay') {
-    const restart = s.complete && s.level === levels.length - 1
+    const restart = s.complete && s.level === everyday.length - 1
     return result(
       restart ? initial(0, s.best) : initial(s.level, s.best, s.startScore, s.startCombo),
       'start',
     )
   }
-  if (action.type === 'next' && s.complete && s.level + 1 < levels.length)
+  if (action.type === 'next' && s.complete && s.level + 1 < everyday.length)
     return result(initial(s.level + 1, s.best, s.score, s.combo), 'start')
   if (s.complete || action.type === 'next') return result(s, 'select')
 

@@ -21,7 +21,7 @@ export function arcadeUI(root: HTMLElement) {
       scoreMusic('normal')
       return
     }
-    const seconds = 180 - s.elapsed
+    const seconds = (s.stage?.limit ?? 180) - s.elapsed
     el('time').textContent = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0')
     el('lives').textContent = '♥'.repeat(s.lives) + '♡'.repeat(3 - s.lives)
     el('lives').setAttribute('aria-label', s.lives + ' lives')
@@ -36,11 +36,9 @@ export function arcadeUI(root: HTMLElement) {
           : s.started
             ? 'Fever ' + (s.combo % 6) + '/6'
             : 'Tap to start'
-    scoreMusic(s.status === 'won' || s.status === 'lost' ? s.status : phase)
+    scoreMusic(s.status === 'won' || s.status === 'lost' ? s.status : phase, s.stage?.chapter)
     const drain = el('drain-target').querySelector('span.placard span:last-child')!
-    drain.textContent = s.sink
-      ? 'SINK ' + (s.sink.slot ? 'B' : 'A') + ' · ' + s.sink.remaining + 's'
-      : 'SINK'
+    drain.textContent = s.sink ? 'SINK ' + (s.sink.slot ? 'B' : 'A') + ' · ' + s.sink.remaining + 's' : 'SINK'
     if (finished && !online && !report.open) {
       el('result').textContent =
         s.done === s.total

@@ -118,6 +118,7 @@ if __name__ == '__main__':
         window.setInterval = (fn,ms) => ms === 1000 ? (window.advance=fn, -1) : timer(fn,ms)""")
         page.add_locator_handler(page.locator('#lesson[open]'), lambda: page.click('#lesson button'))
         page.goto(f'http://127.0.0.1:{server.server_port}/Gomi.html')
+        page.click('#arcade')
         run(page)
         browser.close()
         server.shutdown()

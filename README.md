@@ -99,3 +99,13 @@ The Phase 4A nine-item save and the new timed format have separate keys. The pre
 To export the stereo listening version after a build, run `python scripts/render-theme.py` with Playwright, Chromium and FFmpeg available. The output is `dist/Gomi-One-More-Time.mp3`.
 
 Run `python tests/phone.py` against the room server to check touch controls and calendar clearance. For the district browser test, run `python tests/districts.py` with the room server running.
+
+## Campaign · ゴミの旅
+
+Choose **Campaign** on the welcome screen or in **Menu**. Tap a numbered district and a stage to see its route, time limit and highest required combo. All eight districts are visible from the start. Clear stages in order to unlock the 40 stops. A missed delivery ends the stage. Every fifth stage also ends on a third mistake. In District 13 the 20-second pulse can reset a combo.
+
+A clear earns one star. Finish without a sorting mistake for a second star and beat the posted time for another. The game keeps the best star count, fastest clear and highest score for each stage. Aim for 120 stars. Runs save locally per stage. Returning to an unfinished stage resumes both benches, the timer and any wash. Retry repeats the package designs. Starting a fresh replay from the map rolls new designs.
+
+The Summer Festival introduces a shaved-ice cup and wooden spoon. The Industrial District introduces an old handheld game and its removable dry cell. Their eight prints bring the manual to 55 entries. Classic and Arcade keep their original eleven items.
+
+Run `npm test` to simulate the whole journey. With `npm run rooms` serving the latest build, run `python tests/journey.py` to test touch navigation, district locks, saves and new puzzles in Chromium.

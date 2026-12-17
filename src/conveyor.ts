@@ -1,5 +1,5 @@
 import { packaging, type Design } from './packaging'
-import { levels } from './game'
+import { everyday, levels } from './game'
 import type { Shift } from './shift'
 
 const items = [
@@ -54,10 +54,20 @@ const items = [
     name: 'Pudding',
     design: '<path fill="TRIM" d="M6 13h36l-6 23H12z"/><path fill="INK" d="M5 9h38v6H5zM12 32h25v5H12z"/>',
   },
+  {
+    name: 'Shaved ice',
+    design:
+      '<path fill="INK" d="M9 14h30l-6 24H15Z"/><path fill="TRIM" d="M25 15L34 2h4l-8 13Z"/><circle cx="24" cy="25" r="6" fill="#fff9c9"/>',
+  },
+  {
+    name: 'Handheld',
+    design:
+      '<path fill="INK" d="M10 3h28v37H10Z"/><path fill="#becf89" d="M14 7h20v15H14Z"/><path d="M14 30h9m-5-4v9"/><circle fill="TRIM" cx="30" cy="30" r="3"/>',
+  },
 ]
 
 function itemIcon(level: number, seed: number, id: number) {
-  return packageIcon(level, packaging(levels[level].item, seed, Math.floor(id / levels.length)))
+  return packageIcon(level, packaging(levels[level].item, seed, Math.floor(id / everyday.length)))
 }
 export function packageIcon(level: number, { color, accent }: Design) {
   const item = items[level]

@@ -1,4 +1,4 @@
-import { hint, initial, levels, step, type Action, type Destination, type State } from './game.ts'
+import { everyday, hint, initial, levels, step, type Action, type Destination, type State } from './game.ts'
 import type { Score } from './score.ts'
 import {
   arrivalTimes,
@@ -29,6 +29,9 @@ export interface SinkJob {
   duration: number
 }
 export interface Shift extends Score {
+  stage?: import('./journey.ts').Stage
+  peak?: number
+  mistakes?: number
   legacyEight?: boolean
   original?: boolean
   seed: number
@@ -72,7 +75,7 @@ export function manifest(seed: number, original = false, legacyEight = false): D
     return random / 2 ** 32
   }
   while (orders.length < total) {
-    const batch = levels.slice(0, original ? 3 : legacyEight ? 8 : levels.length).map((_, i) => i)
+    const batch = levels.slice(0, original ? 3 : legacyEight ? 8 : everyday.length).map((_, i) => i)
     if (orders.length) {
       for (let i = batch.length - 1; i > 0; i--) {
         const j = Math.floor(draw() * (i + 1))
@@ -126,18 +129,18 @@ function keepWorkAvailable(s: Shift): Shift {
 }
 
 function deliver(s: Shift): Shift {
-  if (s.cursor >= total || s.queue.length >= capacity) return s
+  if (s.cursor >= s.total || s.queue.length >= capacity) return s
   return {
     ...s,
-    queue: [...s.queue, manifest(s.seed, s.original, s.legacyEight)[s.cursor]],
+    queue: [...s.queue, (s.stage?.orders ?? manifest(s.seed, s.original, s.legacyEight))[s.cursor]],
     cursor: s.cursor + 1,
     overflow: 0,
   }
 }
 
 function settle(s: Shift): Shift {
-  const won = s.done + s.lost === total && s.lives > 0
-  const lost = s.lives === 0 || s.elapsed === shiftSeconds
+  const won = s.done + s.lost === s.total && s.lives > 0
+  const lost = s.lives === 0 || s.elapsed >= (s.stage?.limit ?? shiftSeconds)
   if (!won && !lost) return s
   return {
     ...s,
@@ -193,6 +196,7 @@ function updateBench(s: Shift, slot: number, next: State, effect: Effect): Shift
 }
 
 function arriving(s: Shift) {
+  if (s.stage) return s.cursor < s.total && s.elapsed >= (s.cursor - 2) * s.stage.spacing
   return s.cursor < total && s.elapsed >= arrivalTimes[s.cursor - initialDeliveryCount]
 }
 

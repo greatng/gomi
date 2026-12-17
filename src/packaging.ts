@@ -12,6 +12,18 @@ export interface Design {
 
 // Each print has a matching ink and trim. Rules never depend on the print.
 const prints: Record<Item, [string, string, string, string][]> = {
+  ice: [
+    ['いちご', 'BERRY', '#b44153', '#ed6674'],
+    ['レモン', 'LEMON', '#a65326', '#ffd15c'],
+    ['メロン', 'MELON', '#237445', '#9cd570'],
+    ['ラムネ', 'SODA', '#135786', '#55bee2'],
+  ],
+  device: [
+    ['冒険', 'QUEST', '#395387', '#e16a65'],
+    ['忍者', 'NINJA', '#315c50', '#aee398'],
+    ['魔法', 'MAGIC', '#703b75', '#ef98db'],
+    ['勇者', 'HERO', '#b24937', '#f1cc69'],
+  ],
   can: [
     ['ラムネ', 'RAMUNE', '#287684', '#64b6ba'],
     ['ゆず', 'YUZU', '#a65a17', '#ffd76f'],
@@ -98,6 +110,8 @@ export function packaging(item: Item, seed: number, batch = 0): Design {
 // The manual keeps the nickname from the first encounter with each print.
 const titles = ['Captain', 'DJ', 'Professor', 'Ninja', 'Boss', 'Doctor', 'Baron', 'Shogun']
 const aliases: Record<Item, string[]> = {
+  ice: ['Chilly', 'Freeze', 'Slush', 'Snow'],
+  device: ['Pixel', 'Glitch', 'Joystick', 'Beep'],
   can: ['Fizz', 'Pop', 'Burp', 'Bubbles'],
   bottle: ['Slurp', 'Steep', 'Oolong', 'Teapot'],
   bento: ['Pickles', 'Lunch', 'Chopsticks', 'Leftovers'],

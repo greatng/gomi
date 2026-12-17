@@ -48,6 +48,10 @@
 <button type="button" class="piece" id="rice-control" data-piece="rice" aria-pressed="false" hidden><span>RICE</span></button>
 <button type="button" class="piece" id="tray-control" data-piece="tray" aria-pressed="false" hidden><span>TRAY</span></button>
 <button type="button" class="piece" id="carton-control" data-piece="carton" aria-pressed="false" hidden><span>CARTON</span></button>
+<button type="button" class="piece" id="spoon-control" data-piece="spoon" aria-pressed="false" hidden><span>SPOON</span></button>
+<button type="button" class="piece" id="ice-control" data-piece="ice" aria-pressed="false" hidden><span>CUP</span></button>
+<button type="button" class="piece" id="battery-control" data-piece="battery" aria-pressed="false" hidden><span>CELL</span></button>
+<button type="button" class="piece" id="device-control" data-piece="device" aria-pressed="false" hidden><span>GAME</span></button>
 <button type="button" class="piece" id="news-control" data-piece="news" aria-pressed="false" hidden><span>NEWS</span></button>
 <button type="button" class="piece" id="box-control" data-piece="box" aria-pressed="false" hidden><span>BOX</span></button>
 <button type="button" class="piece" id="jarLid-control" data-piece="jarLid" aria-pressed="false" hidden><span>LID</span></button>
@@ -69,6 +73,8 @@
 <button type="button" id="plastic-target" hidden data-target="plastic" class="bin plastic"><span class="mouth" aria-hidden="true"></span><span class="bin-body"><span class="placard"><svg viewBox="0 0 42 42" aria-hidden="true"><path d="M11 14h20l4 22H7zM16 17V11a5 5 0 0 1 10 0v6M15 27h12"/></svg><span class="ja" lang="ja">プラ容器包装</span><span>PLASTIC PACKAGING</span></span></span></button>
 <button type="button" id="drain-target" hidden data-target="drain" class="bin drain-bin"><span class="mouth" aria-hidden="true"></span><span class="bin-body"><span class="placard"><svg viewBox="0 0 42 42" aria-hidden="true"><path d="M5 26h32l-4 9H9zM31 26V12a6 6 0 0 0-12 0v2m-3 0h6m-3 4v4m11-4h6v-4"/></svg><span class="ja" lang="ja">流し台</span><span>SINK</span></span></span></button>
 <button type="button" id="cartons-target" hidden data-target="cartons" class="bin cartons"><span class="mouth" aria-hidden="true"></span><span class="bin-body"><span class="placard"><svg viewBox="0 0 42 42" aria-hidden="true"><path d="M10 14l6-8h12l5 8v23H10zM10 14h23M24 14v23M24 14l4-8"/></svg><span class="ja" lang="ja">紙パック</span><span>PAPER CARTONS</span></span></span></button>
+<button type="button" id="cells-target" hidden data-target="cells" class="bin cells"><span class="mouth" aria-hidden="true"></span><span class="bin-body"><span class="placard"><svg viewBox="0 0 42 42" aria-hidden="true"><path d="M14 8h14v29H14zM18 8V4h6v4M17 17h8m-4-4v8M17 31h8"/></svg><span class="ja" lang="ja">乾電池</span><span>BATTERIES</span></span></span></button>
+<button type="button" id="electronics-target" hidden data-target="electronics" class="bin electronics"><span class="mouth" aria-hidden="true"></span><span class="bin-body"><span class="placard"><svg viewBox="0 0 42 42" aria-hidden="true"><path d="M8 5h26v32H8zM12 9h18v12H12zM12 29h8m-4-4v8m10-5h3"/></svg><span class="ja" lang="ja">小型家電</span><span>SMALL ELECTRONICS</span></span></span></button>
 <button type="button" id="papers-target" hidden data-target="papers" class="bin papers"><span class="mouth" aria-hidden="true"></span><span class="bin-body"><span class="placard"><svg viewBox="0 0 42 42" aria-hidden="true"><path d="M6 9h26v25H6zM32 14h5v20h-5M11 15h16M11 21h6v7h-6zM21 21h6M21 27h6"/></svg><span class="ja" lang="ja">新聞紙</span><span>NEWSPAPERS</span></span></span></button>
 <button type="button" id="cardboard-target" hidden data-target="cardboard" class="bin cardboard"><span class="mouth" aria-hidden="true"></span><span class="bin-body"><span class="placard"><svg viewBox="0 0 42 42" aria-hidden="true"><path d="M5 13l16-8 16 8v17l-16 8-16-8zM5 13l16 8 16-8M21 21v17M14 9l15 8v6"/></svg><span class="ja" lang="ja">段ボール</span><span>CARDBOARD</span></span></span></button>
 <button type="button" id="glass-target" hidden data-target="glass" class="bin glass"><span class="mouth" aria-hidden="true"></span><span class="bin-body"><span class="placard"><svg viewBox="0 0 42 42" aria-hidden="true"><path d="M11 7h20v6H11zM14 13l-4 6v16h22V19l-4-6M15 21v9"/></svg><span class="ja" lang="ja">空きびん</span><span>GLASS</span></span></span></button>
@@ -81,7 +87,7 @@
 <div class="pay"><b id="points"></b> pts</div>
 <div id="summary"></div><p id="goal"></p>
 <div class="choices"><button id="retry">Retry</button><button id="fresh">New shift</button></div>
-<button id="share">Copy result</button>
+<button id="leave-stage" hidden>Other modes</button><button id="share">Copy result</button>
 </dialog>
 <div id="toolbox" role="group" aria-label="Tools" hidden>
 <strong lang="ja">道具</strong>
@@ -94,13 +100,22 @@
 <dialog id="manual" aria-labelledby="manual-title">
 <header><div><small lang="ja">分別図鑑</small><h2 id="manual-title">Discovery manual</h2></div>
 <button id="close-book" aria-label="Close manual">×</button></header>
-<div class="pages"><strong id="count"></strong><progress max="47"></progress>
+<div class="pages"><strong id="count"></strong><progress max="55"></progress>
 <p>Load items onto a bench to discover them. Tap a row for sorting steps.</p>
 <div class="odds">Normal 60% · Rare 25% · Legendary 10% · Epic 5%</div>
 <div id="entries"></div></div></dialog>
+<dialog id="journey" aria-label="Campaign map">
+<div class="mapbar">GOMI · Journey <span class="passport"></span><button class="return" aria-label="Close map">×</button></div>
+<div class="travel"><div class="atlas"><canvas aria-label="Island of eight districts"></canvas></div>
+<div class="itinerary"><b class="town"></b><span class="town-ja" lang="ja"></span>
+<div class="speech"><b class="speaker"></b><span class="quote"></span></div>
+<div class="stops"></div><div aria-live="polite"><b class="mission"></b><p class="orders"></p><div class="bonus"></div><div class="best-run"></div></div>
+<button id="depart"></button></div></div></dialog>
 <dialog id="menu">
+<canvas class="postcard" aria-hidden="true"></canvas>
 <div class="ticket">ゴミ　 /　 WORKER PASS</div>
-<h2>Choose a shift</h2>
+<h2>Gomi <span lang="ja">ゴミ</span></h2>
+<button id="campaign">Campaign · ゴミの旅<small id="journey-label"></small></button>
 <button id="arcade"><span class="medals"></span>Lunch rush <small>3 minutes · 18 items</small></button>
 <button id="daily"><span class="medals"></span>Daily challenge <small id="day"></small></button>
 <button id="midori"><span class="medals"></span>Midori Park <small>Sort during a rinse for +200 points</small></button>

@@ -529,3 +529,146 @@ export function makePod(redraw: () => void = () => {}): Model {
     },
   }
 }
+
+// The handheld has a removable dry cell in a side cradle.
+export function makeHandheld(redraw: () => void, design: import('./packaging').Design): Model {
+  const root = new THREE.Group(),
+    pad = new THREE.Group(),
+    cell = new THREE.Group()
+  root.add(pad, cell)
+  root.position.set(-0.22, 0.14, 0)
+  root.rotation.set(0.12, -0.26, -0.09)
+  const dark = toon('#233541'),
+    trim = toon(design.accent)
+  box(pad, [2.08, 2.92, 0.52], [0, 1.53, 0], toon(design.color))
+  box(pad, [1.8, 1.47, 0.1], [0, 2.1, 0.27], dark)
+  mark(
+    pad,
+    [0, 2.1, 0.33],
+    [1.54, 1.16],
+    '#b8cf89',
+    (ctx) => {
+      ctx.fillStyle = '#344737'
+      ctx.font = 'bold 62px DotGothic'
+      ctx.textAlign = 'center'
+      ctx.fillText(design.ja, 160, 92)
+      ctx.font = 'bold 30px monospace'
+      ctx.fillText('GAME OVER', 160, 158)
+    },
+    design.ja,
+    redraw,
+  )
+  box(pad, [0.67, 0.21, 0.12], [-0.52, 0.88, 0.29], dark)
+  box(pad, [0.21, 0.67, 0.13], [-0.52, 0.88, 0.29], dark)
+  for (let i = 0; i < 2; i++) {
+    const b = mesh(pad, new THREE.CylinderGeometry(0.155, 0.155, 0.12, 16), trim, [
+      0.35 + i * 0.38,
+      0.8 + i * 0.14,
+      0.31,
+    ])
+    b.rotation.x = Math.PI / 2
+  }
+  box(pad, [0.36, 0.08, 0.08], [0, 0.39, 0.3], dark)
+  cell.position.set(1.06, 1.5, 0)
+  lathe(
+    cell,
+    [
+      [0, 0],
+      [0.23, 0],
+      [0.23, 1.16],
+      [0, 1.16],
+    ],
+    toon('#e49732'),
+  )
+  lathe(
+    cell,
+    [
+      [0.24, 0.8],
+      [0.24, 1.21],
+      [0.11, 1.21],
+      [0.11, 1.3],
+      [0, 1.3],
+    ],
+    dark,
+  )
+  box(cell, [0.2, 0.05, 0.02], [0, 1, 0.24], trim)
+  box(cell, [0.05, 0.2, 0.02], [0, 1, 0.24], trim)
+  return {
+    object: root,
+    anchors: { battery: anchor(cell, 0, 0.7, 0.2), device: anchor(pad, -0.5, 0.8, 0.3) },
+    detach(_, p) {
+      cell.position.x = 1.06 + 0.78 * p
+      cell.rotation.z = -0.23 * p
+    },
+    sort(piece) {
+      if (piece === 'battery') cell.visible = false
+      else pad.visible = false
+    },
+  }
+}
+
+export function makeIce(redraw: () => void, design: import('./packaging').Design): Model {
+  const root = new THREE.Group(),
+    cup = new THREE.Group(),
+    spoon = new THREE.Group()
+  root.add(cup, spoon)
+  root.position.set(-0.18, 0.1, 0)
+  root.rotation.set(0.2, -0.12, -0.09)
+  const trim = toon(design.accent)
+  lathe(
+    cup,
+    [
+      [0, 0],
+      [0.66, 0],
+      [1.03, 1.95],
+      [0.97, 1.95],
+      [0.62, 0.14],
+      [0, 0.14],
+    ],
+    toon('#ffedca'),
+  )
+  band(cup, 1.02, 0.06, [0, 1.95, 0], trim)
+  band(cup, 0.68, 0.05, [0, 0.16, 0], trim)
+  const syrup = mesh(cup, new THREE.CylinderGeometry(0.93, 0.66, 1.54, 32), trim, [0, 0.94, 0])
+  mark(
+    cup,
+    [0, 1.03, 0.88],
+    [1.18, 1.1],
+    design.color,
+    (ctx) => {
+      ctx.fillStyle = '#fffada'
+      ctx.font = 'bold 110px DotGothic'
+      ctx.textAlign = 'center'
+      ctx.fillText('氷', 160, 126)
+      ctx.font = 'bold 44px DotGothic'
+      ctx.fillText(design.ja, 160, 190)
+    },
+    '氷' + design.ja,
+    redraw,
+  ).rotation.x = -0.18
+  spoon.position.set(0.3, 1.57, 0)
+  spoon.rotation.z = -0.38
+  const wood = toon('#b5844a')
+  box(spoon, [0.17, 1.63, 0.08], [0, 0.81, 0], wood)
+  mesh(spoon, new THREE.SphereGeometry(0.23, 12, 8), wood, [0, 1.62, 0]).scale.set(1, 1.35, 0.36)
+  return {
+    object: root,
+    anchors: {
+      spoon: anchor(spoon, 0, 1.42, 0),
+      ice: anchor(cup, 0, 0.82, 0.8),
+      outlet: anchor(cup, 0.92, 1.98, 0),
+    },
+    detach(_, p) {
+      spoon.position.x = 0.3 + 1.11 * p
+      spoon.position.y = 1.57 - 0.28 * p
+    },
+    drain(_, p) {
+      syrup.scale.y = 1 - p
+      cup.rotation.z = -1.4 * Math.sin(p * Math.PI)
+    },
+    sort(piece) {
+      if (piece === 'spoon') spoon.visible = false
+      else cup.visible = false
+    },
+  }
+}

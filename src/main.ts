@@ -1,3 +1,6 @@
+import { drawWorld } from './world'
+import { journey, stages } from './journey'
+import { campaignMap } from './journey-ui'
 import { createManual } from './manual'
 import { createLessons } from './lessons'
 import { createToolbox } from './toolbox'
@@ -5,7 +8,7 @@ import { requiredTool } from './tools'
 import { multiplayerEnabled } from './features'
 import { districtSession, medals } from './district'
 import { labHint, labSigns } from './lab'
-import { makeCell, makeVial, makePod } from './district-models'
+import { makeIce, makeHandheld, makeCell, makeVial, makePod } from './district-models'
 import { createRooms } from './rooms'
 import { sound } from './audio'
 import { makeBento } from './bento'
@@ -15,7 +18,7 @@ import { makeCarton, makeNews, makeBox, makeJar, makeIssho } from './recycling-m
 import { makeYogurt, makeOnigiri, makePudding } from './store-models'
 import { packaging } from './packaging'
 import { makeCan } from './can'
-import { hint, initial, levels, step, type Action, type Destination, type Piece } from './game'
+import { everyday, hint, initial, levels, step, type Action, type Destination, type Piece } from './game'
 import { wireInput } from './input'
 import type { Model } from './model'
 import { load, save } from './save'
@@ -37,26 +40,27 @@ const statusPanel = arcadeUI(root)
 const solo = localSession(restore())
 const daily = dailyChallenge()
 const midori = districtSession('midori')
+const trip = journey()
+function inLab() {
+  return session === lab || session.snapshot.stage?.chapter === 7
+}
 const lab = districtSession('lab')
 const signs = labSigns(root)
 function district() {
-  return session === lab
-    ? 'lab'
-    : session === midori
-      ? 'midori'
-      : session === daily.session
-        ? 'daily'
-        : 'arcade'
+  return inLab() ? 'lab' : session === midori ? 'midori' : session === daily.session ? 'daily' : 'arcade'
 }
 function tell(text: string, tone = 'normal') {
-  ui.tell(session === lab ? labHint(session.snapshot, text) : text, tone)
+  ui.tell(inLab() ? labHint(session.snapshot, text) : text, tone)
 }
 let session: GameSession = solo
 persist(session.snapshot)
 let arcade = true
+let welcome = false
 try {
   const lastMode = localStorage.getItem('gomi.mode')
+  welcome = !lastMode && solo.snapshot.status === 'ready'
   arcade = lastMode !== 'classic'
+  if (lastMode === 'campaign') session = trip.session
   if (lastMode === 'lab') session = lab
   if (lastMode === 'midori') session = midori
   if (lastMode === 'daily') session = daily.session
@@ -92,7 +96,7 @@ function teach() {
   const level = levels[state.level]
   if (arcade && (!session.snapshot.benches[session.snapshot.active] || session === rooms?.session)) return
   if (state.complete || report.open) return
-  tutor.show(level.item, level.title, session === lab ? state.level : -1, !!state.preparation)
+  tutor.show(level.item, level.title, inLab() ? state.level : -1, !!state.preparation)
 }
 function loadLevel() {
   toolbox.reset()
@@ -101,6 +105,8 @@ function loadLevel() {
     yogurt: makeYogurt,
     onigiri: makeOnigiri,
     pudding: makePudding,
+    ice: makeIce,
+    device: makeHandheld,
     can: makeCan,
     bottle: makeBottle,
     bento: makeBento,
@@ -109,12 +115,12 @@ function loadLevel() {
     box: makeBox,
     jar: makeJar,
     issho: makeIssho,
-    ...(session === lab ? { can: makeCell, bottle: makeVial, bento: makePod } : {}),
+    ...(inLab() ? { can: makeCell, bottle: makeVial, bento: makePod } : {}),
   }
   const shift = session.snapshot
-  const batch = arcade ? Math.floor((shift.benches[shift.active]?.id ?? 0) / levels.length) : 0
+  const batch = arcade ? Math.floor((shift.benches[shift.active]?.id ?? 0) / everyday.length) : 0
   const design = packaging(item, arcade ? shift.seed : classicSeed, batch)
-  book.visit(state.level, design, session === lab, !arcade || !!shift.benches[shift.active])
+  book.visit(state.level, design, inLab(), !arcade || !!shift.benches[shift.active])
   model = models[item](scene.render, design)
   if (!state.preparation) for (const piece of state.loose) model.detach?.(piece, 1)
   if (item === 'carton' && (state.preparation === 'cut' || state.preparation === 'flat'))
@@ -133,12 +139,13 @@ function loadLevel() {
 function refreshUI() {
   const shift = arcade ? session.snapshot : null
   root.dataset.district = district()
+  root.dataset.chapter = shift?.stage ? String(shift.stage.chapter) : ''
   conveyor(shift)
   ui.update(state, shift)
   statusPanel(shift, session === rooms?.session)
-  signs(session === lab, shift)
+  signs(inLab(), shift)
   if (session === midori) root.querySelector('#level')!.textContent = 'Midori'
-  if (shift?.stars && session !== rooms?.session) medals(district(), shift.stars)
+  if (shift?.stars && !shift.stage && session !== rooms?.session) medals(district(), shift.stars)
   if (session === rooms?.session) root.querySelector('#level')!.textContent = rooms.header()
   const isDaily = session === daily.session
   if (isDaily) root.querySelector('#level')!.textContent = 'Daily'
@@ -147,6 +154,45 @@ function refreshUI() {
   root.querySelector('#retry')!.textContent = isDaily ? 'Practice' : 'Retry'
   if (isDaily && shift && (shift.status === 'won' || shift.status === 'lost'))
     root.querySelector('#summary')!.textContent = daily.summary(shift)
+  const stage = shift?.stage
+  root.querySelector<HTMLElement>('#share')!.hidden = !!stage
+  root.querySelector<HTMLElement>('#leave-stage')!.hidden = !stage
+  if (stage && shift) {
+    const won = shift.status === 'won'
+    const cleared = won && stage.index === stages.length - 1
+    root.querySelector('#level')!.textContent =
+      stage.number +
+      (stage.chapter === 7 ? ' · Pulse ' + (20 - (shift.elapsed % 20)) + 's' : '') +
+      (stage.streak ? ' · ' + shift.peak + '/' + stage.streak + ' combo' : '')
+    if (stage.finale)
+      root.querySelector('#lives')!.textContent = '♥'.repeat(Math.max(0, 3 - (shift.mistakes ?? 0)))
+    else root.querySelector('#lives')!.textContent = '♥'
+    root.querySelector('#fresh')!.textContent = won && !cleared ? 'Next stage' : 'Map'
+    if (won || shift.status === 'lost') {
+      root.querySelector('#result')!.textContent = cleared
+        ? 'Journey complete!'
+        : won
+          ? 'Stage cleared!'
+          : shift.lost
+            ? 'Missed delivery'
+            : (shift.mistakes ?? 0) > 2 && stage.finale
+              ? 'Too many mistakes'
+              : shift.done === shift.total
+                ? 'Combo target missed'
+                : 'Time’s up!'
+      root.querySelector('#summary')!.textContent =
+        stage.number + ' · ' + stage.name + ' · ' + shift.done + '/' + shift.total + ' sorted'
+      root.querySelector('#goal')!.textContent =
+        shift.elapsed +
+        's / ' +
+        stage.par +
+        's · ' +
+        shift.mistakes +
+        ' mistakes · Best combo ' +
+        shift.peak +
+        (stage.streak ? ' / ' + stage.streak : '')
+    }
+  }
   if (!shift) root.querySelector('#drain-target .placard span:last-child')!.textContent = 'SINK'
   root.classList.toggle('sink-running', !!shift?.sink)
   const washing = shift?.sink && shift.sink.slot === shift.active
@@ -208,7 +254,7 @@ solo.subscribe((t) => {
   persist(t.shift)
   if (session === solo) receive(t)
 })
-for (const game of [daily.session, midori, lab])
+for (const game of [daily.session, midori, lab, trip.session])
   game.subscribe((t) => {
     if (session === game) receive(t)
   })
@@ -231,7 +277,7 @@ async function dispatch(action: Action) {
     return presentation
   }
   const { state: updated, effect, message } = step(state, action)
-  if (updated.level === 0 && state.level === levels.length - 1) {
+  if (updated.level === 0 && state.level === everyday.length - 1) {
     classicSeed = newSeed()
     try {
       localStorage.setItem('gomi.classic.print', String(classicSeed))
@@ -285,7 +331,7 @@ async function present(
         model.drain?.(effect === 'pour', p)
         if (levels[state.level].item === 'carton' && !state.preparation) model.detach?.('carton', p)
         const outlet = model.anchors.outlet
-        if (outlet && session !== lab) ui.flow(effect, scene.point(outlet()), p)
+        if (outlet && !inLab()) ui.flow(effect, scene.point(outlet()), p)
       })
       busy = false
       break
@@ -335,7 +381,7 @@ wireInput(root, {
 })
 // Touch can lose its compatibility click after a captured drag.
 ui.next.addEventListener('pointerup', (event) => {
-  if (event.pointerType === 'touch' && document.elementFromPoint(event.clientX,event.clientY) === ui.next)
+  if (event.pointerType === 'touch' && document.elementFromPoint(event.clientX, event.clientY) === ui.next)
     void dispatch({ type: 'next' })
 })
 ui.next.addEventListener('click', () => {
@@ -349,7 +395,20 @@ ui.replay.addEventListener('click', () => {
 const menu = root.querySelector<HTMLDialogElement>('#menu')!
 const report = root.querySelector<HTMLDialogElement>('#report')!
 const theme = root.querySelector<HTMLButtonElement>('#theme')!
+const map = campaignMap(root, trip, (index) => {
+  menu.close()
+  report.close()
+  session = solo
+  trip.play(index)
+  switchMode('campaign')
+})
+root.querySelector<HTMLElement>('#campaign')!.onclick = () => map.open()
+root.querySelector<HTMLElement>('#leave-stage')!.onclick = () => {
+  switchMode('arcade')
+  mode.click()
+}
 function updatePass() {
+  map.label()
   let stars = 0
   for (const key of ['arcade', 'midori', 'lab', 'daily']) {
     const stamp = medals(key)
@@ -375,10 +434,21 @@ theme.onclick = () => {
 }
 updatePass()
 function switchMode(name: string) {
+  menu.classList.remove('welcome')
+  welcome = false
   menu.close()
   report.close()
   arcade = name !== 'classic'
-  session = name === 'lab' ? lab : name === 'midori' ? midori : name === 'daily' ? daily.session : solo
+  session =
+    name === 'campaign'
+      ? trip.session
+      : name === 'lab'
+        ? lab
+        : name === 'midori'
+          ? midori
+          : name === 'daily'
+            ? daily.session
+            : solo
   try {
     localStorage.setItem('gomi.mode', name)
   } catch {}
@@ -424,14 +494,30 @@ root.querySelector<HTMLElement>('#guide')!.onclick = () => {
   book.open()
 }
 root.querySelector<HTMLElement>('#resume')!.onclick = () => menu.close()
+menu.addEventListener('cancel', (event) => {
+  if (welcome) event.preventDefault()
+})
+menu.addEventListener('close', () => {
+  if (!welcome) {
+    root.querySelector<HTMLElement>('#resume')!.hidden = false
+    root.querySelector<HTMLElement>('#guide')!.hidden = false
+  }
+})
 root.querySelector<HTMLElement>('#share')!.onclick = () =>
   copyResult(session.snapshot, session === daily.session ? daily.date : district())
-showBench()
+if (welcome) {
+  menu.classList.add('welcome')
+  drawWorld(menu.querySelector('canvas')!, -1)
+  root.querySelector<HTMLElement>('#resume')!.hidden = true
+  root.querySelector<HTMLElement>('#guide')!.hidden = true
+  menu.showModal()
+} else showBench()
 rooms?.resume()
 const clock = setInterval(() => {
   if (
     session !== rooms?.session &&
     !menu.open &&
+    !map.dialog.open &&
     !book.dialog.open &&
     !tutor.dialog.open &&
     !root.querySelector<HTMLDialogElement>('#lobby')!.open &&
@@ -451,7 +537,14 @@ root.querySelector('#retry')!.addEventListener('click', () => send({ type: 'retr
 root
   .querySelector('#fresh')!
   .addEventListener('click', () =>
-    session === daily.session ? switchMode('arcade') : send({ type: 'restart', seed: newSeed() }),
+    session === trip.session
+      ? map.open(
+          session.snapshot.stage!.index +
+            Number(session.snapshot.status === 'won' && session.snapshot.stage!.index < 39),
+        )
+      : session === daily.session
+        ? switchMode('arcade')
+        : send({ type: 'restart', seed: newSeed() }),
   )
 window.addEventListener('pagehide', (event) => {
   if (!event.persisted) {

@@ -1,6 +1,11 @@
 import type { Item } from './game'
 
 export const lessons: Record<Item, string[]> = {
+  ice: ['Remove the wooden spoon and choose Burnable Waste.', 'Rinse the ice cup. Choose Plastic Packaging.'],
+  device: [
+    'Slide out the removable dry cell and choose Batteries.',
+    'Send the handheld to Small Electronics.',
+  ],
   can: [
     'Tap the can, then the sink to rinse it.',
     'Tap Empty Cans to recycle it. You can also drag pieces to their destinations.',

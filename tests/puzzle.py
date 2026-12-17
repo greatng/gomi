@@ -65,6 +65,7 @@ if __name__ == '__main__':
         page = browser.new_page(reduced_motion='reduce', viewport={'width': 360, 'height': 800})
         page.add_locator_handler(page.locator('#lesson[open]'), lambda: page.click('#lesson button'))
         page.goto(f'http://127.0.0.1:{server.server_port}/Gomi.html')
+        page.click('#arcade')
         play(page)
         browser.close()
         server.shutdown()

@@ -1,5 +1,5 @@
 import type { Shift } from './shift'
-import { levels, suggested, type Destination, type Piece, type State } from './game'
+import { everyday, levels, suggested, type Destination, type Piece, type State } from './game'
 import { reducedMotion } from './scene'
 
 const detachedNames: Partial<Record<Piece, string>> = {
@@ -44,12 +44,12 @@ export function createUI(root: HTMLElement) {
       const level = levels[state.level]
       root.dataset.item = level.item
       const recommendation = suggested(state)
-      const final = state.level === levels.length - 1
+      const final = state.level === everyday.length - 1
       hud.level.textContent = shift
         ? empty
           ? 'Empty bench'
           : level.title
-        : `${state.level + 1}/${levels.length} · ${level.title}`
+        : `${state.level + 1}/${everyday.length} · ${level.title}`
       hud.score.textContent = String(state.score)
       hud.combo.textContent = String(state.combo)
       hud.best.textContent = String(state.best)

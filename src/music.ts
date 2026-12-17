@@ -4,6 +4,7 @@ export function music(button: HTMLButtonElement) {
   let context: AudioContext | undefined
   let theme: ReturnType<typeof createTheme>
   let enabled = true
+  let chapter: number | undefined
   let mood: Mood = 'normal'
   let next = 0,
     index = 0,
@@ -26,7 +27,7 @@ export function music(button: HTMLButtonElement) {
         ended = true
         return
       }
-      next += theme.play(index++, next, mood)
+      next += theme.play(index++, next, mood, chapter)
     }
   }
   function sync() {
@@ -60,7 +61,11 @@ export function music(button: HTMLButtonElement) {
     document.addEventListener(event, (e) => {
       if (e.target !== button && (!context || context.state === 'suspended')) sync()
     })
-  return (value: Mood) => {
+  return (value: Mood, district?: number) => {
+    if (chapter !== district) {
+      chapter = district
+      index = 0
+    }
     if (mood === value) return
     if (ended) {
       index = 0

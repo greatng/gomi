@@ -9,6 +9,7 @@ with sync_playwright() as pw:
     page.set_default_timeout(4000)
     page.add_locator_handler(page.locator('#lesson[open]'), lambda: page.click('#lesson button'))
     page.goto(os.getenv('ROOM_URL','http://127.0.0.1:4173/'))
+    page.click('#arcade')
     def check_clearance():
         if page.locator('#lesson').is_visible(): page.tap('#lesson button')
         for w,h in [(915,412),(320,568),(384,824),(412,915)]:
