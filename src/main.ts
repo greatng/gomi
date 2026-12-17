@@ -333,7 +333,13 @@ wireInput(root, {
     return busy
   },
 })
+// Touch can lose its compatibility click after a captured drag.
+ui.next.addEventListener('pointerup', (event) => {
+  if (event.pointerType === 'touch' && document.elementFromPoint(event.clientX,event.clientY) === ui.next)
+    void dispatch({ type: 'next' })
+})
 ui.next.addEventListener('click', () => {
+  if (ui.next.hidden) return
   void dispatch({ type: 'next' })
 })
 ui.replay.addEventListener('click', () => {

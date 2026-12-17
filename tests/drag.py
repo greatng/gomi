@@ -36,7 +36,7 @@ with sync_playwright() as pw:
     touch('Start',point('#can-control'))
     touch('Move',above('#metal-target'))
     touch('End')
-    page.locator('#next').press('Enter')
+    page.tap('#next')
     page.tap('#lesson button')
     touch('Start',point('#cap-control',-33))
     touch('Move',above('#plastic-target'))
