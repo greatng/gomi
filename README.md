@@ -69,3 +69,11 @@ Run `python tests/daily.py` after building the standalone file and `python tests
 - **Worker pass** remembers the highest star count in each of the four scored modes. Earn three stars across modes to unlock night lights in the menu. Progress and settings are local to this browser.
 
 The Phase 4A nine-item save and the new timed format have separate keys. The previous personal best carries over, while timed shifts start from the beginning.
+
+## Soundtrack
+
+**Gomi! One More Time!** is the original 32-bar game theme. Tap anywhere on the game to start Web Audio. The music control remembers your preference separately from gameplay sounds. During rush, overflow and fever events the tempo and instrumentation change. The MP3 arrangement adds a victory ending to the normal loop.
+
+To export the stereo listening version after a build, run `python scripts/render-theme.py` with Playwright, Chromium and FFmpeg available. The output is `dist/Gomi-One-More-Time.mp3`.
+
+For the district browser test, run `python tests/districts.py` with the room server running.
