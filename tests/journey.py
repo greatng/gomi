@@ -25,6 +25,7 @@ with sync_playwright() as pw:
     page.evaluate('for(let i=0;i<3;i++)window.advance()')
     tap('#metal-target')
     expect(page.locator('#stars')).to_have_text('★★★')
+    expect(page.locator('#report .robot')).to_be_visible()
     tap('#fresh')
     expect(page.locator('.mission')).to_have_text('Morning paper')
     if os.getenv('CAPTURE'):

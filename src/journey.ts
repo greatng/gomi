@@ -1,3 +1,4 @@
+import { updateVisitors, visitPhase } from './visitors.ts'
 import { newSeed } from './arcade-save.ts'
 import { levels, type Item } from './game.ts'
 import { districtRules } from './district.ts'
@@ -114,13 +115,35 @@ export function begin(stage: Stage, seed = 35179 + stage.index * 997) {
     peak: 0,
   }
   const loaded = reduceShift(s, { type: 'pick', id: first.id }).shift
-  return { ...loaded, status: 'ready' as const, started: false }
+  const ready = { ...loaded, status: 'ready' as const, started: false }
+  updateVisitors(ready)
+  return ready
 }
 const pulse = districtRules('lab')
 export function campaignRules(s: Shift, command: Command) {
   const stage = s.stage!
   if (command.type === 'retry' || command.type === 'restart')
     return { shift: begin(stage, s.seed), effect: 'start' as const, message: '' }
+  if (command.type === 'greet' || (command.type === 'pick' && s.visitor?.id === command.id)) {
+    const guest = s.visitor
+    if (!guest || guest.id !== command.id || visitPhase(s)?.locked)
+      return { shift: s, effect: 'blocked' as const, message: 'Karasu will bring it back shortly.' }
+    const shift: Shift = {
+      ...s,
+      started: true,
+      status: 'running',
+      clearedGuests: [...(s.clearedGuests ?? []), guest.id],
+    }
+    updateVisitors(shift)
+    return {
+      shift,
+      effect: 'greet' as const,
+      message:
+        guest.kind === 'crow'
+          ? 'Karasu flew off! Your delivery is safe.'
+          : 'Tanuki’s trick revealed! Pick up the delivery.',
+    }
+  }
   const event = (stage.chapter === 7 ? pulse : reduceShift)(s, command)
   const next = event.shift
   if (s.status === 'lost' || s.status === 'won' || next === s) return event
@@ -135,6 +158,7 @@ export function campaignRules(s: Shift, command: Command) {
     shift.stars = win ? 1 + Number(!mistakes) + Number(next.elapsed <= stage.par) : 0
     shift.sink = null
   }
+  updateVisitors(shift)
   return { ...event, shift }
 }
 
@@ -181,7 +205,16 @@ export function journey(store?: Store) {
     const seed = Number.isInteger(saved) && (!fresh || checkpoint(i).length) ? saved : newSeed()
     let state: Shift = begin(stages[i], seed)
     try {
-      for (const command of checkpoint(i)) state = campaignRules(state, command).shift
+      for (const command of checkpoint(i)) {
+        // Older checkpoint logs have no visitor commands. Preserve their successful picks.
+        if (command.type === 'pick' && command.id === state.visitor?.id)
+          state = {
+            ...state,
+            visitor: undefined,
+            clearedGuests: [...(state.clearedGuests ?? []), command.id],
+          }
+        state = campaignRules(state, command).shift
+      }
       if (state.status === 'running') return state
     } catch {}
     checkpoints.set(i, [])

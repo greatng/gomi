@@ -1,3 +1,4 @@
+import { introduceCast, verdict } from './cast'
 import { drawWorld } from './world'
 import { journey, stages } from './journey'
 import { campaignMap } from './journey-ui'
@@ -35,6 +36,7 @@ import { arcadeUI } from './arcade-ui'
 
 const root = document.querySelector('main')!
 const canvas = document.querySelector<HTMLCanvasElement>('#scene')!
+introduceCast(root)
 const ui = createUI(root)
 const statusPanel = arcadeUI(root)
 const solo = localSession(restore())
@@ -70,6 +72,7 @@ const conveyor = createConveyor(
   root,
   (id) => send({ type: 'pick', id }),
   (slot) => send({ type: 'focus', slot }),
+  (id) => send({ type: 'greet', id }),
 )
 let classicSeed = newSeed()
 try {
@@ -142,7 +145,9 @@ function refreshUI() {
   root.dataset.chapter = shift?.stage ? String(shift.stage.chapter) : ''
   conveyor(shift)
   ui.update(state, shift)
+  const openingReport = shift && !report.open && (shift.status === 'won' || shift.status === 'lost')
   statusPanel(shift, session === rooms?.session)
+  if (openingReport) root.querySelector('#assessment')!.innerHTML = verdict(shift)
   signs(inLab(), shift)
   if (session === midori) root.querySelector('#level')!.textContent = 'Midori'
   if (shift?.stars && !shift.stage && session !== rooms?.session) medals(district(), shift.stars)
@@ -231,6 +236,12 @@ function receive({ shift, effect, message, target }: Transition) {
       tell(message)
     if (effect === 'tick' && shift.sink?.slot === shift.active && !message.startsWith('Pulse'))
       tell(prompt(shift))
+    return
+  }
+  if (effect === 'greet') {
+    sound('click')
+    refreshUI()
+    tell(message, 'good')
     return
   }
   if (effect === 'delivery') {

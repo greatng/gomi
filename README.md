@@ -109,3 +109,11 @@ A clear earns one star. Finish without a sorting mistake for a second star and b
 The Summer Festival introduces a shaved-ice cup and wooden spoon. The Industrial District introduces an old handheld game and its removable dry cell. Their eight prints bring the manual to 55 entries. Classic and Arcade keep their original eleven items.
 
 Run `npm test` to simulate the whole journey. With `npm run rooms` serving the latest build, run `python tests/journey.py` to test touch navigation, district locks, saves and new puzzles in Chromium.
+
+## Meet the neighbors
+
+Choose **Meet the neighbors** from the menu to see the five original pixel portraits and their tips. Gomi-chan helps with first encounters, Obaachan offers recycling advice and Bunbetsu-kun comments on shift results.
+
+In selected campaign stages, watch the conveyor for visitors. Tap **Shoo** within six seconds to chase off Karasu. Otherwise the crow keeps one delivery out of reach for three seconds, then returns it in place. Tap **Reveal** to uncover a parcel disguised by Tanuki. Both actions work with full benches. The clock pauses with the menu or tutorial open. These visits do not affect Classic, Arcade or Daily play.
+
+Run `python tests/cast.py` against the room server for touch, pause and checkpoint tests.

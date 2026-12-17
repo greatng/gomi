@@ -1,3 +1,5 @@
+import { portrait } from './portraits'
+import { visitPhase } from './visitors'
 import { packaging, type Design } from './packaging'
 import { everyday, levels } from './game'
 import type { Shift } from './shift'
@@ -78,6 +80,7 @@ export function createConveyor(
   root: HTMLElement,
   onPick: (id: number) => void,
   onFocus: (slot: number) => void,
+  onGreet: (id: number) => void,
 ) {
   const panel = root.querySelector<HTMLElement>('#conveyor')!
   const progress = panel.querySelector<HTMLElement>('#shift-progress')!
@@ -90,6 +93,8 @@ export function createConveyor(
 
   panel.addEventListener('click', (event) => {
     const target = (event.target as Element).closest<HTMLButtonElement>('button')
+    if (target?.dataset.visitor && target.getAttribute('aria-disabled') !== 'true')
+      onGreet(Number(target.dataset.visitor))
     if (target?.dataset.pick && target.getAttribute('aria-disabled') !== 'true')
       onPick(Number(target.dataset.pick))
     if (target?.dataset.bench) onFocus(Number(target.dataset.bench))
@@ -105,7 +110,8 @@ export function createConveyor(
     const title = (level: number) => (lab ? ['Cell', 'Vial', 'Pod'][level] : items[level].name)
     const queue = JSON.stringify(shift.queue) + lab + shift.seed
     const full = shift.benches.every((bench) => bench && !bench.state.complete)
-    const queueKey = queue + full
+    const phase = visitPhase(shift)
+    const queueKey = queue + full + shift.visitor?.id + shift.visitor?.kind + phase?.locked
     const benchStatus = shift.benches.map((slot) =>
       slot
         ? {
@@ -122,20 +128,32 @@ export function createConveyor(
     let restoreBenchFocus = false
     if (!initialized || previousQueue !== queueKey) {
       const active = document.activeElement as HTMLButtonElement | null
-      const focusedPick = active && belt.contains(active) ? active.dataset.pick : undefined
+      const focusedPick =
+        active && belt.contains(active) ? (active.dataset.pick ?? active.dataset.visitor) : undefined
       belt.innerHTML = Array.from({ length: 6 }, (_, index) => {
         const entry = shift.queue[index]
         if (!entry) return '<span class="belt-pocket empty-pocket" aria-hidden="true"></span>'
+        if (phase && shift.visitor?.id === entry.id) {
+          const kind = shift.visitor.kind
+          return `<button type="button" class="belt-pocket visitor ${kind}" data-visitor="${entry.id}" aria-disabled="${phase.locked}" aria-label="${phase.label}">${portrait(kind)}<span>${phase.action}</span></button>`
+        }
         const item = { name: title(entry.level) }
         return `<button type="button" class="belt-pocket ${entry.condition}" data-pick="${entry.id}" aria-label="Move ${entry.condition === 'dirty' ? 'dirty ' : ''}${item.name} to a workbench" title="${item.name}" ${full ? 'aria-disabled="true"' : ''}>${lab ? '<b class="pocket-symbol">' + ['☢', '⚗', '☣'][entry.level] + '</b>' : itemIcon(entry.level, shift.seed, entry.id)}<span>${item.name.split(' ')[0]}</span></button>`
       }).join('')
       previousQueue = queueKey
       if (focusedPick) {
-        const next = Array.from(belt.querySelectorAll<HTMLButtonElement>('[data-pick]')).find(
-          (button) => button.dataset.pick === focusedPick,
+        const next = Array.from(belt.querySelectorAll<HTMLButtonElement>('[data-pick],[data-visitor]')).find(
+          (button) => (button.dataset.pick ?? button.dataset.visitor) === focusedPick,
         )
         if (next) next.focus()
         else restoreBenchFocus = true
+      }
+    }
+    if (phase) {
+      const label = belt.querySelector('.visitor span')
+      if (label && label.textContent !== phase.action) {
+        label.textContent = phase.action
+        label.parentElement!.setAttribute('aria-label', phase.label)
       }
     }
     if (!initialized || previousBenches !== benchKey) {

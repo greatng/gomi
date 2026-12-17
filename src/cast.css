@@ -1,0 +1,156 @@
+#menu h2 svg {
+  width: 44px;
+  vertical-align: middle;
+  margin-right: 8px;
+}
+#neighbors {
+  width: min(440px, 94vw);
+  max-height: 90dvh;
+  padding: 0;
+  border: 3px solid var(--ink);
+  border-radius: 8px;
+  box-shadow: 6px 6px #142838;
+  color: var(--ink);
+  background: var(--paper);
+  overscroll-behavior: contain;
+}
+#neighbors::backdrop {
+  background: #102633bc;
+}
+#neighbors h2 {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #315b59;
+  color: var(--paper);
+  font-size: 19px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 0;
+  padding: 8px 14px;
+}
+#neighbors button {
+  cursor: pointer;
+  min-width: 44px;
+  min-height: 44px;
+  background: #ffd477;
+  color: var(--ink);
+  border: 2px solid;
+  border-radius: 6px;
+  font: bold 20px system-ui;
+}
+.roster {
+  padding: 2px 12px 8px;
+}
+.neighbor {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  text-align: left;
+  font: 13px/1.4 system-ui;
+  padding: 9px;
+  background: #daebd7;
+  border: 1px solid #647e71;
+  border-radius: 6px;
+  margin: 9px 0;
+}
+.neighbor svg {
+  flex: none;
+  width: 52px;
+  height: 52px;
+}
+.roster svg {
+  width: 62px;
+  height: 62px;
+}
+.neighbor b {
+  font-size: 14px;
+}
+.neighbor small,
+#lesson .neighbor small {
+  display: inline-block;
+  margin-left: 7px;
+  font:
+    13px DotGothic,
+    sans-serif;
+  color: #344f58;
+}
+.neighbor p,
+#manual .neighbor p {
+  margin: 2px 0 0;
+}
+.neighbor.granny {
+  background: #ffe0c9;
+}
+.neighbor.robot {
+  background: #cce8ec;
+}
+.neighbor.crow,
+.belt-pocket.crow {
+  background: #e3d7fa;
+}
+.neighbor.tanuki,
+.belt-pocket.tanuki {
+  background: #ffe2a8;
+}
+#lesson .neighbor {
+  margin-top: 0;
+}
+#report .neighbor {
+  font-size: 12px;
+}
+#report .neighbor svg {
+  width: 42px;
+  height: 42px;
+}
+.visitor svg {
+  height: 32px;
+}
+.belt-pocket.visitor {
+  border-color: #924826;
+  box-shadow: inset 0 -3px #a17043;
+  opacity: 1;
+}
+.belt-pocket.visitor span {
+  font-weight: 900;
+  color: #612316;
+}
+.belt-pocket.visitor[aria-disabled='true'] {
+  background: #cdc5bf;
+}
+#journey .neighbor {
+  padding: 6px 9px;
+  margin: 8px 0 12px;
+}
+#journey .neighbor svg {
+  width: 44px;
+  height: 44px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .visitor:not([aria-disabled='true']) svg {
+    animation: peek 1s steps(2) infinite alternate;
+  }
+  .neighbor svg {
+    animation: hello 0.36s steps(3);
+  }
+  @keyframes peek {
+    to {
+      transform: translateY(-3px) rotate(-6deg);
+    }
+  }
+  @keyframes hello {
+    from {
+      transform: translateY(4px) rotate(-7deg);
+    }
+    to {
+      transform: none;
+    }
+  }
+}
+.speech.guest-speech {
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+}

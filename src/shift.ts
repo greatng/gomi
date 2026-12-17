@@ -29,6 +29,8 @@ export interface SinkJob {
   duration: number
 }
 export interface Shift extends Score {
+  visitor?: import('./visitors.ts').Encounter
+  clearedGuests?: number[]
   stage?: import('./journey.ts').Stage
   peak?: number
   mistakes?: number
@@ -54,6 +56,7 @@ export interface Shift extends Score {
 }
 
 export type Command =
+  | { type: 'greet'; id: number }
   | { type: 'pick'; id: number }
   | { type: 'focus'; slot: number }
   | { type: 'deliver' }
@@ -164,7 +167,14 @@ export function prompt(s: Shift): string {
 }
 
 type Effect =
-  ReturnType<typeof step>['effect'] | 'delivery' | 'blocked' | 'rinse-start' | 'tick' | 'overflow' | 'finish'
+  | ReturnType<typeof step>['effect']
+  | 'delivery'
+  | 'blocked'
+  | 'rinse-start'
+  | 'tick'
+  | 'overflow'
+  | 'finish'
+  | 'greet'
 export interface Transition {
   shift: Shift
   effect: Effect
@@ -279,6 +289,8 @@ export function reduceShift(s: Shift, command: Command): Transition {
   if (command.type === 'deliver') return transition(deliver(s), 'delivery')
   const running: Shift = s.started ? s : { ...s, started: true, status: 'running' }
   switch (command.type) {
+    case 'greet':
+      return blocked('No visitor here.')
     case 'focus':
       if (command.slot !== 0 && command.slot !== 1) return blocked('Unknown bench.')
       return transition({ ...running, active: command.slot })

@@ -1,3 +1,5 @@
+import { guest } from './visitors'
+import { characterLine } from './cast'
 import { chapters, stages, journey } from './journey'
 import { drawWorld, pins } from './world'
 import './journey.css'
@@ -35,6 +37,12 @@ export function campaignMap(
     get('.passport').textContent = cleared + '/40  ·  ★ ' + earned + '/120'
     get('.town').textContent = name
     get('.town-ja').textContent = ja
+    const visitor = guest(index)
+    const host =
+      visitor ??
+      (chapter === 7 || chapter === 6 ? 'robot' : chapter === 2 || chapter === 3 ? 'granny' : 'cat')
+    const speech = get('.speech')
+    speech.innerHTML = '<b class="speaker"></b><span class="quote"></span>'
     get('.speaker').textContent = who
     get('.quote').textContent = stage.finale
       ? [
@@ -48,6 +56,30 @@ export function campaignMap(
           'The last pulse is coming. Let’s get everyone home.',
         ][chapter]
       : quote
+    // Preserve each district host's welcome and finale dialogue.
+    if (visitor) {
+      const trick =
+        visitor === 'crow'
+          ? 'Tap Shoo within 6s or I borrow a parcel for 3s. Fair trade, right?'
+          : 'I hid a parcel. Tap Reveal, then load it as usual. No peeking!'
+      if (index % 5 === 0 || stage.finale)
+        speech.insertAdjacentHTML('beforeend', characterLine(visitor, trick))
+      else speech.innerHTML = characterLine(visitor, trick)
+    } else if (index % 5 !== 0 && !stage.finale) {
+      const tips: Record<number, string> = {
+        1: 'See the tied bundle? I was going to nap on it. Choose Newspapers.',
+        2: 'Two trips to the sink for tea. Empty it first, then rinse.',
+        12: 'Rinse the carton. Scissors open it and the press makes it flat.',
+        36: 'Two stabilizer cycles for a vial. I counted twice.',
+        37: 'Remove the pod lid first. The egg goes to Biohazard.',
+        38: 'A pulse strikes every 20 seconds. Start stabilizing both benches before it hits.',
+      }
+      speech.innerHTML = characterLine(
+        host,
+        tips[index] ?? 'Load the second bench while the first one rinses.',
+      )
+    }
+    speech.classList.toggle('guest-speech', index % 5 !== 0 && !stage.finale)
     drawWorld(canvas, chapter)
     nodes.forEach((b, i) => {
       b.setAttribute('aria-pressed', String(i === chapter))
