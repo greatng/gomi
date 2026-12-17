@@ -1,6 +1,6 @@
 import { levels } from './game'
 import { laboratory, lessons } from './lessons'
-import { edition, tiers, type Design } from './packaging'
+import { edition, nickname, tiers, type Design } from './packaging'
 import { packageIcon } from './conveyor'
 import './manual.css'
 
@@ -9,15 +9,34 @@ const key = 'gomi.collection.v1.'
 export function createManual(root: HTMLElement) {
   const dialog = root.querySelector<HTMLDialogElement>('#manual')!
   const entries = dialog.querySelector<HTMLElement>('#entries')!
-  const seen = new Set<string>()
+  const seen = new Map<string, number>()
+  function drawName(id: string) {
+    const item = levels.find((level) => tiers.some((t) => level.item + t === id))?.item
+    let roll = crypto.getRandomValues(new Uint32Array(1))[0]
+    if (item) {
+      const used = tiers.flatMap((t) => (seen.has(item + t) ? [nickname(item, seen.get(item + t)!)] : []))
+      while (used.includes(nickname(item, roll))) roll++
+    }
+    return roll >>> 0
+  }
   let current = '',
     fresh = false
+  let name = ''
   let tier: Design['tier'] | undefined
   const ids = levels
     .flatMap(({ item }) => tiers.map((t) => item + t))
     .concat(laboratory.map(([name]) => 'lab' + name))
   try {
-    for (const id of ids) if (localStorage.getItem(key + id)) seen.add(id)
+    for (const id of ids) {
+      const saved =
+        localStorage.getItem(key + id) ??
+        (id.endsWith('Normal') ? localStorage.getItem(key + id.replace('Normal', 'Regular')) : null)
+      if (saved) {
+        const roll = saved.startsWith('n:') ? Number(saved.slice(2)) >>> 0 : drawName(id)
+        seen.set(id, roll)
+        if (saved === '1') localStorage.setItem(key + id, 'n:' + roll)
+      }
+    }
   } catch {}
   dialog.querySelector<HTMLButtonElement>('#close-book')!.onclick = () => dialog.close()
   function row(title: string, lines: string[], cards: string, active: boolean) {
@@ -39,7 +58,7 @@ export function createManual(root: HTMLElement) {
         .map((t) => {
           if (!seen.has(item + t)) return locked(t)
           const design = edition(item, t)
-          return `<div class="${t}">${packageIcon(index, design)}<span lang="ja">${design.ja}</span><small class="edition">${design.label}</small><small>${t}</small></div>`
+          return `<div class="${t}">${packageIcon(index, design)}<span lang="ja">${design.ja}</span><small class="edition">${design.label}</small><strong class="nickname">${nickname(item, seen.get(item + t)!)}</strong><small>${t}</small></div>`
         })
         .join('')
       const lines = [...lessons[item]]
@@ -73,9 +92,11 @@ export function createManual(root: HTMLElement) {
       if (!current) return
       const id = current + (tier ?? '')
       fresh = !seen.has(id)
-      seen.add(id)
+      const roll = seen.get(id) ?? drawName(id)
+      seen.set(id, roll)
+      name = nickname(levels[level].item, roll)
       try {
-        localStorage.setItem(key + id, '1')
+        localStorage.setItem(key + id, 'n:' + roll)
       } catch {}
     },
     badge() {
@@ -84,6 +105,10 @@ export function createManual(root: HTMLElement) {
       const mark = document.createElement('span')
       mark.className = 'rarity ' + tier
       mark.textContent = (fresh ? '★ ' : '') + tier
+      if (root.dataset.district === 'arcade' && root.classList.contains('arcade-mode')) {
+        level.title = level.textContent ?? ''
+        level.textContent = name
+      } else mark.title = name
       level.append(' ', mark)
     },
     updateCount() {

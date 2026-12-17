@@ -40,7 +40,7 @@ In Classic, Replay item restores the score and streak from the start of that lev
 
 ## Packaging generator
 
-Each item has three coordinated Japanese prints in `src/packaging.ts`. Each bench encounter reveals its print in the manual. The shift seed and batch determine the print with 60% Regular, 30% Rare and 10% Epic odds. Repeats are possible. The collection saves locally and includes three separate District 13 specials. Rarity does not affect scoring. The conveyor and 3D model use the same selection. Classic keeps its seed until Play again. Sorting rules stay in `src/game.ts`.
+Each item has four coordinated Japanese prints in `src/packaging.ts`. Each bench encounter reveals its print in the manual. The shift seed and batch determine the print with 60% Normal, 25% Rare, 10% Legendary and 5% Epic odds. Each print gets a random nickname on discovery, saved with the collection. Repeats are possible. The collection saves locally and includes three separate District 13 specials. Rarity does not affect scoring. The conveyor and 3D model use the same selection. Classic keeps its seed until Play again. Sorting rules stay in `src/game.ts`.
 
 ## Run locally
 
