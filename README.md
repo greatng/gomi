@@ -1,35 +1,40 @@
 # Gomi ゴミ
 
-A short browser puzzle set at a Japanese neighborhood collection station. Take apart a green tea bottle and sort every piece according to this fictional town’s rules. Actual collection rules vary by municipality.
+Sort the leftovers from a convenience store lunch at a Japanese neighborhood collection station. The rules belong to a fictional town. Actual collection rules vary by municipality.
 
-## Play
+## Play a shift
 
-Tap or click a part and then a destination, or drag the part there. Try removing the cap or peeling the label first. Mistakes leave the piece available for another try.
+Tap a piece and then its destination, drag it there, or use Tab and Enter. Follow the Tuesday collection card and the hint above the bins. The red 済 stamp marks each completed level.
 
-<details>
-<summary>One way to finish the shift</summary>
+| Level | Object | Goal |
+| --- | --- | --- |
+| 1 | Ramune soda | Rinse the can at the drain and recycle it as metal. |
+| 2 | Green tea | Remove the cap, pour out the tea and rinse. Peel the label. Recycle the cap and label as plastic packaging and the bottle as PET. |
+| 3 | Bento | Lift the lid, remove the leftover rice and rinse the tray. Send the rice to burnable waste and both container parts to plastic packaging. |
 
-1. Send the cap and label to **Plastic packaging** in either order.
-2. Send the open bottle to **Drain** to pour out the tea.
-3. Use **Drain** again to rinse.
-4. Place the prepared bottle in **PET bottles**. Look for the red 済 stamp on the calendar and replay the puzzle.
+Pouring and rinsing earn 50 points each. Sorting earns 100 per piece. Every three consecutive successes increase the multiplier by one, up to 5×. A wrong destination or blocked removal resets the combo. Selecting a piece earns no points.
 
-</details>
+Replay item restores the score and streak from the start of that level. Play again starts a new shift and keeps the best score. The browser saves progress locally after each move when storage is available. Private browsing and opening HTML files directly can limit persistence.
 
 ## Run locally
 
-Use Node.js 22.12 or newer and a WebGL 2 browser.
+Use Node.js 22.13 or newer and a WebGL 2 browser.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-- Run `npm run build` to type-check and build the Vite site in `dist/`.
-- Run `npm run standalone` to also produce a self-contained `dist/Gomi.html` with the scripts, styles, font and license notices embedded.
+- `npm run build` type-checks and builds the Vite site in `dist/`.
+- `npm run standalone` also creates `dist/Gomi.html` with scripts, styles, font and license notices embedded.
+- `npm test` exercises rules, scoring, replay and persistence without rendering.
+- After building the standalone version, run `python tests/puzzle.py` with Python Playwright and Chromium installed to exercise the complete shift via keyboard.
 
-## Project
+## Where to make changes
 
-Phase 2 covers one replayable bottle. See [design notes](DESIGN.md) for the visual direction and future phases. The bottle uses Three.js, the station uses CSS and SVG, and the calendar and sleeve use Canvas. [Font and copy credits](resources/PROVENANCE.md).
+- **Game rules** live in `src/game.ts`. A move produces a new state, a feedback message and an effect for the presentation layer. No browser or Three.js dependencies are required.
+- **Scoring** lives in `src/score.ts`. **Persistence** in `src/save.ts` accepts any store that reads and writes strings.
+- **Models** implement the common contract in `src/model.ts`. Each object owns its geometry and motion. The scene handles rendering, camera projection and disposal of retired models.
+- **Controls** in `src/input.ts` translate gestures to commands. The HUD and destination controls live in `src/ui.ts`. The entry point wires these modules together.
 
-For the optional keyboard and sorting-order regression test, install Python Playwright and Chromium, build the standalone file, then run `python tests/puzzle.py`.
+See [design notes](DESIGN.md) and [font credits](resources/PROVENANCE.md).

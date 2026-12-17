@@ -1,7 +1,6 @@
 """Run after npm run standalone with Python Playwright and Chromium installed."""
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
-from pathlib import Path
 from shutil import which
 from threading import Thread
 
@@ -14,6 +13,11 @@ def play(page):
             page.locator('#' + key).press('Enter')
 
     stamp = page.locator('#completion-stamp')
+    press('can-control', 'metal-target')
+    expect(page.locator('#feedback')).to_contain_text('Rinse')
+    press('drain-target', 'metal-target')
+    expect(stamp).to_be_visible()
+    press('next')
     press('bottle-control', 'drain-target')
     expect(page.locator('#feedback')).to_contain_text('cap')
     press('cap-control', 'pet-target')
@@ -29,6 +33,19 @@ def play(page):
     expect(stamp).to_be_hidden()
     for part in ['cap', 'label', 'bottle']:
         expect(page.locator('#' + part + '-control')).to_be_visible()
+
+
+    press('cap-control', 'plastic-target', 'label-control', 'plastic-target')
+    page.reload()
+    expect(page.locator('#cap-control')).to_be_hidden()
+    press('bottle-control', 'drain-target', 'drain-target', 'pet-target', 'next')
+    press('lid-control', 'plastic-target', 'rice-control', 'burnable-target')
+    press('tray-control', 'drain-target', 'plastic-target')
+    expect(stamp).to_be_visible()
+    page.reload()
+    expect(stamp).to_be_visible()
+    press('replay')
+    expect(page.locator('#can-control')).to_be_visible()
 
 
 if __name__ == '__main__':

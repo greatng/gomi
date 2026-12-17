@@ -1,0 +1,207 @@
+import { award, type Score } from './score.ts'
+
+export type Piece = 'can' | 'cap' | 'label' | 'bottle' | 'lid' | 'rice' | 'tray'
+export type Destination = 'metal' | 'pet' | 'plastic' | 'drain' | 'burnable'
+export type Item = 'can' | 'bottle' | 'bento'
+export interface Level {
+  item: Item
+  title: string
+  pieces: Piece[]
+  bins: Destination[]
+}
+export const levels: Level[] = [
+  { item: 'can', title: 'Soda can', pieces: ['can'], bins: ['metal', 'plastic', 'drain'] },
+  {
+    item: 'bottle',
+    title: 'Green tea',
+    pieces: ['cap', 'label', 'bottle'],
+    bins: ['pet', 'plastic', 'drain'],
+  },
+  {
+    item: 'bento',
+    title: 'Bento box',
+    pieces: ['lid', 'rice', 'tray'],
+    bins: ['burnable', 'plastic', 'drain'],
+  },
+]
+
+export interface State extends Score {
+  level: number
+  startScore: number
+  startCombo: number
+  selected: Piece | null
+  loose: Piece[]
+  sorted: Piece[]
+  washed: number
+  complete: boolean
+}
+
+export type Action =
+  | { type: 'select'; piece: Piece }
+  | { type: 'drop'; target: Destination }
+  | { type: 'next' }
+  | { type: 'replay' }
+
+interface Result {
+  state: State
+  message: string
+  effect: 'detach' | 'select' | 'wrong' | 'pour' | 'rinse' | 'sort' | 'start'
+}
+
+type Wash = 'pour' | 'rinse'
+interface Rule {
+  bin: Exclude<Destination, 'drain'>
+  instruction: string
+  release?: string
+  requires?: Piece
+  wash?: Wash[]
+}
+
+// A dependency means the part must be detached, even if it is still on the bench.
+const rules: Record<Piece, Rule> = {
+  can: { bin: 'metal', instruction: 'Place the rinsed can in Metal.', wash: ['rinse'] },
+  cap: {
+    bin: 'plastic',
+    instruction: 'The cap goes in Plastic Packaging.',
+    release: 'Twist off the cap before pouring.',
+  },
+  label: {
+    bin: 'plastic',
+    instruction: 'The label goes in Plastic Packaging.',
+    release: 'Peel off the label before recycling the bottle.',
+  },
+  bottle: {
+    bin: 'pet',
+    instruction: 'Take the clean bottle to PET Bottles.',
+    requires: 'cap',
+    wash: ['pour', 'rinse'],
+  },
+  lid: {
+    bin: 'plastic',
+    instruction: 'The lid goes in Plastic Packaging.',
+    release: 'Lift the lid to open the bento.',
+  },
+  rice: {
+    bin: 'burnable',
+    instruction: 'Food scraps go in Burnable Waste.',
+    release: 'Remove the leftover rice before rinsing.',
+    requires: 'lid',
+  },
+  tray: {
+    bin: 'plastic',
+    instruction: 'The clean tray goes in Plastic Packaging.',
+    requires: 'rice',
+    wash: ['rinse'],
+  },
+}
+
+export function initial(level = 0, best = 0, score = 0, combo = 0): State {
+  return {
+    level,
+    best,
+    score,
+    combo,
+    startScore: score,
+    startCombo: combo,
+    loose: [],
+    sorted: [],
+    selected: null,
+    washed: 0,
+    complete: false,
+  }
+}
+
+export function washCount(level: Level) {
+  return level.pieces.reduce((count, p) => count + (rules[p].wash?.length ?? 0), 0)
+}
+
+function attached(s: State, p: Piece) {
+  return !s.loose.includes(p) && !s.sorted.includes(p)
+}
+
+function blocked(s: State, piece: Piece): string | undefined {
+  const prerequisite = rules[piece].requires
+  if (prerequisite && attached(s, prerequisite)) {
+    return blocked(s, prerequisite) ?? rules[prerequisite].release
+  }
+}
+
+function nextWash(s: State, p: Piece) {
+  return rules[p].wash?.[s.washed]
+}
+
+function instruction(s: State, p: Piece): string {
+  const reason = blocked(s, p)
+  if (reason) return reason
+  if (nextWash(s, p) === 'pour') return 'Pour out the tea at the drain.'
+  if (nextWash(s, p) === 'rinse') return 'Rinse the ' + p + ' at the drain.'
+  if (p === 'bottle' && attached(s, 'label')) return rules.label.release!
+  return rules[p].instruction
+}
+
+export function hint(s: State): string {
+  if (s.complete)
+    return s.level === levels.length - 1 ? 'Shift complete! ' + s.score + ' pts' : 'Sorting complete!'
+  if (s.selected) return instruction(s, s.selected)
+  const piece = levels[s.level].pieces.find((p) => !s.sorted.includes(p))!
+  return (attached(s, piece) && rules[piece].release) || instruction(s, piece)
+}
+
+export function suggested(s: State): Destination | null {
+  const p = s.selected
+  if (!p || blocked(s, p)) return null
+  if (nextWash(s, p)) return 'drain'
+  if (p === 'bottle' && attached(s, 'label')) return null
+  return rules[p].bin
+}
+
+export function step(s: State, action: Action): Result {
+  const result = (state: State, effect: Result['effect'], message = hint(state)): Result => ({
+    state,
+    effect,
+    message,
+  })
+  const wrong = (message: string) => result({ ...s, combo: 0 }, 'wrong', message)
+  if (action.type === 'replay') {
+    const restart = s.complete && s.level === levels.length - 1
+    return result(
+      restart ? initial(0, s.best) : initial(s.level, s.best, s.startScore, s.startCombo),
+      'start',
+    )
+  }
+  if (action.type === 'next' && s.complete && s.level + 1 < levels.length)
+    return result(initial(s.level + 1, s.best, s.score, s.combo), 'start')
+  if (s.complete || action.type === 'next') return result(s, 'select')
+
+  const level = levels[s.level]
+  if (action.type === 'select') {
+    const p = action.piece
+    if (!level.pieces.includes(p) || s.sorted.includes(p)) return result(s, 'select')
+    if (rules[p].release && attached(s, p)) {
+      const reason = blocked(s, p)
+      if (reason) return wrong(reason)
+      return result({ ...s, selected: p, loose: [...s.loose, p] }, 'detach')
+    }
+    return result({ ...s, selected: p }, 'select')
+  }
+
+  const p = s.selected
+  if (!p) return result(s, 'select', 'Select a piece first, or drag it to a destination.')
+  if (action.target !== suggested(s)) return wrong(instruction(s, p))
+  const wash = nextWash(s, p)
+  if (wash) return result(award({ ...s, washed: s.washed + 1 }, 50), wash)
+  const sorted = [...s.sorted, p]
+  return result(
+    award(
+      {
+        ...s,
+        selected: null,
+        loose: s.loose.filter((x) => x !== p),
+        sorted,
+        complete: sorted.length === level.pieces.length,
+      },
+      100,
+    ),
+    'sort',
+  )
+}

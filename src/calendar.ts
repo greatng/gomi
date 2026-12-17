@@ -1,0 +1,89 @@
+import type { Item } from './game'
+
+const notices: Record<Item, [string, string]> = {
+  can: ['空き缶', 'CANS'],
+  bottle: ['ペットボトル', 'PET BOTTLES'],
+  bento: ['プラスチック', 'PACKAGING'],
+}
+
+let current: Item
+export function drawCalendar(item: Item) {
+  current = item
+  paint(item)
+  void document.fonts.load('38px DotGothic', '火曜日').then(() => {
+    if (current === item) paint(item)
+  })
+}
+
+const paper = '#fff6dc'
+const ink = '#243749'
+
+function paint(item: Item) {
+  const [ja, en] = notices[item]
+  const canvas = document.querySelector<HTMLCanvasElement>('#calendar')!
+  canvas.setAttribute('aria-label', 'Tuesday collection · ' + en)
+  const ctx = canvas.getContext('2d')!
+  ctx.fillStyle = paper
+  ctx.fillRect(4, 19, 412, 346)
+  ctx.strokeStyle = ink
+  ctx.lineWidth = 5
+  ctx.strokeRect(4, 19, 412, 346)
+  ctx.fillStyle = '#326442'
+  ctx.fillRect(7, 22, 406, 67)
+  ctx.fillStyle = paper
+  ctx.font = '38px DotGothic, sans-serif'
+  ctx.fillText('資源回収', 25, 67)
+  ctx.font = 'bold 16px system-ui'
+  ctx.fillText('COLLECTION DAY', 241, 63)
+  ctx.fillStyle = '#89988b'
+  for (const x of [84, 329]) {
+    ctx.fillRect(x, 2, 13, 33)
+    ctx.strokeRect(x, 2, 13, 33)
+  }
+  ctx.fillStyle = '#ad422c'
+  ctx.font = '82px DotGothic, sans-serif'
+  ctx.fillText('火曜日', 25, 195)
+  ctx.font = 'bold 28px system-ui'
+  ctx.fillText('TUESDAY', 27, 236)
+  ctx.strokeStyle = '#a5a990'
+  ctx.lineWidth = 3
+  ctx.beginPath()
+  ctx.moveTo(27, 256)
+  ctx.lineTo(390, 256)
+  ctx.stroke()
+  ctx.fillStyle = '#326442'
+  ctx.font = '32px DotGothic, sans-serif'
+  ctx.fillText(ja, 26, 307)
+  ctx.font = 'bold 17px system-ui'
+  ctx.fillText(en, 28, 337)
+  ctx.strokeStyle = '#326442'
+  ctx.lineWidth = 5
+  ctx.lineJoin = 'round'
+  ctx.beginPath()
+  if (item === 'can') {
+    ctx.roundRect(333, 277, 42, 63, 6)
+    ctx.moveTo(333, 286)
+    ctx.lineTo(375, 286)
+    ctx.moveTo(333, 331)
+    ctx.lineTo(375, 331)
+    ctx.stroke()
+    return
+  }
+  if (item === 'bento') {
+    ctx.roundRect(309, 287, 80, 47, 8)
+    ctx.moveTo(353, 288)
+    ctx.lineTo(353, 333)
+    ctx.stroke()
+    return
+  }
+  ctx.moveTo(345, 277)
+  ctx.lineTo(361, 277)
+  ctx.lineTo(361, 292)
+  ctx.lineTo(369, 306)
+  ctx.lineTo(369, 336)
+  ctx.lineTo(337, 336)
+  ctx.lineTo(337, 306)
+  ctx.lineTo(345, 292)
+  ctx.closePath()
+  ctx.stroke()
+}
