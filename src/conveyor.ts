@@ -1,49 +1,65 @@
+import { packaging } from './packaging'
+import { levels } from './game'
 import type { Shift } from './shift'
 
 const items = [
   {
     name: 'Soda can',
     design:
-      '<path fill="#a5c5bb" d="M14 5h20l3 5v26l-4 4H15l-4-4V10z"/><path fill="#4e99a0" d="M11 12h26v20H11z"/><path fill="#f4e8b7" d="M18 17q6-5 12 0v8q-6 5-12 0z"/><path fill="none" d="M11 10h26m-24 25h22m-14-15 6 2"/><ellipse fill="#d1dacf" cx="24" cy="6" rx="10" ry="3"/><path fill="none" d="M22 6h4"/>',
+      '<path fill="#a5c5bb" d="M14 5h20l3 5v26l-4 4H15l-4-4V10z"/><path fill="INK" d="M11 12h26v20H11z"/><path fill="#f4e8b7" d="M18 17q6-5 12 0v8q-6 5-12 0z"/><path fill="none" d="M11 10h26m-24 25h22m-14-15 6 2"/><ellipse fill="#d1dacf" cx="24" cy="6" rx="10" ry="3"/><path fill="none" d="M22 6h4"/>',
   },
   {
-    name: 'Green tea',
+    name: 'Tea bottle',
     design:
-      '<path fill="#9bbb9d" d="M20 9h8v6l6 6v16q0 3-3 3H17q-3 0-3-3V21l6-6z"/><path fill="#ac7643" d="M14 31h20v6q0 3-3 3H17q-3 0-3-3z"/><path fill="#417c54" d="M14 23h20v10H14z"/><path fill="#f6e4b1" d="M19 4h10v7H19z"/><path fill="#d2da87" d="M21 30q-2-6 7-6-1 6-7 6z"/><path fill="none" d="M17 20h14m-13 16h12"/>',
+      '<path fill="#9bbb9d" d="M20 9h8v6l6 6v16q0 3-3 3H17q-3 0-3-3V21l6-6z"/><path fill="#ac7643" d="M14 31h20v6q0 3-3 3H17q-3 0-3-3z"/><path fill="INK" d="M14 23h20v10H14z"/><path fill="#f6e4b1" d="M19 4h10v7H19z"/><path fill="#d2da87" d="M21 30q-2-6 7-6-1 6-7 6z"/><path fill="none" d="M17 20h14m-13 16h12"/>',
   },
   {
     name: 'Bento box',
     design:
-      '<path fill="#ac624d" d="M7 14h31l5 6-2 13-6 5H11l-6-5-2-12z"/><path fill="#384638" d="M7 13h28l8 7-5 12H9L3 21z"/><path fill="#e9d8a7" d="M8 15h16l-2 14H10l-4-8z"/><path fill="#ad5544" d="M13 21q2-4 5-1 2 3-2 5-4 0-3-4z"/><path fill="#a4b977" d="m27 16 11 3-3 4-9-1z"/><path fill="#d69b60" d="m26 24 9 1-1 4h-9z"/><path fill="#eff4d1" fill-opacity=".4" d="M7 11h27l8 8-4 12H10L3 21z"/><path fill="none" stroke="#ffecd0" d="M10 15h21"/>',
+      '<path fill="INK" d="M7 14h31l5 6-2 13-6 5H11l-6-5-2-12z"/><path fill="#384638" d="M7 13h28l8 7-5 12H9L3 21z"/><path fill="#e9d8a7" d="M8 15h16l-2 14H10l-4-8z"/><path fill="#ad5544" d="M13 21q2-4 5-1 2 3-2 5-4 0-3-4z"/><path fill="#a4b977" d="m27 16 11 3-3 4-9-1z"/><path fill="#d69b60" d="m26 24 9 1-1 4h-9z"/><path fill="#eff4d1" fill-opacity=".4" d="M7 11h27l8 8-4 12H10L3 21z"/><path fill="none" stroke="#ffecd0" d="M10 15h21"/>',
   },
   {
     name: 'Carton',
-    design:
-      '<path d="M10 14l6-8h12l5 8v23H10zM10 14h23M24 14v23M24 14l4-8" fill="#99c6ed" stroke-width="2"/>',
+    design: '<path d="M10 14l6-8h12l5 8v23H10zM10 14h23M24 14v23M24 14l4-8" fill="TRIM" stroke-width="2"/>',
   },
   {
     name: 'Newspapers',
     design:
-      '<path d="M6 9h26v25H6zM32 14h5v20h-5M11 15h16M11 21h6v7h-6zM21 21h6M21 27h6" fill="#fff6dc" stroke-width="2"/>',
+      '<path d="M6 9h26v25H6zM32 14h5v20h-5M11 15h16M11 21h6v7h-6zM21 21h6M21 27h6" fill="TRIM" stroke-width="2"/>',
   },
   {
     name: 'Cardboard',
     design:
-      '<path d="M5 13l16-8 16 8v17l-16 8-16-8zM5 13l16 8 16-8M21 21v17M14 9l15 8v6" fill="#dbac74" stroke-width="2"/>',
+      '<path d="M5 13l16-8 16 8v17l-16 8-16-8zM5 13l16 8 16-8M21 21v17M14 9l15 8v6" fill="TRIM" stroke-width="2"/>',
   },
   {
     name: 'Jam jar',
-    design: '<path d="M11 7h20v6H11zM14 13l-4 6v16h22V19l-4-6M15 21v9" fill="#ef8383" stroke-width="2"/>',
+    design: '<path d="M11 7h20v6H11zM14 13l-4 6v16h22V19l-4-6M15 21v9" fill="INK" stroke-width="2"/>',
   },
   {
     name: '1.8 L',
-    design: '<path d="M18 3h8v10l5 8v18H13V21l5-8zM13 24h18v9H13z" fill="#c08342" stroke-width="2"/>',
+    design: '<path d="M18 3h8v10l5 8v18H13V21l5-8zM13 24h18v9H13z" fill="INK" stroke-width="2"/>',
+  },
+  {
+    name: 'Yogurt',
+    design:
+      '<path fill="#fff5d8" d="M10 10h28l-5 28H15z"/><path fill="INK" d="M7 7h34v5H7zM12 17h24l-2 13H14z"/><circle cx="24" cy="23" r="4" fill="white"/>',
+  },
+  {
+    name: 'Onigiri',
+    design:
+      '<path fill="#fff9df" d="M4 35L20 6q4-5 8 0l16 29q1 4-5 4H9q-6 0-5-4z"/><path fill="#274840" d="M16 23h16v16H16z"/><circle cx="24" cy="17" r="4" fill="INK"/>',
+  },
+  {
+    name: 'Pudding',
+    design: '<path fill="TRIM" d="M6 13h36l-6 23H12z"/><path fill="INK" d="M5 9h38v6H5zM12 32h25v5H12z"/>',
   },
 ]
 
-function itemIcon(level: number) {
+function itemIcon(level: number, seed: number, id: number) {
+  const { color, accent } = packaging(levels[level].item, seed, Math.floor(id / levels.length))
   const item = items[level]
-  return `<svg aria-hidden="true" viewBox="0 0 48 43" fill="none" stroke="#273e40" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">${item.design}</svg>`
+  return `<svg aria-hidden="true" viewBox="0 0 48 43" fill="none" stroke="#273e40" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">${item.design.replaceAll('INK', color).replaceAll('TRIM', accent)}</svg>`
 }
 
 export function createConveyor(
@@ -75,7 +91,7 @@ export function createConveyor(
     progress.textContent = `${shift.done}/${shift.total} sorted`
     const lab = root.dataset.district === 'lab'
     const title = (level: number) => (lab ? ['Cell', 'Vial', 'Pod'][level] : items[level].name)
-    const queue = JSON.stringify(shift.queue) + lab
+    const queue = JSON.stringify(shift.queue) + lab + shift.seed
     const full = shift.benches.every((bench) => bench && !bench.state.complete)
     const queueKey = queue + full
     const benchStatus = shift.benches.map((slot) =>
@@ -99,7 +115,7 @@ export function createConveyor(
         const entry = shift.queue[index]
         if (!entry) return '<span class="belt-pocket empty-pocket" aria-hidden="true"></span>'
         const item = { name: title(entry.level) }
-        return `<button type="button" class="belt-pocket ${entry.condition}" data-pick="${entry.id}" aria-label="Move ${entry.condition === 'dirty' ? 'dirty ' : ''}${item.name} to a workbench" title="${item.name}" ${full ? 'aria-disabled="true"' : ''}>${lab ? '<b class="pocket-symbol">' + ['☢', '⚗', '☣'][entry.level] + '</b>' : itemIcon(entry.level)}<span>${item.name.split(' ')[0]}</span></button>`
+        return `<button type="button" class="belt-pocket ${entry.condition}" data-pick="${entry.id}" aria-label="Move ${entry.condition === 'dirty' ? 'dirty ' : ''}${item.name} to a workbench" title="${item.name}" ${full ? 'aria-disabled="true"' : ''}>${lab ? '<b class="pocket-symbol">' + ['☢', '⚗', '☣'][entry.level] + '</b>' : itemIcon(entry.level, shift.seed, entry.id)}<span>${item.name.split(' ')[0]}</span></button>`
       }).join('')
       previousQueue = queueKey
       if (focusedPick) {

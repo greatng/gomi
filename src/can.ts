@@ -1,16 +1,17 @@
+import type { Design } from './packaging'
 import * as THREE from 'three'
 import { lathe, toon, type Model } from './model'
 
-function sodaWrap() {
+function sodaWrap(design: Design) {
   const canvas = document.createElement('canvas')
   canvas.width = 1024
   canvas.height = 512
   const ctx = canvas.getContext('2d')!
   const draw = () => {
-    ctx.fillStyle = '#287684'
+    ctx.fillStyle = design.color
     ctx.fillRect(0, 0, 1024, 512)
     for (let x = 0; x < 1024; x += 256) {
-      ctx.fillStyle = '#64b6ba'
+      ctx.fillStyle = design.accent
       ctx.beginPath()
       ctx.moveTo(x, 380)
       ctx.quadraticCurveTo(x + 125, 283, x + 256, 385)
@@ -24,12 +25,12 @@ function sodaWrap() {
       ctx.strokeStyle = '#377c85'
       ctx.lineWidth = 4
       ctx.stroke()
-      ctx.fillStyle = '#275e69'
+      ctx.fillStyle = design.color
       ctx.font = '48px DotGothic, sans-serif'
       ctx.textAlign = 'center'
-      ctx.fillText('ラムネ', x + 131, 218)
+      ctx.fillText(design.ja, x + 131, 218)
       ctx.font = 'bold 26px system-ui'
-      ctx.fillText('RAMUNE', x + 131, 264)
+      ctx.fillText(design.label, x + 131, 264)
       ctx.font = '16px system-ui'
       ctx.fillText('JAPANESE SODA', x + 131, 295)
       ctx.fillStyle = '#468b91'
@@ -55,16 +56,16 @@ function sodaWrap() {
   return { canvas: draw(), draw }
 }
 
-export function makeCan(redraw: () => void): Model {
+export function makeCan(redraw: () => void, design: Design): Model {
   const can = new THREE.Group()
   can.position.set(-0.24, -0.23, 0)
   can.rotation.set(0.1, -0.95, -0.15)
   const silver = toon('#afbcaf')
   const edge = toon('#e1e9d9')
-  const wrap = sodaWrap()
+  const wrap = sodaWrap(design)
   const texture = new THREE.CanvasTexture(wrap.canvas)
   texture.colorSpace = THREE.SRGBColorSpace
-  void document.fonts.load('48px DotGothic', 'ラムネ').then(() => {
+  void document.fonts.load('48px DotGothic', design.ja).then(() => {
     wrap.draw()
     texture.needsUpdate = true
     redraw()

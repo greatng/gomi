@@ -1,3 +1,4 @@
+import type { Design } from './packaging'
 import * as THREE from 'three'
 import { toon, type Model } from './model'
 
@@ -43,7 +44,7 @@ function plate(
   return mesh
 }
 
-export function makeBento(): Model {
+export function makeBento(redraw: () => void, design: Design): Model {
   const bento = new THREE.Group()
   bento.position.set(-0.18, 0.98, 0)
   bento.rotation.set(0.57, -0.21, -0.13)
@@ -53,10 +54,10 @@ export function makeBento(): Model {
   bento.add(tray, rice, lid)
 
   plate(tray, 2.62, 1.83, 0.31, 0.02, toon('#343c31'))
-  plate(tray, 2.81, 1.98, 0.1, 0.28, toon('#a25843'))
+  plate(tray, 2.81, 1.98, 0.1, 0.28, toon(design.color))
   const inset = plate(tray, 2.64, 1.8, 0.02, 0.4, toon('#423e31'))
   inset.position.z = 0.012
-  const divider = plate(tray, 0.13, 1.66, 0.04, 0.43, toon('#916046'))
+  const divider = plate(tray, 0.13, 1.66, 0.04, 0.43, toon(design.accent))
   divider.position.x = 0.4
   const leaf = plate(rice, 1.6, 1.41, 0.03, 0.43, toon('#507348'))
   leaf.position.x = -0.44
@@ -121,6 +122,32 @@ export function makeBento(): Model {
   highlight.position.set(0.09, 0.87, -0.49)
   highlight.renderOrder = 3
   lid.add(highlight)
+  const tag = document.createElement('canvas')
+  tag.width = 256
+  tag.height = 128
+  const ctx = tag.getContext('2d')!
+  const texture = new THREE.CanvasTexture(tag)
+  function print() {
+    ctx.fillStyle = design.color
+    ctx.fillRect(0, 0, 256, 128)
+    ctx.strokeStyle = design.accent
+    ctx.lineWidth = 6
+    ctx.strokeRect(7, 7, 242, 114)
+    ctx.fillStyle = '#fff9db'
+    ctx.font = 'bold 68px DotGothic,sans-serif'
+    ctx.textAlign = 'center'
+    ctx.fillText(design.ja, 128, 90, 224)
+    texture.needsUpdate = true
+  }
+  print()
+  void document.fonts.load('68px DotGothic', design.ja).then(() => {
+    print()
+    redraw()
+  })
+  const sticker = new THREE.Mesh(new THREE.PlaneGeometry(0.86, 0.43), toon('#ffffff', texture))
+  sticker.rotation.x = -Math.PI / 2
+  sticker.position.set(0.77, 0.9, -0.58)
+  lid.add(sticker)
 
   return {
     object: bento,

@@ -1,7 +1,7 @@
 import { total } from '../src/shift.ts'
 
 const modes = new Set(['versus', 'coop', 'battle'])
-const pieces = new Set(['can', 'cap', 'label', 'bottle', 'lid', 'rice', 'tray','carton','news','box','jar','jarLid','issho','stopper'])
+const pieces = new Set(['can', 'cap', 'label', 'bottle', 'lid', 'rice', 'tray','carton','news','box','jar','jarLid','issho','stopper','foil', 'cup', 'wrapper', 'crumbs', 'seal', 'pot'])
 const destinations = new Set(['metal', 'pet', 'plastic', 'drain', 'burnable','cartons','papers','cardboard','glass','returnable','lids'])
 const roomCode = /^[A-Z2-9]{6}$/
 const tokenFormat = /^[A-Za-z0-9_-]{32}$/

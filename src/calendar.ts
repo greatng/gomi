@@ -3,6 +3,9 @@ import type { Item } from './game'
 const notices: Record<Item, [string, string]> = {
   can: ['空き缶', 'EMPTY CANS'],
   bottle: ['ペットボトル', 'PET BOTTLES'],
+  yogurt: ['プラ容器包装', 'PLASTIC PACKAGING'],
+  onigiri: ['プラ容器包装', 'PLASTIC PACKAGING'],
+  pudding: ['プラ容器包装', 'PLASTIC PACKAGING'],
   bento: ['プラ容器包装', 'PLASTIC PACKAGING'],
   carton: ['紙パック', 'PAPER CARTONS'],
   news: ['新聞紙', 'NEWSPAPERS'],

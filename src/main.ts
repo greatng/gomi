@@ -8,6 +8,8 @@ import { makeBento } from './bento'
 import { makeBottle } from './bottle'
 import { drawCalendar } from './calendar'
 import { makeCarton, makeNews, makeBox, makeJar, makeIssho } from './recycling-models'
+import { makeYogurt, makeOnigiri, makePudding } from './store-models'
+import { packaging } from './packaging'
 import { makeCan } from './can'
 import { hint, initial, levels, step, type Action, type Destination, type Piece } from './game'
 import { wireInput } from './input'
@@ -61,6 +63,12 @@ const conveyor = createConveyor(
   (id) => send({ type: 'pick', id }),
   (slot) => send({ type: 'focus', slot }),
 )
+let classicSeed = newSeed()
+try {
+  const key = 'gomi.classic.print'
+  classicSeed = Number(localStorage.getItem(key) ?? classicSeed) >>> 0
+  localStorage.setItem(key, String(classicSeed))
+} catch {}
 let classic = load()
 let state = classic
 let model: Model
@@ -76,6 +84,9 @@ const scene = createScene(canvas, () => {
 function loadLevel() {
   const { item } = levels[state.level]
   const models = {
+    yogurt: makeYogurt,
+    onigiri: makeOnigiri,
+    pudding: makePudding,
     can: makeCan,
     bottle: makeBottle,
     bento: makeBento,
@@ -86,7 +97,10 @@ function loadLevel() {
     issho: makeIssho,
     ...(session === lab ? { can: makeCell, bottle: makeVial, bento: makePod } : {}),
   }
-  model = models[item](scene.render)
+  const shift = session.snapshot
+  const batch = arcade ? Math.floor((shift.benches[shift.active]?.id ?? 0) / levels.length) : 0
+  const design = packaging(item, arcade ? shift.seed : classicSeed, batch)
+  model = models[item](scene.render, design)
   for (const piece of state.loose) model.detach?.(piece, 1)
   for (const piece of state.sorted) model.sort(piece)
   if (item === 'bottle' && state.washed > 0) model.drain?.(true, 1)
@@ -112,7 +126,8 @@ function refreshUI() {
   root.querySelector('#retry')!.textContent = isDaily ? 'Practice' : 'Retry'
   if (isDaily && shift && (shift.status === 'won' || shift.status === 'lost'))
     root.querySelector('#summary')!.textContent = daily.summary(shift)
-  if (!shift) root.querySelector('#drain-target .placard span:last-child')!.textContent = 'DRAIN'
+  if (!shift) root.querySelector('#drain-target .placard span:last-child')!.textContent = 'SINK'
+  root.classList.toggle('sink-running', !!shift?.sink)
   const washing = shift?.sink && shift.sink.slot === shift.active
   root.querySelector<HTMLElement>('.pieces')!.inert = !!washing
   root.classList.toggle('rinsing', !!washing)
@@ -192,6 +207,12 @@ async function dispatch(action: Action) {
     return presentation
   }
   const { state: updated, effect, message } = step(state, action)
+  if (updated.level === 0 && state.level === levels.length - 1) {
+    classicSeed = newSeed()
+    try {
+      localStorage.setItem('gomi.classic.print', String(classicSeed))
+    } catch {}
+  }
   classic = updated
   save(classic)
   return present(updated, effect, message, action.type === 'drop' ? action.target : undefined)
@@ -232,7 +253,7 @@ async function present(
       await scene.animate(660, (p) => {
         model.drain?.(effect === 'pour', p)
         const outlet = model.anchors.outlet
-        if (outlet) ui.flow(effect, scene.point(outlet()), p)
+        if (outlet && session !== lab) ui.flow(effect, scene.point(outlet()), p)
       })
       busy = false
       break

@@ -29,6 +29,7 @@ export interface SinkJob {
   duration: number
 }
 export interface Shift extends Score {
+  legacyEight?: boolean
   original?: boolean
   seed: number
   total: number
@@ -63,7 +64,7 @@ export const total = 18
 export const initialDeliveryCount = total - arrivalTimes.length
 
 // Each batch contains one of each material. Conditions use the same seeded generator.
-export function manifest(seed: number, original = false): Delivery[] {
+export function manifest(seed: number, original = false, legacyEight = false): Delivery[] {
   const orders: Delivery[] = []
   let random = seed >>> 0
   const draw = () => {
@@ -71,7 +72,7 @@ export function manifest(seed: number, original = false): Delivery[] {
     return random / 2 ** 32
   }
   while (orders.length < total) {
-    const batch = levels.slice(0, original ? 3 : levels.length).map((_, i) => i)
+    const batch = levels.slice(0, original ? 3 : legacyEight ? 8 : levels.length).map((_, i) => i)
     if (orders.length) {
       for (let i = batch.length - 1; i > 0; i--) {
         const j = Math.floor(draw() * (i + 1))
@@ -87,9 +88,10 @@ export function manifest(seed: number, original = false): Delivery[] {
   return orders
 }
 
-export function startShift(seed: number, best = 0, original = false): Shift {
-  const items = manifest(seed, original)
+export function startShift(seed: number, best = 0, original = false, legacyEight = false): Shift {
+  const items = manifest(seed, original, legacyEight)
   return {
+    legacyEight,
     original,
     seed: seed >>> 0,
     best,
@@ -127,7 +129,7 @@ function deliver(s: Shift): Shift {
   if (s.cursor >= total || s.queue.length >= capacity) return s
   return {
     ...s,
-    queue: [...s.queue, manifest(s.seed, s.original)[s.cursor]],
+    queue: [...s.queue, manifest(s.seed, s.original, s.legacyEight)[s.cursor]],
     cursor: s.cursor + 1,
     overflow: 0,
   }
@@ -266,7 +268,7 @@ function tick(s: Shift, seconds: number): Transition {
 
 export function reduceShift(s: Shift, command: Command): Transition {
   const blocked = (message: string) => transition(s, 'blocked', message)
-  if (command.type === 'retry') return transition(startShift(s.seed, s.best, s.original))
+  if (command.type === 'retry') return transition(startShift(s.seed, s.best, s.original, s.legacyEight))
   if (command.type === 'restart') return transition(startShift(command.seed, s.best, command.original))
   if (command.type === 'tick') return tick(s, command.seconds ?? 1)
   if (terminal(s)) return blocked(prompt(s))

@@ -34,7 +34,7 @@ with sync_playwright() as pw:
     page.tap('#cap-control')
     page.tap('#mode')
     page.tap('#classic')
-    for i,part in enumerate(['can','cap','lid','carton','news','box','jarLid','stopper']):
+    for i,part in enumerate(['can','cap','lid','carton','news','box','jarLid','stopper','foil','wrapper','seal']):
         page.evaluate("""level=>localStorage.setItem('gomi.shift.v1',JSON.stringify({
           level,score:0,combo:0,best:0,startScore:0,startCombo:0,selected:null,
           loose:[],sorted:[],washed:0,complete:false

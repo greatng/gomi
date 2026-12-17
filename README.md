@@ -8,7 +8,7 @@ Choose any item on the six-slot belt to load a free bench. Select **A** or **B**
 
 Sort 18 objects in three minutes. Play starts on the first move. Load another bench while the shared sink rinses for three seconds, or five for items marked 5s. Rushes begin at 40 and 108 seconds. If the belt cannot accept an arrival, make space within eight seconds or lose a life and a delivery. Three losses end the shift. Every six consecutive successes trigger 12 seconds of double points. Earn stars at 6, 12 and 18 sorted items. Retry repeats the seed, while New shift reshuffles. The music toggle controls an original synthesized chiptune. Switching modes or hiding the tab pauses local simulation.
 
-**Classic** switches to eight puzzles in order. Each mode saves separately. This phase runs locally with no time limit or online players.
+**Classic** switches to eleven puzzles in order. Each mode saves separately. This phase runs locally with no time limit or online players.
 
 ## Sorting guide
 
@@ -16,20 +16,27 @@ Tap a piece and then its destination, drag it there, or use Tab and Enter. Follo
 
 | Level | Object | Goal |
 | --- | --- | --- |
-| 1 | Ramune soda | Rinse the can at the drain and recycle it as metal. |
-| 2 | Green tea | Remove the cap, pour out the tea and rinse. Peel the label. Recycle the cap and label as plastic packaging and the bottle as PET. |
+| 1 | Ramune soda | Rinse the can at the sink and recycle it as metal. |
+| 2 | Bottled tea | Remove the cap, pour out the tea and rinse. Peel the label. Recycle the cap and label as plastic packaging and the bottle as PET. |
 | 3 | Bento | Lift the lid, remove the leftover rice and rinse the tray. Send the rice to burnable waste and both container parts to plastic packaging. |
 | 4 | Milk carton 牛乳パック | Rinse to flatten it, then sort as Paper Cartons. |
 | 5 | Newspapers 新聞紙 | Sort the tied bundle as Newspapers. |
 | 6 | Cardboard 段ボール | Press the box to flatten it before recycling. |
 | 7 | Jam jar 空きびん | Remove the metal lid, then rinse and recycle the glass. |
 | 8 | Returnable bottle 一升びん | Sort the metal cap separately. Rinse and return this marked bottle to the store. |
+| 9 | Yogurt ヨーグルト | Peel off the laminated lid for burnable waste, then rinse and sort the plastic cup. |
+| 10 | Onigiri おにぎり | Open the film. Sort the plastic wrapper separately from the leftover rice. |
+| 11 | Pudding プリン | Peel the plastic seal, rinse the pot and sort both as plastic packaging. |
 
 The return mark determines the route for this bottle. Size alone does not guarantee that a shop accepts it.
 
 Pouring and rinsing earn 50 points each. Sorting earns 100 per piece. Every three consecutive successes increase the multiplier by one, up to 5×. A wrong destination or blocked removal resets the combo. Selecting a piece earns no points.
 
 In Classic, Replay item restores the score and streak from the start of that level. Play again starts a new shift and keeps the best score. The browser saves progress locally after each move when storage is available. Private browsing and opening HTML files directly can limit persistence.
+
+## Packaging generator
+
+Each item has three coordinated Japanese prints in `src/packaging.ts`. Add a row with Japanese text, an English label, ink and trim colors to extend a product line. The shift seed chooses the first print. Each new batch rotates to the next one. The conveyor and 3D model use the same selection. Classic keeps its seed until Play again. Sorting rules stay in `src/game.ts`.
 
 ## Run locally
 

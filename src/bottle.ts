@@ -1,7 +1,8 @@
+import type { Design } from './packaging'
 import * as THREE from 'three'
 import { lathe, toon, type Model } from './model'
 
-export function makeBottle(redraw: () => void): Model {
+export function makeBottle(redraw: () => void, design: Design): Model {
   const root = new THREE.Group()
   const bottle = new THREE.Group()
   root.add(bottle)
@@ -68,11 +69,11 @@ export function makeBottle(redraw: () => void): Model {
     dark,
   )
 
-  const texture = new THREE.CanvasTexture(teaLabel())
+  const texture = new THREE.CanvasTexture(teaLabel(design))
   texture.colorSpace = THREE.SRGBColorSpace
   texture.anisotropy = 4
-  void document.fonts.load('96px DotGothic', '緑茶').then(() => {
-    texture.image = teaLabel()
+  void document.fonts.load('96px DotGothic', design.ja).then(() => {
+    texture.image = teaLabel(design)
     texture.needsUpdate = true
     redraw()
   })
@@ -172,22 +173,22 @@ export function makeBottle(redraw: () => void): Model {
   }
 }
 
-function teaLabel() {
+function teaLabel(design: Design) {
   const canvas = document.createElement('canvas')
   canvas.width = 1024
   canvas.height = 512
   const ctx = canvas.getContext('2d')!
-  ctx.fillStyle = '#326442'
+  ctx.fillStyle = design.color
   ctx.fillRect(0, 0, 1024, 512)
   for (let x = 0; x < 1024; x += 256) {
-    ctx.fillStyle = '#5a8255'
+    ctx.fillStyle = design.color
     ctx.beginPath()
     ctx.moveTo(x, 411)
     ctx.quadraticCurveTo(x + 112, 329, x + 256, 387)
     ctx.lineTo(x + 256, 512)
     ctx.lineTo(x, 512)
     ctx.fill()
-    ctx.fillStyle = '#89a86c'
+    ctx.fillStyle = design.accent
     ctx.beginPath()
     ctx.moveTo(x, 468)
     ctx.quadraticCurveTo(x + 130, 375, x + 256, 448)
@@ -196,10 +197,10 @@ function teaLabel() {
     ctx.fill()
     ctx.fillStyle = '#fff1c6'
     ctx.font = '96px DotGothic, sans-serif'
-    ctx.fillText('緑', x + 93, 169)
-    ctx.fillText('茶', x + 93, 275)
+    ctx.fillText(design.ja[0], x + 93, 169)
+    ctx.fillText(design.ja[1], x + 93, 275)
     ctx.font = 'bold 19px system-ui'
-    ctx.fillText('GREEN TEA', x + 96, 316)
+    ctx.fillText(design.label, x + 96, 316)
     ctx.font = '15px system-ui'
     ctx.fillText('500 mL', x + 111, 340)
     ctx.fillStyle = '#b4ce83'

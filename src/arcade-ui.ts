@@ -32,7 +32,7 @@ export function arcadeUI(root: HTMLElement) {
     const drain = el('drain-target').querySelector('span.placard span:last-child')!
     drain.textContent = s.sink
       ? 'SINK ' + (s.sink.slot ? 'B' : 'A') + ' · ' + s.sink.remaining + 's'
-      : 'DRAIN'
+      : 'SINK'
     if (finished && !online && !report.open) {
       el('result').textContent =
         s.done === s.total

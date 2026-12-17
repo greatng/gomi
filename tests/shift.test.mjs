@@ -23,7 +23,7 @@ test('seeded 18-item manifests are balanced and reproduce object conditions', ()
   assert.notDeepEqual(manifest(42), manifest(1557))
   const items = manifest(42)
   assert.equal(new Set(items.map((item) => item.id)).size, 18)
-  for (let level = 0; level < 8; level++) assert.ok(items.filter((x) => x.level === level).length >= 2)
+  for (let level = 0; level < 11; level++) assert.ok(items.filter((x) => x.level === level).length >= 1)
   assert.ok(items.filter((x) => x.level === 4 || x.level === 5).every((x) => x.condition === 'standard'))
   assert.equal(items[0].condition, 'standard')
   assert.ok(items.some((item) => item.condition === 'dirty'))
@@ -171,16 +171,19 @@ test('clearing both benches calls the next delivery early and a full run earns t
   const clearBench = () => {
     const { id, state: item } = state.benches[state.active]
     if (item.level >= 3) {
-      const [piece, bin, lid] = [
+      const [piece, bin, lid, lidBin = 'lids'] = [
         ['carton', 'cartons'],
         ['news', 'papers'],
         ['box', 'cardboard'],
         ['jar', 'glass', 'jarLid'],
         ['issho', 'returnable', 'stopper'],
+        ['cup', 'plastic', 'foil', 'burnable'],
+        ['crumbs', 'burnable', 'wrapper', 'plastic'],
+        ['pot', 'plastic', 'seal', 'plastic'],
       ][item.level - 3]
-      if (lid) state = run(state, select(id, lid), drop(id, 'lids'))
+      if (lid) state = run(state, select(id, lid), drop(id, lidBin))
       state = run(state, select(id, piece))
-      if (!['news', 'box'].includes(piece)) state = run(state, drop(id, 'drain'), tick(5))
+      if (!['news', 'box', 'crumbs'].includes(piece)) state = run(state, drop(id, 'drain'), tick(5))
       state = run(state, drop(id, bin))
       assert.ok(state.benches[state.active].state.complete)
     } else if (item.level === 0) {
@@ -235,4 +238,14 @@ test('legacy shifts keep their deliveries on retry and get new items on restart'
   const saved = restore(store)
   assert.deepEqual(run(saved, { type: 'retry' }), startShift(23, 0, true))
   assert.deepEqual(run(saved, { type: 'restart', seed: 32 }), startShift(32))
+})
+
+test('existing eight-item shifts retain their lineup until a new shift starts', () => {
+  const store = softStore()
+  const saved = startShift(133, 0, false, true)
+  delete saved.legacyEight
+  persist(saved, store)
+  const restored = restore(store)
+  assert.deepEqual(run(restored, { type: 'retry' }), startShift(133, 0, false, true))
+  assert.deepEqual(run(restored, { type: 'restart', seed: 1 }), startShift(1))
 })

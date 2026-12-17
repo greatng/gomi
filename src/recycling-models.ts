@@ -1,3 +1,4 @@
+import type { Design } from './packaging'
 import * as THREE from 'three'
 import { lathe, toon, type Model } from './model'
 
@@ -84,7 +85,7 @@ function printTexture(print: Print, redraw: () => void) {
       for (let index = 0; index < 8; index++) ctx.fillRect(181, 197 + index * 16, 134 - (index % 3) * 12, 4)
       for (let index = 0; index < 3; index++) ctx.fillRect(53, 297 + index * 12, 111, 3)
     } else if (print.motif === 'jam') {
-      ctx.fillStyle = '#9f352c'
+      ctx.fillStyle = print.ink
       for (const [x, y, angle] of [
         [139, 263, -0.4],
         [222, 255, 0.35],
@@ -165,10 +166,10 @@ function rinse(group: THREE.Group, x: number, z: number, progress: number) {
   group.position.x = x - 0.28 * lift
 }
 
-export function makeCarton(redraw: () => void): Model {
+export function makeCarton(redraw: () => void, design: Design): Model {
   const carton = setup([-0.19, -0.21, 0], [0.06, -0.37, -0.1])
   const cream = toon('#e9eee0')
-  const blue = toon('#408596')
+  const blue = toon(design.accent)
   const shape = new THREE.Shape()
   shape.moveTo(-0.7, 0.12)
   shape.lineTo(0.7, 0.12)
@@ -199,14 +200,14 @@ export function makeCarton(redraw: () => void): Model {
     carton,
     [1.17, 1.82],
     [0, 1.45, 0.568],
-    { title: '牛乳', subtitle: 'HIGHLAND MILK / 1 L', paper: '#e9f0df', ink: '#305667', motif: 'milk' },
+    { title: design.ja, subtitle: design.label, paper: '#e9f0df', ink: design.color, motif: 'milk' },
     redraw,
   )
   const side = label(
     carton,
     [0.78, 1.35],
     [0.729, 1.3, 0],
-    { title: '牛乳', subtitle: 'FOLD FLAT', paper: '#c7dce0', ink: '#306272', motif: 'news' },
+    { title: design.ja, subtitle: 'FOLD FLAT', paper: '#c7dce0', ink: design.color, motif: 'news' },
     redraw,
   )
   side.rotation.y = Math.PI / 2
@@ -224,10 +225,10 @@ export function makeCarton(redraw: () => void): Model {
   }
 }
 
-export function makeNews(redraw: () => void): Model {
+export function makeNews(redraw: () => void, design: Design): Model {
   const stack = setup([-0.18, 1.01, 0], [0.52, -0.36, -0.17])
   const paper = ['#dbd4aa', '#b9b08f', '#ede3bf'].map((color) => toon(color))
-  const cord = toon('#538177')
+  const cord = toon(design.accent)
   for (let index = 0; index < 12; index++) {
     const page = box(
       stack,
@@ -241,7 +242,7 @@ export function makeNews(redraw: () => void): Model {
     stack,
     [2.35, 1.67],
     [0, 0.55, 0],
-    { title: '新聞', subtitle: 'MORNING EDITION / GOMI', paper: '#eadfbc', ink: '#334b51', motif: 'news' },
+    { title: design.ja, subtitle: design.label, paper: '#eadfbc', ink: design.color, motif: 'news' },
     redraw,
   )
   front.rotation.x = -Math.PI / 2
@@ -263,11 +264,11 @@ export function makeNews(redraw: () => void): Model {
   }
 }
 
-export function makeBox(redraw: () => void): Model {
+export function makeBox(redraw: () => void, design: Design): Model {
   const parcel = setup([-0.17, 0.48, 0], [0.27, -0.42, -0.11])
   const kraft = toon('#ab784f')
   const crease = toon('#77583c')
-  const tape = toon('#caa36f')
+  const tape = toon(design.accent)
   box(parcel, [2.26, 1.59, 1.65], [0, 0.78, 0], kraft)
   for (const x of [-0.56, 0.56]) {
     box(parcel, [1.08, 0.065, 1.69], [x, 1.6, 0], kraft)
@@ -282,7 +283,7 @@ export function makeBox(redraw: () => void): Model {
     parcel,
     [1.21, 0.84],
     [0.25, 0.88, 0.844],
-    { title: '宅配', subtitle: 'NEIGHBORHOOD POST', paper: '#eedfba', ink: '#5e4934', motif: 'box' },
+    { title: design.ja, subtitle: design.label, paper: '#eedfba', ink: design.color, motif: 'box' },
     redraw,
   )
   for (const x of [-0.92, -0.77]) {
@@ -304,7 +305,7 @@ export function makeBox(redraw: () => void): Model {
   }
 }
 
-export function makeJar(redraw: () => void): Model {
+export function makeJar(redraw: () => void, design: Design): Model {
   const root = new THREE.Group()
   const jar = setup([-0.19, 0.17, 0], [0.08, -0.13, -0.13])
   const lid = new THREE.Group()
@@ -314,8 +315,8 @@ export function makeJar(redraw: () => void): Model {
     opacity: 0.29,
     depthWrite: false,
   })
-  const strawberry = toon('#9d463e')
-  const enamel = toon('#d46552')
+  const strawberry = toon(design.color)
+  const enamel = toon(design.accent)
   const gold = toon('#dcc68f')
   root.add(jar)
   jar.add(lid)
@@ -381,7 +382,7 @@ export function makeJar(redraw: () => void): Model {
     jar,
     [1.07, 0.96],
     [0, 0.99, 0.756],
-    { title: '苺', subtitle: 'STRAWBERRY JAM', paper: '#f8dfbd', ink: '#793833', motif: 'jam' },
+    { title: design.ja, subtitle: design.label, paper: '#f8dfbd', ink: design.color, motif: 'jam' },
     redraw,
   )
   front.renderOrder = 2
@@ -419,16 +420,16 @@ export function makeJar(redraw: () => void): Model {
   }
 }
 
-export function makeIssho(redraw: () => void): Model {
+export function makeIssho(redraw: () => void, design: Design): Model {
   const root = new THREE.Group()
   const bottle = setup([-0.22, -0.25, 0], [0.04, -0.18, -0.15])
   const stopper = new THREE.Group()
   root.add(bottle)
   bottle.add(stopper)
-  const amber = toon('#80552e')
+  const amber = toon(design.color)
   const brown = toon('#553a29')
   const straw = toon('#bea26d')
-  const seal = toon('#9b543f')
+  const seal = toon(design.accent)
   lathe(
     bottle,
     [
@@ -466,7 +467,13 @@ export function makeIssho(redraw: () => void): Model {
   )
   ring(stopper, 0.303, 0.025, 3.71, straw)
   const paper = printTexture(
-    { title: '一升瓶', subtitle: 'RETURNABLE / 1.8 L', paper: '#efe2b5', ink: '#654c39', motif: 'rice' },
+    {
+      title: design.ja,
+      subtitle: design.label + ' / 1.8 L',
+      paper: '#efe2b5',
+      ink: design.color,
+      motif: 'rice',
+    },
     redraw,
   )
   const wrap = mesh(

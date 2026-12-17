@@ -15,6 +15,12 @@ export type Piece =
   | 'jarLid'
   | 'issho'
   | 'stopper'
+  | 'foil'
+  | 'cup'
+  | 'wrapper'
+  | 'crumbs'
+  | 'seal'
+  | 'pot'
 export type Destination =
   | 'metal'
   | 'pet'
@@ -27,7 +33,8 @@ export type Destination =
   | 'glass'
   | 'returnable'
   | 'lids'
-export type Item = 'can' | 'bottle' | 'bento' | 'carton' | 'news' | 'box' | 'jar' | 'issho'
+export type Item =
+  'can' | 'bottle' | 'bento' | 'carton' | 'news' | 'box' | 'jar' | 'issho' | 'yogurt' | 'onigiri' | 'pudding'
 export interface Level {
   item: Item
   title: string
@@ -38,7 +45,7 @@ export const levels: Level[] = [
   { item: 'can', title: 'Soda can', pieces: ['can'], bins: ['metal', 'plastic', 'drain'] },
   {
     item: 'bottle',
-    title: 'Green tea',
+    title: 'Bottled tea',
     pieces: ['cap', 'label', 'bottle'],
     bins: ['pet', 'plastic', 'drain'],
   },
@@ -58,6 +65,14 @@ export const levels: Level[] = [
     pieces: ['stopper', 'issho'],
     bins: ['lids', 'returnable', 'drain'],
   },
+  { item: 'yogurt', title: 'Yogurt', pieces: ['foil', 'cup'], bins: ['plastic', 'burnable', 'drain'] },
+  {
+    item: 'onigiri',
+    title: 'Onigiri',
+    pieces: ['wrapper', 'crumbs'],
+    bins: ['plastic', 'papers', 'burnable'],
+  },
+  { item: 'pudding', title: 'Pudding', pieces: ['seal', 'pot'], bins: ['burnable', 'plastic', 'drain'] },
 ]
 
 export interface State extends Score {
@@ -94,6 +109,34 @@ interface Rule {
 
 // A dependency means the part must be detached, even if it is still on the bench.
 const rules: Record<Piece, Rule> = {
+  foil: {
+    bin: 'burnable',
+    release: 'Peel back the laminated lid.',
+    instruction: 'This mixed-material lid goes in Burnable Waste.',
+  },
+  cup: {
+    bin: 'plastic',
+    requires: 'foil',
+    wash: ['rinse'],
+    instruction: 'Sort the rinsed cup as Plastic Packaging.',
+  },
+  wrapper: {
+    bin: 'plastic',
+    release: 'Pull open the onigiri wrapper.',
+    instruction: 'Sort the film as Plastic Packaging.',
+  },
+  crumbs: { bin: 'burnable', requires: 'wrapper', instruction: 'Rice scraps go in Burnable Waste.' },
+  seal: {
+    bin: 'plastic',
+    release: 'Peel off the plastic seal.',
+    instruction: 'Sort the seal as Plastic Packaging.',
+  },
+  pot: {
+    bin: 'plastic',
+    requires: 'seal',
+    wash: ['rinse'],
+    instruction: 'Sort the rinsed pot as Plastic Packaging.',
+  },
   carton: {
     bin: 'cartons',
     wash: ['rinse'],
@@ -192,9 +235,9 @@ function nextWash(s: State, p: Piece) {
 function instruction(s: State, p: Piece): string {
   const reason = blocked(s, p)
   if (reason) return reason
-  if (nextWash(s, p) === 'pour') return 'Pour out the tea at the drain.'
+  if (nextWash(s, p) === 'pour') return 'Pour out the tea at the sink.'
   if (nextWash(s, p) === 'rinse')
-    return 'Rinse the ' + (p === 'issho' ? '1.8 L bottle' : p) + ' at the drain.'
+    return 'Rinse the ' + (p === 'issho' ? '1.8 L bottle' : p) + ' at the sink.'
   if (p === 'bottle' && attached(s, 'label')) return rules.label.release!
   return rules[p].instruction
 }

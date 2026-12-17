@@ -50,6 +50,9 @@ def play(page):
     press('next','box-control','cardboard-target')
     press('next','jarLid-control','lids-target','jar-control','drain-target','glass-target')
     press('next','stopper-control','lids-target','issho-control','drain-target','returnable-target')
+    press('next','foil-control','burnable-target','cup-control','drain-target','plastic-target')
+    press('next','wrapper-control','plastic-target','crumbs-control','burnable-target')
+    press('next','seal-control','plastic-target','pot-control','drain-target','plastic-target')
     press('replay')
     expect(page.locator('#can-control')).to_be_visible()
 

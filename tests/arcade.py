@@ -14,10 +14,14 @@ def run(page):
     def seconds(count):
         page.evaluate('(n) => {while(n--) window.advance()}', count)
 
-    tap('can-control', 'drain-target')
+    tap('can-control')
+    page.tap('.station .drain')
+    expect(page.locator('.tap-water')).to_be_visible()
     page.locator('[data-pick="1"]').tap()
     tap('cap-control', 'plastic-target')
+    expect(page.locator('.tap-water')).to_be_visible()
     seconds(3)
+    expect(page.locator('.tap-water')).to_be_hidden()
     page.reload()
     expect(page.locator('#score')).to_have_text('150')
     page.locator('[data-bench="0"]').tap()
@@ -51,6 +55,15 @@ def run(page):
         elif page.locator('#box-control').is_visible():
             tap('box-control')
             dest='cardboard-target'
+        elif page.locator('#cup-control').is_visible():
+            tap('foil-control','burnable-target','cup-control','drain-target')
+            dest='plastic-target'
+        elif page.locator('#wrapper-control').is_visible():
+            tap('wrapper-control','plastic-target','crumbs-control')
+            dest='burnable-target'
+        elif page.locator('#pot-control').is_visible():
+            tap('seal-control','plastic-target','pot-control','drain-target')
+            dest='plastic-target'
         elif page.locator('#jar-control').is_visible():
             tap('jarLid-control','lids-target','jar-control','drain-target')
             dest='glass-target'

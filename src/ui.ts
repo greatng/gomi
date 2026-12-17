@@ -104,12 +104,13 @@ export function createUI(root: HTMLElement) {
       const rootRect = root.getBoundingClientRect()
       const drain = stationDrain.getBoundingClientRect()
       const endX = drain.x + drain.width / 2 - rootRect.x
-      const endY = drain.y + drain.height / 2 - rootRect.y
+      const endY = drain.y + drain.height * (95 / 140) - rootRect.y
       const x = opening.x - rootRect.x
       const y = opening.y - rootRect.y
       const visible = progress > 0 && progress < 1
       if (visible) {
         stationDrain.dataset.water = effect === 'pour' ? 'tea' : 'rinse'
+        if (effect === 'rinse') return
         stream.dataset.water = stationDrain.dataset.water
         stream.style.opacity = String(Math.max(0, (Math.sin(Math.PI * progress) - 0.66) * 3))
         streamPath.setAttribute('d', `M ${x} ${y} Q ${endX} ${y + 12} ${endX} ${endY}`)

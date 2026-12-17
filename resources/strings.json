@@ -24,7 +24,7 @@
     "localRules": "分別ルールは自治体によって異なります。",
     "done": "済",
     "collectionDay": "火曜日",
-    "drain": "排水口",
+    "drain": "流し台",
     "pourTea": "お茶を流す"
   },
   "en": {
@@ -52,7 +52,7 @@
     "localRules": "Sorting rules vary by municipality.",
     "done": "Done",
     "collectionDay": "Tuesday",
-    "drain": "Drain",
+    "drain": "Sink",
     "pourTea": "Pour out tea"
   }
 }
