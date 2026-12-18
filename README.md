@@ -104,6 +104,10 @@ Run `python tests/phone.py` against the room server to check touch controls and 
 
 Choose **Campaign** on the welcome screen or in **Menu**. Tap a numbered district and a stage to see its route, time limit and highest required combo. All eight districts are visible from the start. Clear stages in order to unlock the 40 stops. A missed delivery ends the stage. Every fifth stage also ends on a third mistake. In District 13 the 20-second pulse can reset a combo.
 
+The belt shows the maximum stars still possible. Tap **Restart** during a stage to retry the same deliveries with a fresh clock and score. Your personal bests stay saved. Restart is also available in regular solo shifts. Daily keeps its first-attempt rules.
+
+The highlighted bench is active. Tap a belt item to fill a free bench while the sink runs, then tap the original bench when its badge changes from **Rinsing** to **Clean**. A bottle stays **Dirty** after pouring until you rinse it.
+
 A clear earns one star. Finish without a sorting mistake for a second star and beat the posted time for another. The game keeps the best star count, fastest clear and highest score for each stage. Aim for 120 stars. Runs save locally per stage. Returning to an unfinished stage resumes both benches, the timer and any wash. Retry repeats the package designs. Starting a fresh replay from the map rolls new designs.
 
 The Summer Festival introduces a shaved-ice cup and wooden spoon. The Industrial District introduces an old handheld game and its removable dry cell. Their eight prints bring the manual to 55 entries. Classic and Arcade keep their original eleven items.

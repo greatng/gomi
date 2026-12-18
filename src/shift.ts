@@ -160,7 +160,13 @@ export function prompt(s: Shift): string {
   if (s.status === 'won') return 'Shift complete! ' + s.score + ' pts'
   if (s.status === 'lost')
     return s.lives === 0 ? 'Shift over. The conveyor overflowed.' : 'Time is up. Shift over.'
-  if (s.sink?.slot === s.active) return 'Rinsing on this bench. You can work on the other bench.'
+  if (s.sink?.slot === s.active) {
+    const other = s.benches[1 - s.active]
+    const next = s.active === 0 ? 'B' : 'A'
+    if (other && !other.state.complete) return 'Tap bench ' + next + ' to keep sorting.'
+    if (s.queue.length) return 'Tap a belt item to load bench ' + next + '.'
+    return 'Wait for the sink timer.'
+  }
   const bench = s.benches[s.active]
   if (bench && !bench.state.complete) return hint(bench.state)
   return s.queue.length ? 'Choose an item from the belt.' : 'Finish the other bench.'

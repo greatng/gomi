@@ -260,6 +260,10 @@ export function initial(level = 0, best = 0, score = 0, combo = 0): State {
   }
 }
 
+export function washPiece(level: Level) {
+  return level.pieces.find((piece) => rules[piece].wash)
+}
+
 export function washCount(level: Level) {
   return level.pieces.reduce((count, p) => count + (rules[p].wash?.length ?? 0), 0)
 }

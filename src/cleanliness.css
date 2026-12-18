@@ -1,0 +1,209 @@
+[data-wash='dirty'] {
+  --wash-bg: #953814;
+}
+[data-wash='clean'] {
+  --wash-bg: #116247;
+}
+[data-wash='washing'] {
+  --wash-bg: #105580;
+}
+#wash-status,
+.bench-button:not([data-wash='']) small {
+  background: var(--wash-bg);
+  color: white;
+  border-radius: 4px;
+  white-space: nowrap;
+  font-weight: 850;
+}
+#wash-status {
+  border: 2px solid #203748;
+  box-shadow: 2px 3px #24374955;
+  padding: 6px 9px;
+  text-transform: uppercase;
+  font: 900 clamp(11px, 1.4vw, 15px) system-ui;
+  letter-spacing: 0.035em;
+}
+.bench-button:not([data-wash='']) small {
+  padding: 2px 4px;
+  font-size: 10px;
+  line-height: 1.12;
+  flex-shrink: 0;
+}
+.bench-button:not([data-wash='']) .bench-info {
+  display: grid;
+  gap: 1px;
+  justify-items: start;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr);
+}
+.bench-info strong {
+  max-width: 100%;
+}
+.belt-pocket.needs-wash {
+  background: #f2d6b0;
+}
+.belt-pocket.needs-wash:before {
+  z-index: 1;
+  right: -1px;
+}
+.piece[data-wash]::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  width: 34px;
+  height: 32px;
+  right: 10px;
+  bottom: 14px;
+  background-size: contain;
+  background-repeat: no-repeat;
+  filter: drop-shadow(1px 2px 0 #29353555);
+}
+.piece[data-wash='dirty']::after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 30'%3E%3Cpath fill='%23833719' stroke='%23ffd099' stroke-width='1.3' d='M5 9h9v3h4v7h-4v4H5v-3H2v-8h3zM19 2h6v6h-6zM23 19h5v6h-5z'/%3E%3Cpath fill='%23e68034' d='M6 12h5v3H8v3H6z'/%3E%3C/svg%3E");
+}
+.piece[data-wash='clean']::after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 30'%3E%3Cpath fill='%23fffadc' stroke='%23086860' stroke-width='1.4' d='M11 4l3 9 8 3-8 3-3 9-3-9-7-3 7-3zM24 1l2 5 5 2-5 2-2 5-2-5-5-2 5-2z'/%3E%3C/svg%3E");
+}
+@media (max-width: 500px), (max-height: 600px) {
+  #wash-status {
+    padding: 4px 6px;
+    font-size: 11px;
+  }
+  .shift-status {
+    gap: 4px;
+  }
+  .bench-button:not([data-wash='']) small {
+    font-size: 9px;
+  }
+  .piece[data-wash]::after {
+    width: 27px;
+    height: 26px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .piece[data-wash='clean']::after {
+    animation: sparkle 0.5s ease-out;
+  }
+  @keyframes sparkle {
+    0% {
+      transform: scale(0.3);
+    }
+    55% {
+      transform: scale(1.45);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+}
+#restart-run {
+  display: grid;
+  place-content: center;
+  min-width: 48px;
+  font-size: 10px;
+  padding: 0 4px;
+  gap: 1px;
+}
+#restart-run span {
+  font: 900 19px/1 system-ui;
+}
+#restart-run:disabled {
+  opacity: 0.68;
+  cursor: default;
+}
+#restart-run.missed-star {
+  background: #ffd076;
+}
+#possible-stars {
+  font: 800 11px system-ui;
+  color: #ffe6a0;
+  white-space: nowrap;
+}
+.arcade-panel .belt-heading {
+  align-items: center;
+}
+.bench-button .bench-key {
+  display: grid;
+  justify-items: center;
+  width: 40px;
+  flex-shrink: 0;
+  font: 800 9px system-ui;
+  color: #405653;
+}
+.bench-key b {
+  font: bold 14px monospace;
+}
+.bench-button[aria-pressed='true'] .bench-key {
+  background: #24534d;
+  color: white;
+  border-radius: 4px;
+  padding: 3px 0;
+}
+.benches .bench-button[aria-pressed='true'] {
+  background: #fff3c4;
+  box-shadow: inset 0 0 0 2px #ecab36;
+}
+.benches .bench-button .bench-info {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  flex: 1;
+}
+.benches .bench-info strong {
+  font-size: 12px;
+  line-height: 1.12;
+}
+.benches .bench-info small {
+  font-size: 10px;
+  max-width: 100%;
+}
+@media (max-width: 700px) {
+  .arcade-mode .switches {
+    gap: 4px;
+  }
+  .arcade-mode .switches #music,
+  .arcade-mode .switches #mode {
+    min-width: 42px;
+    padding-inline: 2px;
+  }
+}
+@media (min-width: 701px) and (max-width: 1040px), (max-height: 540px) {
+  .benches .bench-button {
+    padding: 2px;
+    gap: 2px;
+  }
+  .benches .bench-key {
+    width: 30px;
+    font-size: 8px;
+  }
+  .benches .bench-info strong,
+  .benches .bench-info small {
+    font-size: 9px;
+  }
+  .benches .bench-button:not([data-wash='']) small {
+    padding-inline: 1px;
+  }
+  .arcade-panel .belt-heading h2,
+  #possible-stars,
+  #shift-progress {
+    font-size: 9px;
+  }
+}
+@media (max-width: 365px) and (min-height: 541px) {
+  .arcade-mode .brand {
+    max-width: 48vw;
+  }
+  .arcade-mode #music,
+  .arcade-mode #mode {
+    width: 42px;
+  }
+  .arcade-mode .bench-button {
+    padding-inline: 2px;
+    gap: 2px;
+  }
+  .benches .bench-info strong {
+    font-size: 11px;
+  }
+}

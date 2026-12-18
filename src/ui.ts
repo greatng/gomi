@@ -1,3 +1,5 @@
+import { cleanliness } from './cleanliness'
+import './cleanliness.css'
 import type { Shift } from './shift'
 import { everyday, levels, suggested, type Destination, type Piece, type State } from './game'
 import { reducedMotion } from './scene'
@@ -13,6 +15,7 @@ const detachedNames: Partial<Record<Piece, string>> = {
 }
 
 export function createUI(root: HTMLElement) {
+  const washBadge = root.querySelector<HTMLElement>('#wash-status')!
   const feedback = root.querySelector<HTMLElement>('#feedback')!
   const stamp = root.querySelector<HTMLElement>('#completion-stamp')!
   const next = root.querySelector<HTMLButtonElement>('#next')!
@@ -43,6 +46,14 @@ export function createUI(root: HTMLElement) {
       const empty = !!shift && !shift.benches[shift.active]
       const level = levels[state.level]
       root.dataset.item = level.item
+      const remaining = shift?.sink && shift.sink.slot === shift.active ? shift.sink.remaining : 0
+      const wash = empty ? undefined : cleanliness(state, remaining, root.dataset.district === 'lab')
+      washBadge.hidden = !wash
+      if (wash) {
+        washBadge.dataset.wash = wash.kind
+        const text = wash.icon + ' ' + wash.text + (remaining ? ' ' + remaining + 's' : '')
+        if (washBadge.textContent !== text) washBadge.textContent = text
+      }
       const recommendation = suggested(state)
       const final = state.level === everyday.length - 1
       hud.level.textContent = shift
@@ -56,6 +67,8 @@ export function createUI(root: HTMLElement) {
       for (const button of pieces) {
         const piece = button.dataset.piece as Piece
         button.hidden = empty || !level.pieces.includes(piece) || state.sorted.includes(piece)
+        if (wash?.part === piece) button.dataset.wash = wash.kind
+        else delete button.dataset.wash
         const loose = state.loose.includes(piece)
         button.dataset.loose = String(loose)
         button.setAttribute('aria-pressed', String(piece === state.selected))

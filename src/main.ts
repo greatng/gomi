@@ -160,6 +160,22 @@ function refreshUI() {
   if (isDaily && shift && (shift.status === 'won' || shift.status === 'lost'))
     root.querySelector('#summary')!.textContent = daily.summary(shift)
   const stage = shift?.stage
+  const restart = root.querySelector<HTMLButtonElement>('#restart-run')!
+  restart.hidden = !shift || isDaily || session === rooms?.session
+  restart.disabled = !shift?.started
+  restart.title = stage ? 'Restart stage ' + stage.number : 'Restart this shift'
+  const possible = root.querySelector<HTMLElement>('#possible-stars')!
+  possible.hidden = !stage
+  if (stage && shift) {
+    const speed = shift.elapsed <= stage.par
+    const precise = !shift.mistakes
+    const stars = 1 + Number(speed) + Number(precise)
+    possible.textContent = '★ ' + stars + ' max'
+    possible.title =
+      [!speed ? 'Time target missed' : '', !precise ? 'Mistake made' : ''].filter(Boolean).join(' · ') ||
+      'All 3 stars possible'
+    restart.classList.toggle('missed-star', stars < 3)
+  } else restart.classList.remove('missed-star')
   root.querySelector<HTMLElement>('#share')!.hidden = !!stage
   root.querySelector<HTMLElement>('#leave-stage')!.hidden = !stage
   if (stage && shift) {
@@ -544,6 +560,10 @@ const clock = setInterval(() => {
     }
   }
 }, 1000)
+root.querySelector('#restart-run')!.addEventListener('click', () => {
+  if (!arcade || busy || session === daily.session || session === rooms?.session) return
+  send({ type: 'retry' })
+})
 root.querySelector('#retry')!.addEventListener('click', () => send({ type: 'retry' }))
 root
   .querySelector('#fresh')!

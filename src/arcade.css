@@ -9,7 +9,7 @@
 .arcade-mode[data-pace=warning] #phase,.arcade-mode[data-pace=rush] #phase{color:#ae3025}
 .arcade-mode[data-pace=warning] .belt{background:#d97457}
 .arcade-mode[data-pace=fever] .arcade-panel{background:#926023;box-shadow:0 0 0 4px #fcd071,5px 8px #61442b}
-.belt-pocket.dirty:before{content:'5s';position:absolute;top:-4px;right:-3px;padding:1px 3px;color:white;background:#924826;border-radius:4px;font:bold 10px monospace}
+.belt-pocket.needs-wash:before{content:attr(data-duration);position:absolute;top:-4px;right:-3px;padding:1px 3px;color:white;background:#924826;border-radius:4px;font:bold 10px monospace}
 .bench-button.washing{background:#bce9eb}
 .bench-button.washing small{color:#164c65;font-weight:900}
 #report{color:var(--ink);background:var(--paper);border:3px solid;border-radius:8px;text-align:center;padding:24px;box-shadow:6px 8px var(--ink);width:min(310px,80vw);max-height:82dvh}
