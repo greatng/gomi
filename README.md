@@ -127,3 +127,18 @@ Choose **Meet the neighbors** from the menu to see the five original pixel portr
 In selected campaign stages, watch the conveyor for visitors. The first time Karasu appears, a short tutorial pauses the countdown and shows how to protect the delivery. Tap **Shoo** within six seconds to chase off Karasu. Otherwise the crow keeps one delivery out of reach for three seconds, then returns it in place. Tap **Reveal** to uncover a parcel disguised by Tanuki. Both actions work with full benches. The clock pauses with the menu or tutorial open. These visits do not affect Classic, Arcade or Daily play.
 
 Run `python tests/cast.py` against the room server for touch, pause and checkpoint tests.
+
+## Campaign upgrade shop
+
+Open **Campaign → Upgrade shop**. Each campaign clear, including a replay, earns 10 Gomi Coins plus 5 per star. Equipment unlocks permanently on this device. Start a new stage or replay from the map to use new purchases. Checkpoints and retries keep the equipment the run started with. Arcade and Daily have separate rules and receive no upgrades.
+
+| Purchase | Coins | Effect |
+| --- | ---: | --- |
+| Faucet | 25 | Shortens both rinse timers by one second |
+| Automatic press | 40 | Flattens cardboard and cut cartons |
+| Extra bench | 60 | Adds Bench C |
+| Scissors | 30 | Cuts a rinsed carton automatically |
+| Conveyor | 50 | Holds eight deliveries |
+| Lanterns | 20 | Decorates the campaign station |
+
+Run `python tests/shop.py` against the room server to verify purchases, reloads, rewards and Arcade isolation.

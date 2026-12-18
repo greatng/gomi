@@ -1,3 +1,4 @@
+import { requiredTool } from './tools.ts'
 import { everyday, hint, initial, levels, step, type Action, type Destination, type State } from './game.ts'
 import type { Score } from './score.ts'
 import {
@@ -29,6 +30,7 @@ export interface SinkJob {
   duration: number
 }
 export interface Shift extends Score {
+  upgrades?: import('./economy.ts').Upgrade[]
   visitor?: import('./visitors.ts').Encounter
   clearedGuests?: number[]
   stage?: import('./journey.ts').Stage
@@ -66,6 +68,24 @@ export type Command =
   | { type: 'move'; id: number; action: Extract<Action, { type: 'select' | 'drop' }> }
 
 export const capacity = 6
+export function beltCapacity(s: Shift) {
+  return s.upgrades?.includes('belt') ? 8 : capacity
+}
+export function rinseDuration(s: Shift, condition: Condition) {
+  return (condition === 'dirty' ? 5 : 3) - Number(!!s.upgrades?.includes('faucet'))
+}
+export function freeBench(s: Shift) {
+  return [s.active, ...s.benches.keys()].find((i) => !s.benches[i] || s.benches[i]?.state.complete)
+}
+function prepare(s: Shift, state: State) {
+  if (!state.preparation || !s.upgrades?.length) return state
+  const piece = levels[state.level].pieces[0]
+  for (const tool of ['scissors', 'press'] as const) {
+    if (s.upgrades.includes(tool) && requiredTool(state, piece) === tool)
+      state = step(state, { type: 'select', piece, tool }).state
+  }
+  return state
+}
 export const total = 18
 export const initialDeliveryCount = total - arrivalTimes.length
 
@@ -132,7 +152,7 @@ function keepWorkAvailable(s: Shift): Shift {
 }
 
 function deliver(s: Shift): Shift {
-  if (s.cursor >= s.total || s.queue.length >= capacity) return s
+  if (s.cursor >= s.total || s.queue.length >= beltCapacity(s)) return s
   return {
     ...s,
     queue: [...s.queue, (s.stage?.orders ?? manifest(s.seed, s.original, s.legacyEight))[s.cursor]],
@@ -161,10 +181,10 @@ export function prompt(s: Shift): string {
   if (s.status === 'lost')
     return s.lives === 0 ? 'Shift over. The conveyor overflowed.' : 'Time is up. Shift over.'
   if (s.sink?.slot === s.active) {
-    const other = s.benches[1 - s.active]
-    const next = s.active === 0 ? 'B' : 'A'
-    if (other && !other.state.complete) return 'Tap bench ' + next + ' to keep sorting.'
-    if (s.queue.length) return 'Tap a belt item to load bench ' + next + '.'
+    const other = s.benches.findIndex((b, i) => i !== s.active && b && !b.state.complete)
+    if (other >= 0) return 'Tap bench ' + 'ABC'[other] + ' to keep sorting.'
+    const free = freeBench(s)
+    if (s.queue.length && free !== undefined) return 'Tap a belt item to load bench ' + 'ABC'[free] + '.'
     return 'Wait for the sink timer.'
   }
   const bench = s.benches[s.active]
@@ -234,7 +254,7 @@ function oneSecond(s: Shift): Transition {
       if (parked?.id === job.id) {
         const result = step(parked.state, { type: 'drop', target: 'drain' })
         if (result.effect === 'rinse') {
-          next = updateBench(next, job.slot, result.state, 'rinse')
+          next = updateBench(next, job.slot, prepare(next, result.state), 'rinse')
           effect = 'rinse'
           bench = job.slot
         }
@@ -242,7 +262,7 @@ function oneSecond(s: Shift): Transition {
     }
   }
   if (arriving(next)) {
-    if (next.queue.length < capacity) {
+    if (next.queue.length < beltCapacity(next)) {
       next = deliver(next)
       if (effect === 'tick') effect = 'delivery'
     } else {
@@ -261,8 +281,8 @@ function oneSecond(s: Shift): Transition {
       ? next.lives < s.lives
         ? 'Missed a delivery. Clear the conveyor before the next overflow.'
         : 'Conveyor full. Load an item to recover.'
-      : effect === 'rinse' && bench !== next.active
-        ? 'Rinse finished on Bench ' + (bench === 0 ? 'A.' : 'B.')
+      : effect === 'rinse' && bench !== undefined && bench !== next.active
+        ? 'Rinse finished on Bench ' + 'ABC'[bench] + '.'
         : prompt(next)
   return {
     ...transition(next, terminal(next) ? 'finish' : effect, message),
@@ -298,23 +318,22 @@ export function reduceShift(s: Shift, command: Command): Transition {
     case 'greet':
       return blocked('No visitor here.')
     case 'focus':
-      if (command.slot !== 0 && command.slot !== 1) return blocked('Unknown bench.')
+      if (!Number.isInteger(command.slot) || command.slot < 0 || command.slot >= s.benches.length)
+        return blocked('Unknown bench.')
       return transition({ ...running, active: command.slot })
     case 'pick': {
       const item = s.queue.find((entry) => entry.id === command.id)
       if (!item) return blocked('Choose an available item.')
-      const active = [s.active, 1 - s.active].find(
-        (slot) => !s.benches[slot] || s.benches[slot]?.state.complete,
-      )
-      if (active === undefined) return blocked('Both benches are full. Finish one first.')
+      const active = freeBench(s)
+      if (active === undefined) return blocked('All benches are full. Finish one first.')
       const benches = s.benches.slice()
       benches[active] = {
         id: item.id,
         condition: item.condition,
-        state: {
+        state: prepare(s, {
           ...initial(item.level, s.best, s.score, s.combo),
           ...(['box', 'carton'].includes(levels[item.level].item) ? { preparation: 'raw' as const } : {}),
-        },
+        }),
       }
       return transition(
         clearWaitingDelivery({
@@ -333,13 +352,14 @@ export function reduceShift(s: Shift, command: Command): Transition {
       const target = command.action.type === 'drop' ? command.action.target : undefined
       if (effect === 'rinse') {
         if (s.sink) return blocked('The sink is busy on the other bench.')
-        const duration = bench.condition === 'dirty' ? 5 : 3
+        const duration = rinseDuration(s, bench.condition)
         const shift = { ...running, sink: { id: bench.id, slot: s.active, remaining: duration, duration } }
         return { ...transition(shift, 'rinse-start'), target, bench: s.active }
       }
-      const shift = updateBench(running, s.active, state, effect)
+      const prepared = prepare(s, state)
+      const shift = updateBench(running, s.active, prepared, effect)
       return {
-        ...transition(shift, effect, state.complete ? prompt(shift) : message),
+        ...transition(shift, effect, state.complete || state !== prepared ? prompt(shift) : message),
         target,
         bench: s.active,
       }

@@ -28,3 +28,7 @@ Run one phase per session. The director reviews the result and records the next 
 2. **One playable bottle.** Twist off the cap before pouring tea into the drain. Peel the sleeve at any time. Rinse the empty bottle at the drain. Send cap and sleeve to plastic packaging, then the empty bare bottle to PET. Accept tap then tap as well as drag. Use 48 CSS pixel minimum targets. Wrong moves give a reason and preserve the piece. Pass when a player can finish and replay with touch or mouse.
 3. **One short shift.** Add a can and a bento box, introduce their destinations one at a time and save the result locally. Test on a real phone before adding physics or more levels.
 4. **Expansion.** Add tools, then fictional hazards, only after the ordinary sorting loop is enjoyable.
+5. **Campaign.** Forty stages across eight districts, with saved stars and checkpoints.
+6. **Neighbors.** Meet the cast and protect deliveries from Karasu and Tanuki.
+7. **Upgrades and economy.** Award Gomi Coins on campaign wins. Keep equipment and cosmetics separate from competitive Arcade play.
+8. **Unexpected events.** Campaign hazards and opportunities include crow attacks, sudden rain, truck deadlines, water shortages, power outages and festival rushes.

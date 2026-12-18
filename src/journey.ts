@@ -4,6 +4,7 @@ import { levels, type Item } from './game.ts'
 import { districtRules } from './district.ts'
 import { reduceShift, startShift, type Command, type Shift, type Delivery } from './shift.ts'
 import { localSession } from './session.ts'
+import { economy, readUpgrades, type Upgrade } from './economy.ts'
 
 export const chapters = [
   ['Sakura Village', '桜村', 'Hana', 'The blossoms fell a little early. So did everyone’s picnic.'],
@@ -100,17 +101,18 @@ export const stages = routes.map(([name, pattern, limit, streak], index) => {
   }
 })
 export type Stage = (typeof stages)[number]
-export function begin(stage: Stage, seed = 35179 + stage.index * 997) {
+export function begin(stage: Stage, seed = 35179 + stage.index * 997, upgrades: readonly Upgrade[] = []) {
   const shift = startShift(seed)
   const first = stage.orders[0]
   const cursor = Math.min(3, stage.orders.length)
   const s: Shift = {
     ...shift,
     stage,
+    upgrades: [...upgrades],
     total: stage.orders.length,
     cursor,
     queue: stage.orders.slice(0, cursor),
-    benches: [null, null],
+    benches: upgrades.includes('bench') ? [null, null, null] : [null, null],
     mistakes: 0,
     peak: 0,
   }
@@ -123,7 +125,7 @@ const pulse = districtRules('lab')
 export function campaignRules(s: Shift, command: Command) {
   const stage = s.stage!
   if (command.type === 'retry' || command.type === 'restart')
-    return { shift: begin(stage, s.seed), effect: 'start' as const, message: '' }
+    return { shift: begin(stage, s.seed, s.upgrades), effect: 'start' as const, message: '' }
   if (command.type === 'greet' || (command.type === 'pick' && s.visitor?.id === command.id)) {
     const guest = s.visitor
     if (!guest || guest.id !== command.id || visitPhase(s)?.locked)
@@ -168,7 +170,7 @@ interface RecordCard {
   time: number
   score: number
 }
-export function journey(store?: Store) {
+export function journey(store?: Store, coinMultiplier: (stage: Stage) => number = () => 1) {
   const prefix = 'gomi.journey.v1.'
   function read(key: string) {
     try {
@@ -182,6 +184,7 @@ export function journey(store?: Store) {
       ;(store ?? localStorage).setItem(prefix + key, JSON.stringify(data))
     } catch {}
   }
+  const wallet = economy(read('economy'), (data) => write('economy', data))
   const records: RecordCard[] = stages.map(({ index }) => {
     const found = read('stars' + index)
     return [1, 2, 3].includes(found?.stars) ? found : { stars: 0, time: 0, score: 0 }
@@ -201,11 +204,13 @@ export function journey(store?: Store) {
     return checkpoints.get(i)!
   }
   function restore(i: number, fresh = false) {
+    const commands = checkpoint(i)
     const saved = read('seed' + i)
-    const seed = Number.isInteger(saved) && (!fresh || checkpoint(i).length) ? saved : newSeed()
-    let state: Shift = begin(stages[i], seed)
+    const seed = Number.isInteger(saved) && (!fresh || commands.length) ? saved : newSeed()
+    const upgrades = commands.length ? readUpgrades(read('loadout' + i)) : wallet.owned
+    let state: Shift = begin(stages[i], seed, upgrades)
     try {
-      for (const command of checkpoint(i)) {
+      for (const command of commands) {
         // Older checkpoint logs have no visitor commands. Preserve their successful picks.
         if (command.type === 'pick' && command.id === state.visitor?.id)
           state = {
@@ -218,7 +223,7 @@ export function journey(store?: Store) {
       if (state.status === 'running') return state
     } catch {}
     checkpoints.set(i, [])
-    return begin(stages[i], seed)
+    return begin(stages[i], seed, wallet.owned)
   }
   const session = localSession(restore(index), (s, cmd) => {
     if (cmd.type === 'restart') return { shift: restore(index, true), effect: 'start' as const, message: '' }
@@ -227,7 +232,12 @@ export function journey(store?: Store) {
     else if (event.shift !== s) checkpoint(index).push(cmd)
     return event
   })
+  let status = session.snapshot.status
+  let earned = 0
   session.subscribe(({ shift: s }) => {
+    if (s.status !== 'won') earned = 0
+    else if (status !== 'won') earned = wallet.earn(s.stars, coinMultiplier(stages[index]))
+    status = s.status
     if (s.status === 'won') {
       const best = records[index]
       records[index] = {
@@ -239,12 +249,23 @@ export function journey(store?: Store) {
     }
     if (s.status !== 'running') checkpoints.set(index, [])
     write('seed' + index, s.seed)
+    write('loadout' + index, s.upgrades ?? [])
     write('run' + index, checkpoint(index))
     write('current', s.status === 'won' ? unlocked() : index)
   })
   return {
     session,
     records,
+    get coins() {
+      return wallet.coins
+    },
+    get owned() {
+      return wallet.owned
+    },
+    get earned() {
+      return earned
+    },
+    buy: wallet.buy,
     unlocked,
     hasRun: (i: number) => checkpoint(i).length > 0,
     play(i: number) {

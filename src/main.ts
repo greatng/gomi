@@ -1,3 +1,5 @@
+import { createShop } from './shop'
+import './decor.css'
 import { introduceCast, verdict } from './cast'
 import { drawWorld } from './world'
 import { journey, stages } from './journey'
@@ -46,6 +48,11 @@ const solo = localSession(restore())
 const daily = dailyChallenge()
 const midori = districtSession('midori')
 const trip = journey()
+const shop = createShop(root, trip)
+root.insertAdjacentHTML(
+  'beforeend',
+  '<div class="lanterns" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>',
+)
 function inLab() {
   return session === lab || session.snapshot.stage?.chapter === 7
 }
@@ -153,6 +160,9 @@ function refreshUI() {
   root.dataset.chapter = shift?.stage ? String(shift.stage.chapter) : ''
   conveyor(shift)
   ui.update(state, shift)
+  root.classList.toggle('decorated', !!shift?.upgrades?.includes('decor'))
+  shop.refresh()
+  if (session !== trip.session || !shift) root.querySelector<HTMLElement>('#coin-reward')!.hidden = true
   const openingReport = shift && !report.open && (shift.status === 'won' || shift.status === 'lost')
   statusPanel(shift, session === rooms?.session)
   if (openingReport) root.querySelector('#assessment')!.innerHTML = verdict(shift)
@@ -252,6 +262,10 @@ function receive({ shift, effect, message, target }: Transition) {
     const bench = shift.benches[shift.active]
     state = bench?.state ?? initial(0, shift.best, shift.score, shift.combo)
     if (effect === 'rinse' && target && shift.benches[shift.active]?.state.washed) model.drain?.(false, 1)
+    if (effect === 'rinse' && state.preparation && state.preparation !== 'raw') {
+      model.detach?.('cut', 1)
+      if (state.preparation === 'flat') model.detach?.('carton', 1)
+    }
     if (effect === 'rinse') scene.render()
     refreshUI()
     teachCrow()
@@ -344,6 +358,10 @@ async function present(
       busy = true
       sound(effect)
       await scene.animate(effect === 'cut' ? 330 : 440, (p) => model.detach?.(effect, p))
+      if (effect === 'cut' && updated.preparation === 'flat') {
+        model.detach?.('carton', 1)
+        scene.render()
+      }
       busy = false
       break
     case 'detach':

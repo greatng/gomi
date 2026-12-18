@@ -1,0 +1,32 @@
+.lanterns {
+  display: none;
+}
+.decorated .lanterns {
+  display: flex;
+  justify-content: space-around;
+  position: absolute;
+  inset: 0 0 auto;
+  pointer-events: none;
+  z-index: 1;
+}
+.lanterns i {
+  width: clamp(14px, 3vw, 32px);
+  aspect-ratio: 0.85;
+  background: repeating-linear-gradient(#f45835 0 16%, #b83721 16% 20%);
+  border: 2px solid #472b29;
+  border-radius: 35%;
+  box-shadow:
+    0 0 14px #ffba56,
+    inset 0 0 6px #ffdc61;
+}
+.lanterns i:nth-child(even) {
+  background: #ffdb6a;
+}
+.lanterns i::after {
+  content: '';
+  display: block;
+  width: 46%;
+  height: 100%;
+  margin: auto;
+  border-bottom: 4px solid #392825;
+}

@@ -1,9 +1,10 @@
+import './conveyor-upgrades.css'
 import { cleanliness } from './cleanliness'
 import { portrait } from './portraits'
 import { visitPhase } from './visitors'
 import { packaging, type Design } from './packaging'
 import { everyday, levels, washPiece } from './game'
-import type { Shift } from './shift'
+import { beltCapacity, freeBench, rinseDuration, type Shift } from './shift'
 
 const items = [
   {
@@ -106,22 +107,26 @@ export function createConveyor(
     panel.hidden = shift === null
     if (!shift) return
 
+    const capacity = beltCapacity(shift)
+    const standardDuration = rinseDuration(shift, 'standard')
+    const thirdBench = shift.benches.length === 3
+    panel.classList.toggle('belt-upgraded', capacity === 8)
+    panel.classList.toggle('third-bench', thirdBench)
+    const benchName = (index: number) => ['A', 'B', 'C'][index]
+
     progress.textContent = `${shift.done}/${shift.total} sorted`
     const lab = root.dataset.district === 'lab'
     const title = (level: number) => (lab ? ['Cell', 'Vial', 'Pod'][level] : items[level].name)
     const queue = JSON.stringify(shift.queue) + lab + shift.seed
-    const full = shift.benches.every((bench) => bench && !bench.state.complete)
-    const free = [shift.active, 1 - shift.active].find(
-      (index) => !shift.benches[index] || shift.benches[index]?.state.complete,
-    )
-    const destination = free === 0 ? 'A' : 'B'
+    const free = freeBench(shift)
+    const full = free === undefined
     panel.querySelector('#belt-action')!.textContent = !shift.queue.length
       ? 'Belt empty'
       : full
-        ? 'Both benches full'
-        : 'Tap item → Bench ' + destination
+        ? (thirdBench ? 'All benches full' : 'Both benches full')
+        : 'Tap item → Bench ' + benchName(free)
     const phase = visitPhase(shift)
-    const queueKey = queue + full + shift.visitor?.id + shift.visitor?.kind + phase?.locked
+    const queueKey = queue + full + capacity + standardDuration + shift.visitor?.id + shift.visitor?.kind + phase?.locked
     const icon = (level: number, id: number) =>
       lab ? '<b class="pocket-symbol">' + ['☢', '⚗', '☣'][level] + '</b>' : itemIcon(level, shift.seed, id)
     const benchStatus = shift.benches.map((slot) =>
@@ -130,7 +135,7 @@ export function createConveyor(
             id: slot.id,
             level: slot.state.level,
             wash: cleanliness(slot.state, shift.sink?.id === slot.id ? shift.sink.remaining : 0, lab),
-            duration: slot.condition === 'dirty' ? 5 : 3,
+            duration: rinseDuration(shift, slot.condition),
             remaining: shift.sink?.id === slot.id ? shift.sink.remaining : 0,
             left: levels[slot.state.level].pieces.length - slot.state.sorted.length,
             complete: slot.state.complete,
@@ -144,7 +149,7 @@ export function createConveyor(
       const active = document.activeElement as HTMLButtonElement | null
       const focusedPick =
         active && belt.contains(active) ? (active.dataset.pick ?? active.dataset.visitor) : undefined
-      belt.innerHTML = Array.from({ length: 6 }, (_, index) => {
+      belt.innerHTML = Array.from({ length: capacity }, (_, index) => {
         const entry = shift.queue[index]
         if (!entry) return '<span class="belt-pocket empty-pocket" aria-hidden="true"></span>'
         if (phase && shift.visitor?.id === entry.id) {
@@ -153,10 +158,10 @@ export function createConveyor(
         }
         const item = { name: title(entry.level) }
         const needsWash = !!washPiece(levels[entry.level])
-        const duration = entry.condition === 'dirty' ? 5 : 3
-        const note = needsWash ? (lab ? 'Stabilize' : 'Dirty') + ' · ' + duration + 's' : ''
+        const seconds = rinseDuration(shift, entry.condition)
+        const note = needsWash ? (lab ? 'Stabilize' : 'Dirty') + ' · ' + seconds + 's' : ''
 
-        return `<button type="button" class="belt-pocket ${needsWash ? 'needs-wash' : ''}" data-duration="${duration}s"  data-pick="${entry.id}" aria-label="Move ${item.name} to a workbench ${note}" title="${item.name} ${note}" ${full ? 'aria-disabled="true"' : ''}>${icon(entry.level, entry.id)}<span>${item.name.split(' ')[0]}</span></button>`
+        return `<button type="button" class="belt-pocket ${needsWash ? 'needs-wash' : ''}" data-duration="${seconds}s"  data-pick="${entry.id}" aria-label="Move ${item.name} to a workbench ${note}" title="${item.name} ${note}" ${full ? 'aria-disabled="true"' : ''}>${icon(entry.level, entry.id)}<span>${item.name.split(' ')[0]}</span></button>`
       }).join('')
       previousQueue = queueKey
       if (focusedPick) {
@@ -179,7 +184,7 @@ export function createConveyor(
       const focusedBench = active && benches.contains(active) ? active.dataset.bench : undefined
       benches.innerHTML = benchStatus
         .map((slot, index) => {
-          const name = index === 0 ? 'A' : 'B'
+          const name = benchName(index)
           const available = !slot || slot.complete
           const active = index === shift.active
           const status = available
@@ -219,12 +224,12 @@ export function createConveyor(
       shift.done >= shift.total
         ? 'Conveyor clear.'
         : full && shift.queue.length
-          ? 'Tap A or B to switch. Finish one item to free its bench.'
+          ? 'Tap a bench to switch. Finish one item to free its bench.'
           : !shift.queue.length
             ? 'Conveyor empty. Finish the benches.'
             : !shift.benches[shift.active]
               ? 'Pick an item to start.'
-              : 'A and B share one sink. Work on the other bench during rinsing.'
+              : 'The benches share one sink. Work on another bench during rinsing.'
     hint.hidden = !message
     hint.textContent = message
   }

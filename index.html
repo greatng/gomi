@@ -85,6 +85,7 @@
 <div class="ticket">ゴミ　/　SHIFT REPORT</div>
 <h2 id="result"></h2><strong id="stars"></strong>
 <div class="pay"><b id="points"></b> pts</div>
+<p id="coin-reward" hidden></p>
 <div id="summary"></div><p id="goal"></p>
 <div id="assessment"></div><div class="choices"><button id="retry">Retry</button><button id="fresh">New shift</button></div>
 <button id="leave-stage" hidden>Other modes</button><button id="share">Share</button>
@@ -110,7 +111,17 @@
 <div class="itinerary"><b class="town"></b><span class="town-ja" lang="ja"></span>
 <div class="speech"><b class="speaker"></b><span class="quote"></span></div>
 <div class="stops"></div><div aria-live="polite"><b class="mission"></b><p class="orders"></p><div class="bonus"></div><div class="best-run"></div></div>
-<button id="depart"></button></div></div></dialog>
+<div class="journey-actions"><button id="depart"></button><button id="open-shop" aria-haspopup="dialog">Upgrade shop</button></div></div></div></dialog>
+<dialog id="shop" aria-labelledby="shop-title">
+<header class="shop-awning">
+<div><small lang="ja">道具屋</small><h2 id="shop-title">Upgrade shop</h2></div>
+<form method="dialog"><button aria-label="Close shop">×</button></form>
+</header>
+<div class="shop-stock">
+<div class="shop-intro"><p>Earn coins by clearing campaign stages. Upgrades take effect when you start or replay a stage.</p><b id="shop-coins"></b></div>
+<ul id="shop-upgrades"></ul>
+<p class="shop-status" role="status"></p>
+</div></dialog>
 <dialog id="neighbors" aria-labelledby="meet-title"><h2 id="meet-title">Meet the neighbors<button aria-label="Close neighbors">×</button></h2><div class="roster"></div></dialog>
 <dialog id="menu">
 <canvas class="postcard" aria-hidden="true"></canvas>
