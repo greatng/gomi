@@ -251,3 +251,59 @@
 #menu.welcome::backdrop {
   background: #192f3bed;
 }
+
+.journey-story {
+  display: grid;
+  grid-template-columns: 68px minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+}
+.story-art {
+  position: relative;
+  overflow: hidden;
+  border: 2px solid #34454b;
+  background: var(--story-sky);
+}
+.story-art svg {
+  display: block;
+  width: 100%;
+}
+.story-cat {
+  position: absolute;
+  width: 52%;
+  bottom: 3px;
+  left: 4px;
+}
+.story-text p,
+.story-tip {
+  margin: 3px 0 0;
+  line-height: 1.35;
+}
+.story-tip {
+  padding-top: 6px;
+  color: #294c48;
+}
+#journey .speech .neighbor {
+  padding: 4px 7px;
+  margin: 6px 0 0;
+}
+#journey .speech .neighbor svg {
+  width: 32px;
+  height: 32px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #journey[open] .story-cat {
+    animation: story-arrival 420ms steps(6, end) both;
+  }
+  #journey[open] .story-lantern {
+    animation: story-sway 480ms 240ms steps(3, end) 2 both;
+  }
+}
+@keyframes story-arrival {
+  from { transform: translate(-90%, 3px); }
+  50% { transform: translate(-40%, -3px); }
+  to { transform: translate(0, 0); }
+}
+@keyframes story-sway {
+  50% { transform: translate(2px, -1px); }
+}

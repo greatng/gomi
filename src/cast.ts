@@ -44,9 +44,6 @@ export function introduceCast(root: HTMLElement) {
   dialog.querySelector('button')!.onclick = () => dialog.close()
   root.querySelector('#menu h2')!.insertAdjacentHTML('afterbegin', portrait('cat'))
   root
-    .querySelector('#lesson form')!
-    .insertAdjacentHTML('afterbegin', characterLine('cat', 'Let’s sort this together!'))
-  root
     .querySelector('#manual .odds')!
     .insertAdjacentHTML(
       'afterend',

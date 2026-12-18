@@ -93,6 +93,10 @@ const scene = createScene(canvas, () => {
 })
 
 const tutor = createLessons(root)
+function teachCrow() {
+  if (arcade && session === trip.session) tutor.crow(session.snapshot)
+}
+tutor.dialog.addEventListener('close', teachCrow)
 const toolbox = createToolbox(root, tell, () => busy)
 const book = createManual(root)
 function teach() {
@@ -137,6 +141,7 @@ function loadLevel() {
   scene.setModel(model)
   drawCalendar(item)
   teach()
+  teachCrow()
 }
 
 function refreshUI() {
@@ -247,6 +252,7 @@ function receive({ shift, effect, message, target }: Transition) {
     if (effect === 'rinse' && target && shift.benches[shift.active]?.state.washed) model.drain?.(false, 1)
     if (effect === 'rinse') scene.render()
     refreshUI()
+    teachCrow()
     if (effect === 'rinse') sound('done')
     if (message.startsWith('Pulse') || effect === 'rinse' || effect === 'overflow' || effect === 'finish')
       tell(message)

@@ -102,11 +102,11 @@ Run `python tests/phone.py` against the room server to check touch controls and 
 
 ## Campaign · ゴミの旅
 
-Choose **Campaign** on the welcome screen or in **Menu**. Tap a numbered district and a stage to see its route, time limit and highest required combo. All eight districts are visible from the start. Clear stages in order to unlock the 40 stops. A missed delivery ends the stage. Every fifth stage also ends on a third mistake. In District 13 the 20-second pulse can reset a combo.
+Choose **Campaign** on the welcome screen or in **Menu**. Tap a numbered district and a stage to see its route, time limit and highest required combo. Each stage has a short animated story in its briefing. You can start playing immediately. All eight districts are visible from the start. Clear stages in order to unlock the 40 stops. A missed delivery ends the stage. Every fifth stage also ends on a third mistake. In District 13 the 20-second pulse can reset a combo.
 
 The belt shows the maximum stars still possible. Tap **Restart** during a stage to retry the same deliveries with a fresh clock and score. Your personal bests stay saved. Restart is also available in regular solo shifts. Daily keeps its first-attempt rules.
 
-The highlighted bench is active. Tap a belt item to fill a free bench while the sink runs, then tap the original bench when its badge changes from **Rinsing** to **Clean**. A bottle stays **Dirty** after pouring until you rinse it.
+Occupied benches show the same item icon as the belt. Its number counts unsorted parts, including detached pieces. The icon disappears when the last part is sorted. The highlighted bench is active. Tap a belt item to fill a free bench while the sink runs, then tap the original bench when its badge changes from **Rinsing** to **Clean**. A bottle stays **Dirty** after pouring until you rinse it.
 
 A clear earns one star. Finish without a sorting mistake for a second star and beat the posted time for another. The game keeps the best star count, fastest clear and highest score for each stage. Aim for 120 stars. Runs save locally per stage. Returning to an unfinished stage resumes both benches, the timer and any wash. Retry repeats the package designs. Starting a fresh replay from the map rolls new designs.
 
@@ -118,6 +118,6 @@ Run `npm test` to simulate the whole journey. With `npm run rooms` serving the l
 
 Choose **Meet the neighbors** from the menu to see the five original pixel portraits and their tips. Gomi-chan helps with first encounters, Obaachan offers recycling advice and Bunbetsu-kun comments on shift results.
 
-In selected campaign stages, watch the conveyor for visitors. Tap **Shoo** within six seconds to chase off Karasu. Otherwise the crow keeps one delivery out of reach for three seconds, then returns it in place. Tap **Reveal** to uncover a parcel disguised by Tanuki. Both actions work with full benches. The clock pauses with the menu or tutorial open. These visits do not affect Classic, Arcade or Daily play.
+In selected campaign stages, watch the conveyor for visitors. The first time Karasu appears, a short tutorial pauses the countdown and shows how to protect the delivery. Tap **Shoo** within six seconds to chase off Karasu. Otherwise the crow keeps one delivery out of reach for three seconds, then returns it in place. Tap **Reveal** to uncover a parcel disguised by Tanuki. Both actions work with full benches. The clock pauses with the menu or tutorial open. These visits do not affect Classic, Arcade or Daily play.
 
 Run `python tests/cast.py` against the room server for touch, pause and checkpoint tests.

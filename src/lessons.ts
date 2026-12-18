@@ -1,3 +1,6 @@
+import { characterLine } from './cast'
+import type { Shift } from './shift'
+import { visitPhase } from './visitors'
 import type { Item } from './game'
 
 export const lessons: Record<Item, string[]> = {
@@ -59,35 +62,62 @@ export const laboratory = [
 export function createLessons(root: HTMLElement) {
   const dialog = root.querySelector<HTMLDialogElement>('#lesson')!
   const seen = new Set<string>()
-  let key = ''
-  dialog.onclose = () => {
-    seen.add(key)
+  let current: { key: string; afterClose?: () => void } | undefined
+  dialog.addEventListener('close', () => {
+    const lesson = current
+    current = undefined
+    if (!lesson) return
+    seen.add(lesson.key)
     try {
-      localStorage.setItem(key, 'yes')
+      localStorage.setItem(lesson.key, 'yes')
     } catch {}
+    lesson.afterClose?.()
+  })
+
+  function show(key: string, title: string, lines: string[], speaker: string, afterClose?: () => void) {
+    if (current || seen.has(key)) return
+    try {
+      if (localStorage.getItem(key)) return
+    } catch {}
+    dialog.querySelector('.neighbor')?.remove()
+    dialog.querySelector('form')!.insertAdjacentHTML('afterbegin', speaker)
+    dialog.querySelector('h2')!.textContent = title
+    dialog.querySelector('ol')!.replaceChildren(
+      ...lines.map((line) => {
+        const li = document.createElement('li')
+        li.textContent = line
+        return li
+      }),
+    )
+    current = { key, afterClose }
+    dialog.showModal()
   }
+
   return {
     dialog,
+    crow(shift: Shift) {
+      const visitor = shift.visitor
+      if (visitor?.kind !== 'crow' || visitPhase(shift)?.locked) return
+      show(
+        'gomi.guide.v1.crow',
+        'Meet Karasu the crow',
+        [
+          'The clock is paused. Find Karasu on the conveyor.',
+          'Tap Shoo on the crow before the six-second countdown ends.',
+          'Missed it? Karasu returns the parcel after three seconds.',
+        ],
+        characterLine('crow', 'I’ve got my eye on that parcel!'),
+        () => root.querySelector<HTMLButtonElement>(`[data-visitor="${visitor.id}"]`)?.focus(),
+      )
+    },
     show(item: Item, title: string, labIndex: number, manual: boolean) {
       const lab = laboratory[labIndex]
-      key = 'gomi.guide.v1.' + (lab?.[0] ?? item) + (manual ? 'Tools' : '')
-      if (seen.has(key)) return
-      try {
-        if (localStorage.getItem(key)) return
-      } catch {}
+      const key = 'gomi.guide.v1.' + (lab?.[0] ?? item) + (manual ? 'Tools' : '')
       let lines = lab ? lab.slice(1) : lessons[item]
       if (!manual && item === 'carton')
         lines = ['Rinse the carton at the sink. It flattens automatically.', 'Choose Paper Cartons.']
       if (!manual && item === 'box') lines = ['Tap the box to flatten it.', 'Choose Cardboard.']
-      dialog.querySelector('h2')!.textContent = lab?.[0] ?? title
-      dialog.querySelector('ol')!.replaceChildren(
-        ...lines.map((line) => {
-          const li = document.createElement('li')
-          li.textContent = line
-          return li
-        }),
-      )
-      dialog.showModal()
+      show(key, lab?.[0] ?? title, lines, characterLine('cat', 'Let’s sort this together!'))
     },
   }
 }

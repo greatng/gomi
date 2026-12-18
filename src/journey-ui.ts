@@ -2,6 +2,7 @@ import { guest } from './visitors'
 import { characterLine } from './cast'
 import { chapters, stages, journey } from './journey'
 import { drawWorld, pins } from './world'
+import { stageStory } from './journey-story-art'
 import './journey.css'
 
 export function campaignMap(
@@ -14,6 +15,8 @@ export function campaignMap(
   const map = get('.atlas')
   const canvas = dialog.querySelector('canvas')!
   const go = get('#depart') as HTMLButtonElement
+  const speech = get('.speech')
+  speech.setAttribute('aria-live', 'polite')
   let selected = 0
   const nodes = pins.map(([x, y], i) => {
     const b = document.createElement('button')
@@ -29,7 +32,7 @@ export function campaignMap(
     selected = index
     const stage = stages[index],
       chapter = stage.chapter
-    const [name, ja, who, quote] = chapters[chapter]
+    const [name, ja, who] = chapters[chapter]
     const limit = trip.unlocked()
     const record = trip.records[index]
     const earned = trip.records.reduce((n, r) => n + r.stars, 0)
@@ -37,49 +40,35 @@ export function campaignMap(
     get('.passport').textContent = cleared + '/40  ·  ★ ' + earned + '/120'
     get('.town').textContent = name
     get('.town-ja').textContent = ja
-    const visitor = guest(index)
-    const host =
-      visitor ??
-      (chapter === 7 || chapter === 6 ? 'robot' : chapter === 2 || chapter === 3 ? 'granny' : 'cat')
-    const speech = get('.speech')
-    speech.innerHTML = '<b class="speaker"></b><span class="quote"></span>'
-    get('.speaker').textContent = who
-    get('.quote').textContent = stage.finale
-      ? [
-          'One more picnic before the petals fall. Keep that streak alive!',
-          'Last order! I’ll lock the door when you clear the belt.',
-          'The bell is ringing. Can you beat it with the press?',
-          'Final markdowns! Watch for the return mark on the tall bottles.',
-          'Last train! Clear space before the next crowd arrives.',
-          'Save a spoon for me. The grand finale starts now!',
-          'Last batch! Sort every battery before the whistle.',
-          'The last pulse is coming. Let’s get everyone home.',
-        ][chapter]
-      : quote
-    // Preserve each district host's welcome and finale dialogue.
-    if (visitor) {
-      const trick =
-        visitor === 'crow'
-          ? 'Tap Shoo within 6s or I borrow a parcel for 3s. Fair trade, right?'
-          : 'I hid a parcel. Tap Reveal, then load it as usual. No peeking!'
-      if (index % 5 === 0 || stage.finale)
-        speech.insertAdjacentHTML('beforeend', characterLine(visitor, trick))
-      else speech.innerHTML = characterLine(visitor, trick)
-    } else if (index % 5 !== 0 && !stage.finale) {
+    speech.hidden = index > limit
+    speech.replaceChildren()
+    if (!speech.hidden) {
+      speech.append(stageStory(chapter, index % 5, who))
+      const visitor = guest(index)
       const tips: Record<number, string> = {
-        1: 'See the tied bundle? I was going to nap on it. Choose Newspapers.',
-        2: 'Two trips to the sink for tea. Empty it first, then rinse.',
-        12: 'Rinse the carton. Scissors open it and the press makes it flat.',
-        36: 'Two stabilizer cycles for a vial. I counted twice.',
+        1: 'Choose Newspapers for the tied bundle.',
+        2: 'Empty the tea bottle first, then rinse it.',
+        12: 'Rinse the carton, open it with scissors, then flatten it with the press.',
+        16: 'Check the return mark on tall bottles.',
+        19: 'Check the return mark on tall bottles.',
+        36: 'Vials need two stabilizer cycles.',
         37: 'Remove the pod lid first. The egg goes to Biohazard.',
-        38: 'A pulse strikes every 20 seconds. Start stabilizing both benches before it hits.',
+        38: 'Start stabilizing both benches before each 20-second pulse.',
       }
-      speech.innerHTML = characterLine(
-        host,
-        tips[index] ?? 'Load the second bench while the first one rinses.',
-      )
+      if (visitor) {
+        const trick =
+          visitor === 'crow'
+            ? 'Tap Shoo within 6s or I borrow a parcel for 3s. Fair trade, right?'
+            : 'I hid a parcel. Tap Reveal, then load it as usual. No peeking!'
+        speech.insertAdjacentHTML('beforeend', characterLine(visitor, trick))
+      }
+      if (tips[index]) {
+        const tip = document.createElement('p')
+        tip.className = 'story-tip'
+        tip.textContent = tips[index]
+        speech.append(tip)
+      }
     }
-    speech.classList.toggle('guest-speech', index % 5 !== 0 && !stage.finale)
     drawWorld(canvas, chapter)
     nodes.forEach((b, i) => {
       b.setAttribute('aria-pressed', String(i === chapter))
@@ -97,7 +86,11 @@ export function campaignMap(
         '<small>' +
         (i > limit ? 'Locked' : '★'.repeat(stars) + '☆'.repeat(3 - stars)) +
         '</small>'
-      b.onclick = () => render(i)
+      b.onclick = () => {
+        render(i)
+        const activeStop = stops.children[i % 5] as HTMLButtonElement
+        activeStop.focus()
+      }
       stops.append(b)
     }
     get('.mission').textContent = (stage.finale ? 'Finale · ' : '') + stage.name

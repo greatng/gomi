@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { begin, campaignRules, journey, stages } from '../src/journey.ts'
+import { journeyStory } from '../src/journey-story.ts'
 import { levels, suggested } from '../src/game.ts'
 import { requiredTool } from '../src/tools.ts'
 
@@ -94,4 +95,11 @@ test('finishing the order below the requested combo does not unlock the next sta
   assert.equal(result.done, result.total)
   assert.equal(result.status, 'lost')
   assert.equal(result.stars, 0)
+})
+
+test('each campaign stage has a unique story beat', () => {
+  const beats = stages.map(({ chapter, index }) => journeyStory[chapter][index % 5])
+  assert.equal(journeyStory.flat().length, stages.length)
+  assert.ok(beats.every((beat) => beat?.trim().length > 0))
+  assert.equal(new Set(beats).size, stages.length)
 })
