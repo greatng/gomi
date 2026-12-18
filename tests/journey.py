@@ -26,7 +26,14 @@ with sync_playwright() as pw:
     tap('#metal-target')
     expect(page.locator('#stars')).to_have_text('★★★')
     expect(page.locator('#report .robot')).to_be_visible()
-    tap('#fresh')
+    tap('#share')
+    expect(page.locator('#share-caption')).to_contain_text('3/3 stars')
+    expect(page.locator('#share-preview')).to_be_visible()
+    if os.getenv('CAPTURE'):
+        with page.expect_download() as download:
+            tap('#share-save')
+        download.value.save_as('../result-card.png')
+    tap('#share-close','#fresh')
     expect(page.locator('.mission')).to_have_text('Morning paper')
     if os.getenv('CAPTURE'):
         page.set_viewport_size(dict(width=1366,height=768))

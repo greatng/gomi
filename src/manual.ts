@@ -1,3 +1,5 @@
+import { collectionCard } from './share-model'
+import { openShare } from './share-dialog'
 import { levels } from './game'
 import { laboratory, lessons } from './lessons'
 import { edition, nickname, tiers, type Design } from './packaging'
@@ -10,6 +12,16 @@ export function createManual(root: HTMLElement) {
   const dialog = root.querySelector<HTMLDialogElement>('#manual')!
   const entries = dialog.querySelector<HTMLElement>('#entries')!
   const seen = new Map<string, number>()
+  dialog.querySelector<HTMLButtonElement>('#share-collection')!.onclick = () => {
+    const icons = [...tiers]
+      .reverse()
+      .flatMap((tier) =>
+        levels.flatMap(({ item }, index) =>
+          seen.has(item + tier) ? [packageIcon(index, edition(item, tier))] : [],
+        ),
+      )
+    openShare(collectionCard(seen, total, icons.slice(0, 5)))
+  }
   function drawName(id: string) {
     const item = levels.find((level) => tiers.some((t) => level.item + t === id))?.item
     let roll = crypto.getRandomValues(new Uint32Array(1))[0]

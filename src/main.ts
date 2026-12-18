@@ -31,7 +31,10 @@ import { prompt, type Command, type Transition } from './shift'
 import { newSeed, persist, restore } from './arcade-save'
 import './style.css'
 import './arcade.css'
-import { dailyChallenge, copyResult } from './daily'
+import { dailyChallenge } from './daily'
+import { openShare } from './share-dialog'
+import { progressCard, resultCard } from './share-model'
+import { portrait } from './portraits'
 import { arcadeUI } from './arcade-ui'
 
 const root = document.querySelector('main')!
@@ -181,7 +184,6 @@ function refreshUI() {
       'All 3 stars possible'
     restart.classList.toggle('missed-star', stars < 3)
   } else restart.classList.remove('missed-star')
-  root.querySelector<HTMLElement>('#share')!.hidden = !!stage
   root.querySelector<HTMLElement>('#leave-stage')!.hidden = !stage
   if (stage && shift) {
     const won = shift.status === 'won'
@@ -536,8 +538,27 @@ menu.addEventListener('close', () => {
     root.querySelector<HTMLElement>('#guide')!.hidden = false
   }
 })
-root.querySelector<HTMLElement>('#share')!.onclick = () =>
-  copyResult(session.snapshot, session === daily.session ? daily.date : district())
+root.querySelector<HTMLElement>('#share')!.onclick = () => {
+  const mode = {
+    arcade: 'Arcade',
+    daily: 'Daily ' + daily.date,
+    lab: 'District 13',
+    midori: 'Midori Park',
+  }
+  openShare(
+    resultCard(session.snapshot, mode[district()], [portrait('cat'), portrait('crow'), portrait('robot')]),
+  )
+}
+root.querySelector<HTMLElement>('#share-progress')!.onclick = () =>
+  openShare(
+    progressCard(trip.records, [
+      portrait('cat'),
+      portrait('granny'),
+      portrait('tanuki'),
+      portrait('crow'),
+      portrait('robot'),
+    ]),
+  )
 if (welcome) {
   menu.classList.add('welcome')
   drawWorld(menu.querySelector('canvas')!, -1)

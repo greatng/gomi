@@ -28,27 +28,3 @@ export function dailyChallenge() {
     summary: (s: Shift) => date + ' · ' + s.done + '/' + s.total + ' sorted · First score ' + first,
   }
 }
-
-export async function copyResult(s: Shift, title: string) {
-  const text =
-    'ゴミ Gomi · ' +
-    title +
-    '\n' +
-    '★'.repeat(s.stars) +
-    '☆'.repeat(3 - s.stars) +
-    ' · ' +
-    s.score +
-    ' pts · ' +
-    s.done +
-    '/' +
-    s.total +
-    ' sorted\n#GomiGame'
-  const button = document.querySelector<HTMLButtonElement>('#share')!
-  try {
-    await navigator.clipboard.writeText(text)
-    button.textContent = 'Copied!'
-    setTimeout(() => (button.textContent = 'Copy result'), 1600)
-  } catch {
-    window.prompt('Copy your shift report', text)
-  }
-}

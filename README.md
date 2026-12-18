@@ -66,9 +66,15 @@ npm run dev
 
 See [design notes](DESIGN.md) and [font credits](resources/PROVENANCE.md).
 
+## Share a postcard
+
+Choose **Share** on a shift report for that attempt’s score, sorted items and stars. **Share** on the campaign map shows total progress. **Share collection** in the Discovery manual shows discovery counts and up to five unlocked prints, rarest first.
+
+Preview a 1080 × 1350 PNG generated locally. Use the device share sheet where available, or choose **Save image** and **Copy text**. The caption includes the hosted game link without query parameters or fragments. Local files and localhost omit the link. No upload happens automatically.
+
 ## Daily challenge and private rooms
 
-Open Menu for Daily. Its date is set at page load in UTC. Everyone gets the same seeded deliveries that day. The first result stays on this device, and subsequent attempts are practice. Copy result prepares a shareable text summary. Local scores are unverified.
+Open Menu for Daily. Its date is set at page load in UTC. Everyone gets the same seeded deliveries that day. The first result stays on this device, and subsequent attempts are practice. Local scores are unverified.
 
 ### Private rooms are temporarily disabled
 

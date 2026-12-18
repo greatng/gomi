@@ -87,7 +87,7 @@
 <div class="pay"><b id="points"></b> pts</div>
 <div id="summary"></div><p id="goal"></p>
 <div id="assessment"></div><div class="choices"><button id="retry">Retry</button><button id="fresh">New shift</button></div>
-<button id="leave-stage" hidden>Other modes</button><button id="share">Copy result</button>
+<button id="leave-stage" hidden>Other modes</button><button id="share">Share</button>
 </dialog>
 <div id="toolbox" role="group" aria-label="Tools" hidden>
 <strong lang="ja">道具</strong>
@@ -100,12 +100,12 @@
 <dialog id="manual" aria-labelledby="manual-title">
 <header><div><small lang="ja">分別図鑑</small><h2 id="manual-title">Discovery manual</h2></div>
 <button id="close-book" aria-label="Close manual">×</button></header>
-<div class="pages"><strong id="count"></strong><progress max="55"></progress>
+<div class="pages"><div class="collection-summary"><strong id="count"></strong><button id="share-collection">Share collection</button></div><progress max="55"></progress>
 <p>Load items onto a bench to discover them. Tap a row for sorting steps.</p>
 <div class="odds">Normal 60% · Rare 25% · Legendary 10% · Epic 5%</div>
 <div id="entries"></div></div></dialog>
 <dialog id="journey" aria-label="Campaign map">
-<div class="mapbar">GOMI · Journey <span class="passport"></span><button class="return" aria-label="Close map">×</button></div>
+<div class="mapbar">Journey <span class="passport"></span><button id="share-progress" aria-label="Share progress">Share</button><button class="return" aria-label="Close map">×</button></div>
 <div class="travel"><div class="atlas"><canvas aria-label="Island of eight districts"></canvas></div>
 <div class="itinerary"><b class="town"></b><span class="town-ja" lang="ja"></span>
 <div class="speech"><b class="speaker"></b><span class="quote"></span></div>

@@ -1,0 +1,116 @@
+#share-dialog {
+  width: min(94vw, 410px);
+  max-height: 94dvh;
+  padding: 0;
+  color: var(--ink);
+  background: var(--paper);
+  border: 3px solid;
+  border-radius: 8px;
+  box-shadow: 5px 6px #152c3c;
+  font: 14px system-ui, sans-serif;
+  overscroll-behavior: contain;
+}
+#share-dialog::backdrop {
+  background: #102632b8;
+}
+.postcard-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: #315b59;
+  color: var(--paper);
+  padding: 6px 10px 6px 16px;
+}
+#share-title {
+  font-size: 18px;
+  margin: 0;
+}
+.postcard-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 14px 6px;
+}
+#share-preview {
+  width: min(100%, 38dvh);
+  aspect-ratio: 4/5;
+  box-shadow: 3px 3px #2437494d;
+  outline: 1px solid var(--ink);
+}
+.postcard-options {
+  min-width: 0;
+  width: 100%;
+}
+#share-caption {
+  margin: 0 0 12px;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+  user-select: text;
+  -webkit-user-select: text;
+  line-height: 1.4;
+}
+.postcard-actions {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#share-dialog button,
+#share-save {
+  display: grid;
+  place-items: center;
+  border: 2px solid;
+  border-radius: 5px;
+  box-shadow: 0 2px var(--ink);
+  background: #fffbec;
+  font: bold 14px system-ui, sans-serif;
+  min-height: 44px;
+  color: var(--ink);
+  text-decoration: none;
+  cursor: pointer;
+}
+#share-dialog #share-close {
+  flex: 0 0 44px;
+  font-size: 24px;
+  background: #ffdb83;
+}
+#share-dialog #share-native,
+#share-dialog #share-native[hidden] + #share-save {
+  background: #ffcc65;
+}
+#share-native,
+#share-dialog #share-save[hidden] + #share-copy {
+  grid-column: 1/-1;
+}
+#share-dialog button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+#share-dialog :is(button,a):active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+#share-status {
+  min-height: 18px;
+  font-size: 12px;
+  color: #315b59;
+  margin-top: 6px;
+}
+@media (min-width: 620px) {
+  #share-dialog {
+    width: min(94vw, 690px);
+  }
+  .postcard-body {
+    flex-direction: row;
+    gap: 20px;
+    padding: 16px;
+  }
+  #share-preview {
+    flex: none;
+    width: min(48%, 50dvh);
+  }
+  .postcard-options {
+    font-size: 16px;
+  }
+}
