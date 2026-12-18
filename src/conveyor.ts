@@ -122,6 +122,8 @@ export function createConveyor(
         : 'Tap item → Bench ' + destination
     const phase = visitPhase(shift)
     const queueKey = queue + full + shift.visitor?.id + shift.visitor?.kind + phase?.locked
+    const icon = (level: number, id: number) =>
+      lab ? '<b class="pocket-symbol">' + ['☢', '⚗', '☣'][level] + '</b>' : itemIcon(level, shift.seed, id)
     const benchStatus = shift.benches.map((slot) =>
       slot
         ? {
@@ -130,12 +132,13 @@ export function createConveyor(
             wash: cleanliness(slot.state, shift.sink?.id === slot.id ? shift.sink.remaining : 0, lab),
             duration: slot.condition === 'dirty' ? 5 : 3,
             remaining: shift.sink?.id === slot.id ? shift.sink.remaining : 0,
+            left: levels[slot.state.level].pieces.length - slot.state.sorted.length,
             complete: slot.state.complete,
             started: Boolean(slot.state.loose.length || slot.state.sorted.length || slot.state.washed),
           }
         : null,
     )
-    const benchKey = JSON.stringify(benchStatus) + shift.active + lab + Boolean(shift.queue.length)
+    const benchKey = JSON.stringify([shift.seed, benchStatus]) + shift.active + lab + Boolean(shift.queue.length)
     let restoreBenchFocus = false
     if (!initialized || previousQueue !== queueKey) {
       const active = document.activeElement as HTMLButtonElement | null
@@ -153,7 +156,7 @@ export function createConveyor(
         const duration = entry.condition === 'dirty' ? 5 : 3
         const note = needsWash ? (lab ? 'Stabilize' : 'Dirty') + ' · ' + duration + 's' : ''
 
-        return `<button type="button" class="belt-pocket ${needsWash ? 'needs-wash' : ''}" data-duration="${duration}s"  data-pick="${entry.id}" aria-label="Move ${item.name} to a workbench ${note}" title="${item.name} ${note}" ${full ? 'aria-disabled="true"' : ''}>${lab ? '<b class="pocket-symbol">' + ['☢', '⚗', '☣'][entry.level] + '</b>' : itemIcon(entry.level, shift.seed, entry.id)}<span>${item.name.split(' ')[0]}</span></button>`
+        return `<button type="button" class="belt-pocket ${needsWash ? 'needs-wash' : ''}" data-duration="${duration}s"  data-pick="${entry.id}" aria-label="Move ${item.name} to a workbench ${note}" title="${item.name} ${note}" ${full ? 'aria-disabled="true"' : ''}>${icon(entry.level, entry.id)}<span>${item.name.split(' ')[0]}</span></button>`
       }).join('')
       previousQueue = queueKey
       if (focusedPick) {
@@ -199,8 +202,12 @@ export function createConveyor(
                 : 'No rinse'
           const item = available ? 'Free' : title(slot.level)
           const action = active ? 'Active' : available ? 'Free' : 'Switch'
+          const count = available ? '' : `, ${slot.left} ${slot.left === 1 ? 'part' : 'parts'} left`
+          const thumbnail = available
+            ? ''
+            : `<span class="bench-item" aria-hidden="true" title="${item}${count}">${icon(slot.level, slot.id)}<b class="parts-left">${slot.left}</b></span>`
           const heading = available ? (slot ? 'Sorted ✓' : 'Empty') : item
-          return `<button type="button" class="bench-button ${slot?.remaining ? 'washing' : ''}" data-wash="${slot?.wash?.kind ?? ''}" data-bench="${index}" aria-pressed="${active}" aria-label="Bench ${name}, ${action}, ${item}, ${status}"><span class="bench-key"><b>${name}</b><span>${action}</span></span><span class="bench-info"><strong>${heading}</strong><small>${status}</small></span></button>`
+          return `<button type="button" class="bench-button ${slot?.remaining ? 'washing' : ''}" data-wash="${slot?.wash?.kind ?? ''}" data-bench="${index}" aria-pressed="${active}" aria-label="Bench ${name}, ${action}, ${item}${count}, ${status}"><span class="bench-key"><b>${name}</b><span>${action}</span></span><span class="bench-info"><strong>${heading}</strong><small>${status}</small></span>${thumbnail}</button>`
         })
         .join('')
       previousBenches = benchKey

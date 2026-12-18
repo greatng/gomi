@@ -207,3 +207,34 @@
     font-size: 11px;
   }
 }
+.bench-item {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 0 0 36px;
+  height: 36px;
+  pointer-events: none;
+}
+.bench-item svg {
+  width: 100%;
+}
+.bench-item .pocket-symbol {
+  font-size: 22px;
+}
+.parts-left {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  min-width: 15px;
+  border-radius: 5px;
+  background: #213b40;
+  color: #fff6cd;
+  font: bold 11px/15px monospace;
+  text-align: center;
+}
+@media (max-width: 700px), (max-height: 550px) {
+  .bench-item {
+    flex-basis: 29px;
+    height: 30px;
+  }
+}
