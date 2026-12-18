@@ -1,3 +1,5 @@
+import { pressOffline } from './events'
+import { eventPanel } from './event-ui'
 import { createShop } from './shop'
 import './decor.css'
 import { introduceCast, verdict } from './cast'
@@ -49,6 +51,7 @@ const daily = dailyChallenge()
 const midori = districtSession('midori')
 const trip = journey()
 const shop = createShop(root, trip)
+const showEvent = eventPanel(root, () => send({ type: 'protect' }))
 root.insertAdjacentHTML(
   'beforeend',
   '<div class="lanterns" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>',
@@ -113,7 +116,13 @@ function teach() {
   const level = levels[state.level]
   if (arcade && (!session.snapshot.benches[session.snapshot.active] || session === rooms?.session)) return
   if (state.complete || report.open) return
-  tutor.show(level.item, level.title, inLab() ? state.level : -1, !!state.preparation)
+  tutor.show(
+    level.item,
+    level.title,
+    inLab() ? state.level : -1,
+    !!state.preparation,
+    arcade ? session.snapshot.upgrades : undefined,
+  )
 }
 function loadLevel() {
   toolbox.reset()
@@ -159,6 +168,7 @@ function refreshUI() {
   root.dataset.district = district()
   root.dataset.chapter = shift?.stage ? String(shift.stage.chapter) : ''
   conveyor(shift)
+  showEvent(shift)
   ui.update(state, shift)
   root.classList.toggle('decorated', !!shift?.upgrades?.includes('decor'))
   shop.refresh()
@@ -237,7 +247,7 @@ function refreshUI() {
   root.querySelector<HTMLElement>('.pieces')!.inert = !!washing
   root.classList.toggle('rinsing', !!washing)
   const tool = requiredTool(state, levels[state.level].pieces[0])
-  toolbox.update(!!tool, tool)
+  toolbox.update(!!tool, tool, !!shift && pressOffline(shift))
   canvas.style.visibility = shift && (!shift.benches[shift.active] || state.complete) ? 'hidden' : ''
 }
 
@@ -259,14 +269,18 @@ let ticking = false
 let presentation: Promise<boolean> = Promise.resolve(false)
 function receive({ shift, effect, message, target }: Transition) {
   if (ticking) {
+    const previousPrep = state.preparation
     const bench = shift.benches[shift.active]
     state = bench?.state ?? initial(0, shift.best, shift.score, shift.combo)
     if (effect === 'rinse' && target && shift.benches[shift.active]?.state.washed) model.drain?.(false, 1)
-    if (effect === 'rinse' && state.preparation && state.preparation !== 'raw') {
-      model.detach?.('cut', 1)
-      if (state.preparation === 'flat') model.detach?.('carton', 1)
+    const prepared = previousPrep !== state.preparation && state.preparation !== 'raw'
+    if (prepared && state.preparation) {
+      const item = levels[state.level].item
+      if (item === 'carton') model.detach?.('cut', 1)
+      if (state.preparation === 'flat') model.detach?.(item, 1)
+      tell(prompt(shift))
     }
-    if (effect === 'rinse') scene.render()
+    if (effect === 'rinse' || prepared) scene.render()
     refreshUI()
     teachCrow()
     if (effect === 'rinse') sound('done')

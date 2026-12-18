@@ -142,3 +142,18 @@ Open **Campaign → Upgrade shop**. Each campaign clear, including a replay, ear
 | Lanterns | 20 | Decorates the campaign station |
 
 Run `python tests/shop.py` against the room server to verify purchases, reloads, rewards and Arcade isolation.
+
+## Unexpected events
+
+Campaign briefings introduce special routes. Watch the strip above the belt for live timers and actions. In Class Cleanup, Final Bell and Rush Hour, a later delivery can trigger rain or a shortage. Restart repeats the same surprise. A fresh replay from the map can change it.
+
+| Event | What to do |
+| --- | --- |
+| Crow attack | On food routes, tap Shoo within six seconds to save a food parcel. Otherwise it returns three seconds later. |
+| Sudden rain | Cover the newspaper or load it within four seconds. An uncovered bundle must dry for four seconds. |
+| Collection truck | Finish the named first item within 16 seconds for 10 extra coins at the report, even if the rest of the shift goes badly. |
+| Water shortage | Two rinse cycles use up the tank. Sort dry items during its six-second refill. |
+| Power outage | The press loses power from second 3 to second 10. Cut cartons or switch benches. Automatic presses resume on all benches. |
+| Festival rush | Scheduled deliveries arrive in pairs. Clear the stage for double Gomi Coins. |
+
+Runs already in progress before this update finish under their previous rules. Open a fresh stage from the map for new events. Run `python tests/events.py` against the room server for touch checks.

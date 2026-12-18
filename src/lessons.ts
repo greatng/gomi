@@ -1,6 +1,7 @@
+import type { Upgrade } from './economy'
 import { characterLine } from './cast'
 import type { Shift } from './shift'
-import { visitPhase } from './visitors'
+import { foodTarget, visitPhase } from './visitors'
 import type { Item } from './game'
 
 export const lessons: Record<Item, string[]> = {
@@ -98,11 +99,14 @@ export function createLessons(root: HTMLElement) {
     crow(shift: Shift) {
       const visitor = shift.visitor
       if (visitor?.kind !== 'crow' || visitPhase(shift)?.locked) return
+      const food = foodTarget(shift)
       show(
         'gomi.guide.v1.crow',
         'Meet Karasu the crow',
         [
-          'The clock is paused. Find Karasu on the conveyor.',
+          food
+            ? 'The clock is paused. Karasu is after your ' + food.toLowerCase() + '.'
+            : 'The clock is paused. Find Karasu on the conveyor.',
           'Tap Shoo on the crow before the six-second countdown ends.',
           'Missed it? Karasu returns the parcel after three seconds.',
         ],
@@ -110,13 +114,26 @@ export function createLessons(root: HTMLElement) {
         () => root.querySelector<HTMLButtonElement>(`[data-visitor="${visitor.id}"]`)?.focus(),
       )
     },
-    show(item: Item, title: string, labIndex: number, manual: boolean) {
+    show(item: Item, title: string, labIndex: number, manual: boolean, upgrades: Upgrade[] = []) {
       const lab = laboratory[labIndex]
-      const key = 'gomi.guide.v1.' + (lab?.[0] ?? item) + (manual ? 'Tools' : '')
+      let key = 'gomi.guide.v1.' + (lab?.[0] ?? item) + (manual ? 'Tools' : '')
       let lines = lab ? lab.slice(1) : lessons[item]
       if (!manual && item === 'carton')
         lines = ['Rinse the carton at the sink. It flattens automatically.', 'Choose Paper Cartons.']
       if (!manual && item === 'box') lines = ['Tap the box to flatten it.', 'Choose Cardboard.']
+      if (manual && (item === 'carton' || item === 'box')) {
+        lines = [...lines]
+        if (item === 'carton' && upgrades.includes('scissors')) {
+          key += 'AutoCut'
+          lines[1] = 'Your upgraded scissors cut open the carton after rinsing.'
+        }
+        if (upgrades.includes('press')) {
+          key += 'AutoPress'
+          if (item === 'carton')
+            lines[2] = 'The machine flattens cut cartons when powered. Sort as Paper Cartons.'
+          else lines[0] = 'The machine flattens the box automatically when powered.'
+        }
+      }
       show(key, lab?.[0] ?? title, lines, characterLine('cat', 'Let’s sort this together!'))
     },
   }

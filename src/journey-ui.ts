@@ -1,3 +1,4 @@
+import { forecast } from './events'
 import { guest } from './visitors'
 import { characterLine } from './cast'
 import { chapters, stages, journey } from './journey'
@@ -61,6 +62,13 @@ export function campaignMap(
             ? 'Tap Shoo within 6s or I borrow a parcel for 3s. Fair trade, right?'
             : 'I hid a parcel. Tap Reveal, then load it as usual. No peeking!'
         speech.insertAdjacentHTML('beforeend', characterLine(visitor, trick))
+      }
+      const warning = forecast(index)
+      if (warning) {
+        const notice = document.createElement('div')
+        notice.className = 'forecast'
+        notice.textContent = warning
+        speech.append(notice)
       }
       if (tips[index]) {
         const tip = document.createElement('p')

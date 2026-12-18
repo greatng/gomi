@@ -40,9 +40,12 @@ export function createToolbox(root: HTMLElement, tell: (text: string) => void, b
       reset()
       return tool
     },
-    update(visible: boolean, next?: Tool) {
+    update(visible: boolean, next?: Tool, outage = false) {
       panel.hidden = !visible
-      if (!visible) reset()
+      if (!visible || (outage && selected === 'press')) reset()
+      const press = buttons.find((button) => button.dataset.tool === 'press')!
+      press.disabled = outage
+      press.title = outage ? 'Power outage' : ''
       for (const button of buttons) button.classList.toggle('recommended', button.dataset.tool === next)
     },
   }

@@ -5,6 +5,7 @@ import { districtRules } from './district.ts'
 import { reduceShift, startShift, type Command, type Shift, type Delivery } from './shift.ts'
 import { localSession } from './session.ts'
 import { economy, readUpgrades, type Upgrade } from './economy.ts'
+import { routeEvent, truckBonus } from './events.ts'
 
 export const chapters = [
   ['Sakura Village', '桜村', 'Hana', 'The blossoms fell a little early. So did everyone’s picnic.'],
@@ -101,13 +102,21 @@ export const stages = routes.map(([name, pattern, limit, streak], index) => {
   }
 })
 export type Stage = (typeof stages)[number]
-export function begin(stage: Stage, seed = 35179 + stage.index * 997, upgrades: readonly Upgrade[] = []) {
+export function begin(
+  stage: Stage,
+  seed = 35179 + stage.index * 997,
+  upgrades: readonly Upgrade[] = [],
+  legacyEvents = false,
+) {
   const shift = startShift(seed)
   const first = stage.orders[0]
   const cursor = Math.min(3, stage.orders.length)
+  const event = legacyEvents ? undefined : routeEvent(stage)
   const s: Shift = {
     ...shift,
     stage,
+    ...(event ? { event } : {}),
+    ...(legacyEvents ? { legacyEvents } : {}),
     upgrades: [...upgrades],
     total: stage.orders.length,
     cursor,
@@ -125,7 +134,7 @@ const pulse = districtRules('lab')
 export function campaignRules(s: Shift, command: Command) {
   const stage = s.stage!
   if (command.type === 'retry' || command.type === 'restart')
-    return { shift: begin(stage, s.seed, s.upgrades), effect: 'start' as const, message: '' }
+    return { shift: begin(stage, s.seed, s.upgrades, s.legacyEvents), effect: 'start' as const, message: '' }
   if (command.type === 'greet' || (command.type === 'pick' && s.visitor?.id === command.id)) {
     const guest = s.visitor
     if (!guest || guest.id !== command.id || visitPhase(s)?.locked)
@@ -207,12 +216,15 @@ export function journey(store?: Store, coinMultiplier: (stage: Stage) => number 
     const commands = checkpoint(i)
     const saved = read('seed' + i)
     const seed = Number.isInteger(saved) && (!fresh || commands.length) ? saved : newSeed()
-    const upgrades = commands.length ? readUpgrades(read('loadout' + i)) : wallet.owned
-    let state: Shift = begin(stages[i], seed, upgrades)
+    const version = read('eventVersion' + i)
+    const legacyEvents = commands.length > 0 ? version !== 1 : !fresh && version === 0
+    const upgrades = commands.length || legacyEvents ? readUpgrades(read('loadout' + i)) : wallet.owned
+    let state: Shift = begin(stages[i], seed, upgrades, legacyEvents)
+    if (!commands.length) return state
     try {
       for (const command of commands) {
         // Older checkpoint logs have no visitor commands. Preserve their successful picks.
-        if (command.type === 'pick' && command.id === state.visitor?.id)
+        if (legacyEvents && command.type === 'pick' && command.id === state.visitor?.id)
           state = {
             ...state,
             visitor: undefined,
@@ -235,8 +247,12 @@ export function journey(store?: Store, coinMultiplier: (stage: Stage) => number 
   let status = session.snapshot.status
   let earned = 0
   session.subscribe(({ shift: s }) => {
-    if (s.status !== 'won') earned = 0
-    else if (status !== 'won') earned = wallet.earn(s.stars, coinMultiplier(stages[index]))
+    const finished = s.status === 'won' || s.status === 'lost'
+    if (!finished) earned = 0
+    else if (status !== 'won' && status !== 'lost') {
+      const multiplier = coinMultiplier(stages[index]) * (s.event?.kind === 'festival' ? 2 : 1)
+      earned = wallet.earn(s.stars, multiplier) + wallet.credit(truckBonus(s))
+    }
     status = s.status
     if (s.status === 'won') {
       const best = records[index]
@@ -250,6 +266,7 @@ export function journey(store?: Store, coinMultiplier: (stage: Stage) => number 
     if (s.status !== 'running') checkpoints.set(index, [])
     write('seed' + index, s.seed)
     write('loadout' + index, s.upgrades ?? [])
+    write('eventVersion' + index, s.legacyEvents && !finished ? 0 : 1)
     write('run' + index, checkpoint(index))
     write('current', s.status === 'won' ? unlocked() : index)
   })

@@ -29,7 +29,15 @@ export function economy(saved: unknown, persist: (state: { coins: number; owned:
   let coins =
     typeof data.coins === 'number' && Number.isSafeInteger(data.coins) && data.coins >= 0 ? data.coins : 0
   const save = () => persist({ coins, owned: [...owned] })
+  function credit(value: number) {
+    if (!Number.isSafeInteger(value) || value <= 0) return 0
+    const amount = Math.min(value, Number.MAX_SAFE_INTEGER - coins)
+    coins += amount
+    save()
+    return amount
+  }
   return {
+    credit,
     get coins() {
       return coins
     },
@@ -44,12 +52,7 @@ export function economy(saved: unknown, persist: (state: { coins: number; owned:
       return true
     },
     earn(stars: number, multiplier = 1) {
-      const amount = Math.min(coinReward(stars, multiplier), Number.MAX_SAFE_INTEGER - coins)
-      if (amount) {
-        coins += amount
-        save()
-      }
-      return amount
+      return credit(coinReward(stars, multiplier))
     },
   }
 }

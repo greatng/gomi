@@ -65,7 +65,7 @@ export function createShop(root: HTMLElement, trip: ReturnType<typeof journey>) 
     const total = coins + (coins === 1 ? ' coin' : ' coins')
     if (balance.textContent !== total) balance.textContent = total
     const earned = trip.earned
-    reward.hidden = earned <= 0 || trip.session.snapshot.status !== 'won'
+    reward.hidden = earned <= 0
     const rewardText = '+' + earned + (earned === 1 ? ' coin earned' : ' coins earned')
     if (reward.textContent !== rewardText) reward.textContent = rewardText
     for (const { key, name, price, button } of cards) {

@@ -1,3 +1,4 @@
+import { levels, type Item } from './game.ts'
 import type { Shift } from './shift.ts'
 
 export type Visitor = 'crow' | 'tanuki'
@@ -11,15 +12,39 @@ export function guest(index: number): Visitor | undefined {
   if ([6, 8, 11, 14, 15, 16, 18, 21, 22, 25, 27, 28, 31, 32, 34].includes(index)) return 'tanuki'
 }
 
-// Target the second parcel, then another every five deliveries on later routes.
-// Keep the original delivery on the belt so capacity, order and IDs never change.
+const foodRoutes = new Set([17, 19, 20, 23, 26, 29])
+const foodItems = new Set<Item>(['bento', 'onigiri', 'ice', 'yogurt', 'pudding'])
+
+function targetsFood(s: Shift) {
+  return !!s.stage && foodRoutes.has(s.stage.index) && !s.legacyEvents
+}
+
+export function foodTarget(s: Shift): string | undefined {
+  if (s.visitor?.kind !== 'crow' || !targetsFood(s)) return
+  const target = s.queue.find((item) => item.id === s.visitor?.id)
+  return target && levels[target.level].title
+}
+
+// Later food routes target the first food parcel in each group of five deliveries.
+// Parcel zero starts on the workbench. Visitors only interact with parcels on the belt.
 export function encounter(s: Shift): Encounter | undefined {
-  if (!s.stage || s.status === 'won' || s.status === 'lost') return
-  const kind = guest(s.stage.index)
+  const stage = s.stage
+  if (!stage || s.status === 'won' || s.status === 'lost') return
+  const kind = guest(stage.index)
   if (!kind) return
-  const target = s.queue.find((item) => item.id % 5 === 1 && !s.clearedGuests?.includes(item.id))
+  const active = s.queue.find((item) => item.id === s.visitor?.id)
+  if (s.visitor && active && !s.clearedGuests?.includes(active.id)) return s.visitor
+  const food = kind === 'crow' && targetsFood(s)
+  const target = s.queue.find((item) => {
+    if (s.clearedGuests?.includes(item.id)) return false
+    if (!food) return item.id % 5 === 1
+    const start = item.id - (item.id % 5)
+    const order = stage.orders
+      .slice(Math.max(1, start), start + 5)
+      .find((delivery) => foodItems.has(levels[delivery.level].item))
+    return order?.id === item.id
+  })
   if (!target) return
-  if (s.visitor?.id === target.id) return s.visitor
   return { kind, id: target.id, arrived: s.elapsed }
 }
 
@@ -28,16 +53,17 @@ export function visitPhase(s: Shift) {
   if (!v) return
   if (v.kind === 'tanuki')
     return { action: 'Reveal', label: 'Reveal Tanuki’s hidden delivery', locked: false }
+  const food = foodTarget(s)
   const age = s.elapsed - v.arrived
   if (age < 6)
     return {
       action: 'Shoo ' + (6 - age),
-      label: 'Shoo Karasu, ' + (6 - age) + ' seconds left',
+      label: 'Shoo Karasu' + (food ? ' away from ' + food : '') + ', ' + (6 - age) + ' seconds left',
       locked: false,
     }
   return {
     action: 'Back ' + (9 - age),
-    label: 'Karasu returns the delivery in ' + (9 - age) + ' seconds',
+    label: 'Karasu returns ' + (food ?? 'the delivery') + ' in ' + (9 - age) + ' seconds',
     locked: true,
   }
 }

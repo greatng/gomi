@@ -1,0 +1,101 @@
+#event-panel {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 4px;
+  padding: 3px 6px;
+  min-height: 40px;
+  color: #fff8dd;
+  background: #20394e;
+  border-radius: 4px;
+  text-align: left;
+  font: bold 12px/1.2 system-ui;
+}
+#event-panel[data-kind='festival'],
+#event-panel[data-kind='truck'] {
+  background: #723428;
+}
+#event-panel i {
+  width: 26px;
+  flex: none;
+}
+#event-panel svg {
+  display: block;
+  width: 100%;
+}
+#event-panel strong {
+  color: #ffda7c;
+}
+#event-panel small {
+  display: block;
+  font: 600 11px/1.2 system-ui;
+}
+#event-panel button {
+  margin-left: auto;
+  padding: 0 9px;
+  min-height: 42px;
+  border: 2px solid #132e38;
+  border-radius: 5px;
+  background: #ffcf63;
+  color: #153342;
+  font: bold 13px system-ui;
+  cursor: pointer;
+}
+#journey .forecast {
+  color: #78351f;
+  font-weight: 700;
+  font-size: 12px;
+  margin-top: 6px;
+}
+@media (max-width: 700px) and (min-height: 751px) {
+  .arcade-mode .arcade-panel:has(#event-panel:not([hidden])) {
+    top: clamp(135px, 16.5%, 165px);
+  }
+}
+@media (max-height: 540px), (max-width: 365px) {
+  #event-panel {
+    font-size: 11px;
+    gap: 3px;
+    padding: 2px;
+  }
+  #event-panel small {
+    font-size: 10px;
+  }
+  #event-panel i {
+    width: 17px;
+  }
+  #event-panel button {
+    padding: 0 4px;
+    font-size: 11px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #event-panel:not([hidden]) i {
+    animation: event-arrival 0.42s steps(4) 2;
+  }
+  @keyframes event-arrival {
+    50% {
+      transform: translateY(-3px) rotate(-7deg);
+    }
+  }
+}
+
+#toolbox button:disabled {
+  opacity: 0.52;
+  filter: grayscale(1);
+  cursor: not-allowed;
+}
+@media (max-width: 700px) and (min-height: 541px) {
+  main:has(#event-panel:not([hidden])) #toolbox {
+    top: max(288px, 42%);
+    transform: none;
+    padding: 2px;
+  }
+  main:has(#event-panel:not([hidden])) #toolbox strong {
+    display: none;
+  }
+  main:has(#event-panel:not([hidden])) #toolbox button {
+    min-height: 44px;
+    margin-top: 1px;
+  }
+}
