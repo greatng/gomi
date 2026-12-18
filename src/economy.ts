@@ -17,10 +17,12 @@ export function readUpgrades(value: unknown): Upgrade[] {
   return Array.isArray(value) ? [...new Set(value.filter(isUpgrade))] : []
 }
 
-export function coinReward(stars: number, multiplier = 1) {
+export function coinReward(index: number, stars: number, best: number) {
   if (!Number.isInteger(stars) || stars < 1 || stars > 3) return 0
-  const amount = (10 + 5 * stars) * multiplier
-  return Number.isSafeInteger(amount) && amount > 0 ? amount : 0
+  const district = Math.floor(index / 5)
+  const firstClear = 2 + district + Math.floor((index % 5) / 2)
+  const replay = 1 + Math.floor(district / 2)
+  return best ? replay + Math.max(0, stars - best) : firstClear + stars
 }
 
 export function economy(saved: unknown, persist: (state: { coins: number; owned: Upgrade[] }) => void) {
@@ -50,9 +52,6 @@ export function economy(saved: unknown, persist: (state: { coins: number; owned:
       owned.push(upgrade)
       save()
       return true
-    },
-    earn(stars: number, multiplier = 1) {
-      return credit(coinReward(stars, multiplier))
     },
   }
 }

@@ -130,7 +130,7 @@ Run `python tests/cast.py` against the room server for touch, pause and checkpoi
 
 ## Campaign upgrade shop
 
-Open **Campaign → Upgrade shop**. Each campaign clear, including a replay, earns 10 Gomi Coins plus 5 per star. Equipment unlocks permanently on this device. Start a new stage or replay from the map to use new purchases. Checkpoints and retries keep the equipment the run started with. Arcade and Daily have separate rules and receive no upgrades.
+Open **Campaign → Upgrade shop**. The map shows the coin range for the selected stage. First clears start at 2 base coins in Sakura Village. Each new district adds one base coin. Add one coin per star, plus one extra coin for stops 3 and 4 or two extra for the finale. Stage 1-1 pays 3–5 coins. A replay pays 1–4 coins by district plus one coin per newly improved star. A perfect opening district pays 29 coins. Equipment unlocks permanently on this device. Start a new stage or replay from the map to use new purchases. Checkpoints and retries keep the equipment the run started with. Arcade and Daily have separate rules and receive no upgrades.
 
 | Purchase | Coins | Effect |
 | --- | ---: | --- |
@@ -151,9 +151,14 @@ Campaign briefings introduce special routes. Watch the strip above the belt for 
 | --- | --- |
 | Crow attack | On food routes, tap Shoo within six seconds to save a food parcel. Otherwise it returns three seconds later. |
 | Sudden rain | Cover the newspaper or load it within four seconds. An uncovered bundle must dry for four seconds. |
-| Collection truck | Finish the named first item within 16 seconds for 10 extra coins at the report, even if the rest of the shift goes badly. |
+| Collection truck | Finish the named first item within 16 seconds and win the stage for 3 extra coins. |
 | Water shortage | Two rinse cycles use up the tank. Sort dry items during its six-second refill. |
 | Power outage | The press loses power from second 3 to second 10. Cut cartons or switch benches. Automatic presses resume on all benches. |
 | Festival rush | Scheduled deliveries arrive in pairs. Clear the stage for double Gomi Coins. |
 
 Runs already in progress before this update finish under their previous rules. Open a fresh stage from the map for new events. Run `python tests/events.py` against the room server for touch checks.
+
+
+### Campaign pacing
+
+Run `node --experimental-strip-types scripts/pace.mjs` to compare all 40 routes at three simulated input speeds. The script uses the campaign rules and a fixed seed, handles one item at a time and waits for each rinse. It assumes correct choices, excludes reading time and does not plan around pulses. Results are a comparison tool, not human playtest data. Existing in-progress saves keep the previous deadlines and delivery schedule until a fresh run.

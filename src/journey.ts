@@ -4,7 +4,7 @@ import { levels, type Item } from './game.ts'
 import { districtRules } from './district.ts'
 import { reduceShift, startShift, type Command, type Shift, type Delivery } from './shift.ts'
 import { localSession } from './session.ts'
-import { economy, readUpgrades, type Upgrade } from './economy.ts'
+import { coinReward, economy, readUpgrades, type Upgrade } from './economy.ts'
 import { routeEvent, truckBonus } from './events.ts'
 
 export const chapters = [
@@ -76,7 +76,7 @@ const routes: [string, string, number, number][] = [
   ['Containment', 'tBcTbtcBtcTbc', 145, 11],
   ['The last pulse', 'cbTbtcBtCbtTbcBctb', 180, 14],
 ]
-export const stages = routes.map(([name, pattern, limit, streak], index) => {
+const originalStages = routes.map(([name, pattern, limit, streak], index) => {
   const chapter = Math.floor(index / 5)
   const finale = index % 5 === 4
   const orders: Delivery[] = [...pattern].map((code, id) => {
@@ -100,6 +100,71 @@ export const stages = routes.map(([name, pattern, limit, streak], index) => {
     par: Math.floor(limit * (chapter < 2 ? 0.65 : 0.76)),
     number: chapter + 1 + '-' + ((index % 5) + 1),
   }
+})
+// [clear deadline, speed star]. Keep the original schedule for in-flight saves.
+// Paper routes need fewer inputs than bottles, and late paired arrivals need extra belt space.
+const timing: [number, number][][] = [
+  [
+    [26, 11],
+    [35, 17],
+    [60, 34],
+    [60, 33],
+    [78, 47],
+  ],
+  [
+    [54, 35],
+    [62, 42],
+    [72, 49],
+    [100, 64],
+    [115, 73],
+  ],
+  [
+    [39, 21],
+    [55, 35],
+    [75, 46],
+    [82, 59],
+    [110, 68],
+  ],
+  [
+    [65, 43],
+    [80, 58],
+    [89, 59],
+    [110, 75],
+    [125, 83],
+  ],
+  [
+    [76, 55],
+    [94, 64],
+    [105, 78],
+    [112, 85],
+    [125, 95],
+  ],
+  [
+    [78, 57],
+    [90, 68],
+    [100, 79],
+    [110, 88],
+    [135, 101],
+  ],
+  [
+    [68, 46],
+    [90, 59],
+    [101, 68],
+    [112, 83],
+    [140, 101],
+  ],
+  [
+    [92, 62],
+    [115, 80],
+    [125, 94],
+    [145, 110],
+    [180, 136],
+  ],
+]
+export const stages = originalStages.map((stage) => {
+  const [limit, par] = timing[stage.chapter][stage.index % 5]
+  const spacing = stage.index === 29 ? 12 : stage.index === 24 ? 6 : stage.chapter === 7 ? 7 : stage.spacing
+  return { ...stage, limit, par, spacing }
 })
 export type Stage = (typeof stages)[number]
 export function begin(
@@ -219,7 +284,8 @@ export function journey(store?: Store, coinMultiplier: (stage: Stage) => number 
     const version = read('eventVersion' + i)
     const legacyEvents = commands.length > 0 ? version !== 1 : !fresh && version === 0
     const upgrades = commands.length || legacyEvents ? readUpgrades(read('loadout' + i)) : wallet.owned
-    let state: Shift = begin(stages[i], seed, upgrades, legacyEvents)
+    const oldTiming = commands.length && read('pace' + i) !== 2
+    let state: Shift = begin(oldTiming ? originalStages[i] : stages[i], seed, upgrades, legacyEvents)
     if (!commands.length) return state
     try {
       for (const command of commands) {
@@ -251,7 +317,8 @@ export function journey(store?: Store, coinMultiplier: (stage: Stage) => number 
     if (!finished) earned = 0
     else if (status !== 'won' && status !== 'lost') {
       const multiplier = coinMultiplier(stages[index]) * (s.event?.kind === 'festival' ? 2 : 1)
-      earned = wallet.earn(s.stars, multiplier) + wallet.credit(truckBonus(s))
+      const base = coinReward(index, s.stars, records[index].stars)
+      earned = wallet.credit(base * multiplier + (s.status === 'won' ? truckBonus(s) : 0))
     }
     status = s.status
     if (s.status === 'won') {
@@ -265,6 +332,7 @@ export function journey(store?: Store, coinMultiplier: (stage: Stage) => number 
     }
     if (s.status !== 'running') checkpoints.set(index, [])
     write('seed' + index, s.seed)
+    write('pace' + index, s.stage === originalStages[index] ? 1 : 2)
     write('loadout' + index, s.upgrades ?? [])
     write('eventVersion' + index, s.legacyEvents && !finished ? 0 : 1)
     write('run' + index, checkpoint(index))
@@ -284,6 +352,7 @@ export function journey(store?: Store, coinMultiplier: (stage: Stage) => number 
     },
     buy: wallet.buy,
     unlocked,
+    briefing: (i: number) => (checkpoint(i).length && read('pace' + i) !== 2 ? originalStages[i] : stages[i]),
     hasRun: (i: number) => checkpoint(i).length > 0,
     play(i: number) {
       if (!stages[i] || i > unlocked()) return

@@ -71,7 +71,7 @@ function savedAt(index, commands) {
   return store
 }
 
-test('truck bonus for the specific item persists once and survives a lost stage', () => {
+test('truck target persists on reload but a loss cannot farm coins', () => {
   const store = savedAt(20)
   let trip = journey(store)
   const { session } = trip
@@ -80,15 +80,15 @@ test('truck bonus for the specific item persists once and survives a lost stage'
   send({ type: 'drop', target: 'drain' })
   session.dispatch({ type: 'tick', seconds: 3 })
   send({ type: 'drop', target: 'metal' })
-  assert.equal(truckBonus(session.snapshot), 10)
+  assert.equal(truckBonus(session.snapshot), 3)
   trip = journey(store)
-  assert.equal(truckBonus(trip.session.snapshot), 10)
+  assert.equal(truckBonus(trip.session.snapshot), 3)
   trip.session.dispatch({ type: 'tick', seconds: 90 })
   assert.equal(trip.session.snapshot.status, 'lost')
-  assert.equal(trip.earned, 10)
-  assert.equal(trip.coins, 10)
+  assert.equal(trip.earned, 0)
+  assert.equal(trip.coins, 0)
   trip.session.dispatch({ type: 'focus', slot: 0 })
-  assert.equal(trip.coins, 10)
+  assert.equal(trip.coins, 0)
 })
 
 test('festival schedules paired arrivals and forecasts the finale', () => {

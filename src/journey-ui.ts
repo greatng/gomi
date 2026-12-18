@@ -1,4 +1,5 @@
-import { forecast } from './events'
+import { coinReward } from './economy'
+import { forecast, routeEvent } from './events'
 import { guest } from './visitors'
 import { characterLine } from './cast'
 import { chapters, stages, journey } from './journey'
@@ -31,7 +32,7 @@ export function campaignMap(
   })
   function render(index: number) {
     selected = index
-    const stage = stages[index],
+    const stage = trip.briefing(index),
       chapter = stage.chapter
     const [name, ja, who] = chapters[chapter]
     const limit = trip.unlocked()
@@ -117,6 +118,14 @@ export function campaignMap(
       : index > limit
         ? 'Clear ' + stages[index - 1].number + ' to unlock.'
         : ''
+    if (index <= limit) {
+      const factor = routeEvent(stage)?.kind === 'festival' ? 2 : 1
+      const low = coinReward(index, 1, record.stars) * factor
+      const high = coinReward(index, 3, record.stars) * factor
+      const amount = low === high ? String(low) : low + '–' + high
+      get('.best-run').textContent +=
+        (record.stars ? ' · Replay ' : 'Clear ') + '+' + amount + (high === 1 ? ' coin' : ' coins')
+    }
     go.disabled = index > limit
     go.textContent = go.disabled
       ? 'Locked'

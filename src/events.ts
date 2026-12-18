@@ -58,9 +58,9 @@ export function forecast(index: number) {
     case 10:
       return 'Rain · Cover the newspaper on the belt before it gets wet.'
     case 11:
-      return 'Collection truck · Clear the first milk carton within 16s for 10 extra coins.'
+      return 'Collection truck · Clear the first milk carton within 16s for 3 extra coins on a win.'
     case 20:
-      return 'Collection truck · Clear the first soda can within 16s for 10 extra coins.'
+      return 'Collection truck · Clear the first soda can within 16s for 3 extra coins on a win.'
     case 12:
     case 31:
       return 'Power outage · The press goes offline at 3s and recovers at 10s.'
@@ -96,14 +96,14 @@ export function eventView(
         kind: event.kind,
         title: 'Collection truck',
         detail: event.cleared
-          ? event.name + ' collected · +10 coins'
+          ? event.name + ' collected · +3 on win'
           : s.elapsed > truckDeadline
             ? 'The truck has left.'
             : 'Clear the first ' +
               event.name.toLowerCase() +
               ' · ' +
               Math.max(0, truckDeadline - s.elapsed) +
-              's · +10 coins',
+              's · +3 on win',
       }
     case 'outage':
       if (pressOffline(s))
@@ -175,5 +175,5 @@ export function collectTruck(s: Shift, id: number) {
 }
 
 export function truckBonus(s: Shift) {
-  return s.event?.kind === 'truck' && s.event.cleared ? 10 : 0
+  return s.event?.kind === 'truck' && s.event.cleared ? 3 : 0
 }

@@ -32,7 +32,7 @@ with sync_playwright() as pw:
         if i: tap('[data-pick="1"]','#can-control','#drain-target')
         page.evaluate('window.advance();window.advance()')
         tap('#metal-target')
-    expect(page.locator('#coin-reward')).to_contain_text('25')
+    expect(page.locator('#coin-reward')).to_have_text('+5 coins earned')
     tap('#leave-stage','#arcade')
     expect(page.locator('.belt-pocket')).to_have_count(6)
     expect(page.locator('.bench-button')).to_have_count(2)
