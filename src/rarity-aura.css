@@ -1,0 +1,43 @@
+[data-rarity='Rare'] {
+  --aura: #2b9ee8;
+  --rim: #9cecff;
+}
+[data-rarity='Legendary'] {
+  --aura: #f0a622;
+  --rim: #fff2a5;
+}
+[data-rarity='Epic'] {
+  --aura: #ae55f2;
+  --rim: #f5bbff;
+}
+
+#scene:is([data-rarity='Rare'], [data-rarity='Legendary'], [data-rarity='Epic']) {
+  filter: drop-shadow(0 0 2px var(--rim)) drop-shadow(0 0 7px var(--aura));
+}
+
+.edition-art {
+  position: relative;
+  display: grid;
+  width: min(52px, 100%);
+  height: 46px;
+  place-items: center;
+  border-radius: 4px;
+}
+.edition-art:is([data-rarity='Rare'], [data-rarity='Legendary'], [data-rarity='Epic']) {
+  background: radial-gradient(ellipse, var(--rim) 20%, transparent 72%);
+}
+.edition-art:is([data-rarity='Rare'], [data-rarity='Legendary'], [data-rarity='Epic']) svg {
+  filter: drop-shadow(0 0 3px var(--aura));
+}
+.edition-art:is([data-rarity='Legendary'], [data-rarity='Epic'])::after {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  background:
+    linear-gradient(var(--aura), var(--aura)) top right / 2px 8px,
+    linear-gradient(var(--aura), var(--aura)) top 3px right -3px / 8px 2px,
+    linear-gradient(var(--aura), var(--aura)) bottom left / 2px 8px,
+    linear-gradient(var(--aura), var(--aura)) bottom 3px left -3px / 8px 2px;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}

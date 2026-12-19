@@ -70,7 +70,7 @@ export function createManual(root: HTMLElement) {
         .map((t) => {
           if (!seen.has(item + t)) return locked(t)
           const design = edition(item, t)
-          return `<div class="${t}">${packageIcon(index, design)}<span lang="ja">${design.ja}</span><small class="edition">${design.label}</small><strong class="nickname">${nickname(item, seen.get(item + t)!)}</strong><small>${t}</small></div>`
+          return `<div class="${t}"><span class="edition-art" data-rarity="${t}">${packageIcon(index, design)}</span><span lang="ja">${design.ja}</span><small class="edition">${design.label}</small><strong class="nickname">${nickname(item, seen.get(item + t)!)}</strong><small>${t}</small></div>`
         })
         .join('')
       const lines = [...lessons[item]]

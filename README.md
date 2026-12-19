@@ -74,7 +74,7 @@ Preview a 1080 × 1350 PNG generated locally. Use the device share sheet where a
 
 ## Daily challenge and private rooms
 
-Open Menu for Daily. Its date is set at page load in UTC. Everyone gets the same seeded deliveries that day. The first result stays on this device, and subsequent attempts are practice. Local scores are unverified.
+Open Menu for Daily. A new challenge starts at midnight UTC. An open tab updates automatically and catches up when it comes back into view. Each date saves its own attempt and first score. Everyone gets the same seeded deliveries that day. The first result stays on this device, and subsequent attempts are practice. Local scores are unverified.
 
 ### Private rooms are temporarily disabled
 

@@ -35,7 +35,8 @@ import { prompt, type Command, type Transition } from './shift'
 import { newSeed, persist, restore } from './arcade-save'
 import './style.css'
 import './arcade.css'
-import { dailyChallenge } from './daily'
+import './rarity-aura.css'
+import { dailyChallenge, utcDay } from './daily'
 import { openShare } from './share-dialog'
 import { progressCard, resultCard } from './share-model'
 import { portrait } from './portraits'
@@ -47,7 +48,7 @@ introduceCast(root)
 const ui = createUI(root)
 const statusPanel = arcadeUI(root)
 const solo = localSession(restore())
-const daily = dailyChallenge()
+let daily = dailyChallenge()
 const midori = districtSession('midori')
 const trip = journey()
 const shop = createShop(root, trip)
@@ -146,6 +147,7 @@ function loadLevel() {
   const shift = session.snapshot
   const batch = arcade ? Math.floor((shift.benches[shift.active]?.id ?? 0) / everyday.length) : 0
   const design = packaging(item, arcade ? shift.seed : classicSeed, batch)
+  canvas.dataset.rarity = inLab() ? '' : design.tier
   book.visit(state.level, design, inLab(), !arcade || !!shift.benches[shift.active])
   model = models[item](scene.render, design)
   if (!state.preparation) for (const piece of state.loose) model.detach?.(piece, 1)
@@ -317,10 +319,12 @@ solo.subscribe((t) => {
   persist(t.shift)
   if (session === solo) receive(t)
 })
-for (const game of [daily.session, midori, lab, trip.session])
+function watchSession(game: GameSession) {
   game.subscribe((t) => {
     if (session === game) receive(t)
   })
+}
+for (const game of [daily.session, midori, lab, trip.session]) watchSession(game)
 
 async function dispatch(action: Action) {
   if (busy) return false
@@ -501,6 +505,7 @@ theme.onclick = () => {
 }
 updatePass()
 function switchMode(name: string) {
+  if (name === 'daily') refreshDaily()
   menu.classList.remove('welcome')
   welcome = false
   menu.close()
@@ -547,13 +552,37 @@ mode.onclick = () => {
   if (!busy) {
     if (session === rooms?.session) rooms.open()
     else {
+      refreshDaily()
       updatePass()
       book.updateCount()
       menu.showModal()
     }
   }
 }
-root.querySelector<HTMLElement>('#day')!.textContent = daily.date + ' · UTC'
+const dayLabel = root.querySelector<HTMLElement>('#day')!
+dayLabel.textContent = daily.date + ' · UTC'
+function refreshDaily() {
+  const date = utcDay()
+  if (date === daily.date) return false
+  const playing = session === daily.session
+  if (playing && (busy || tutor.dialog.open || document.querySelector('#share-dialog[open]'))) return false
+  daily.session.dispose()
+  daily = dailyChallenge(date)
+  watchSession(daily.session)
+  dayLabel.textContent = daily.date + ' · UTC'
+  if (playing) {
+    session = daily.session
+    report.close()
+    showBench()
+    if (session.snapshot.status === 'ready') tell('A new UTC Daily Challenge is ready!')
+  }
+  return playing
+}
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) refreshDaily()
+})
+window.addEventListener('pageshow', refreshDaily)
+window.addEventListener('focus', refreshDaily)
 for (const key of ['classic', 'daily', 'arcade', 'midori', 'lab'])
   root.querySelector<HTMLElement>('#' + key)!.onclick = () => switchMode(key)
 root.querySelector<HTMLElement>('#guide')!.onclick = () => {
@@ -600,6 +629,7 @@ if (welcome) {
 } else showBench()
 rooms?.resume()
 const clock = setInterval(() => {
+  if (refreshDaily()) return
   if (
     session !== rooms?.session &&
     !menu.open &&

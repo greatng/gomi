@@ -2,8 +2,9 @@ import { validShift } from './arcade-save'
 import { localSession } from './session'
 import { startShift, type Shift } from './shift'
 
-export function dailyChallenge() {
-  const date = new Date().toISOString().slice(0, 10)
+export const utcDay = () => new Date().toISOString().slice(0, 10)
+
+export function dailyChallenge(date = utcDay()) {
   const seed = Number(date.replaceAll('-', ''))
   const key = 'gomi.daily.' + date
   let state = startShift(seed)
