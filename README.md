@@ -2,6 +2,8 @@
 
 Sort the leftovers from a convenience store lunch at a Japanese neighborhood collection station. The rules belong to a fictional town. Actual collection rules vary by municipality.
 
+The main menu offers Campaign, Infinite Rush, and Daily Challenge. Open **Practice & challenges** for Classic, Lunch rush, Cabinet Run, Midori Park, and District 13. Daily rankings are next to the Daily Challenge button.
+
 ## Arcade shift
 
 Choose any item on the six-slot belt to load a free bench. Select **A** or **B** to return to a parked puzzle, including its loose parts and washing progress. A completed bench can immediately take another item. Both benches share a score and combo.

@@ -16,7 +16,7 @@ with sync_playwright() as pw:
     def tap(*selectors):
         for selector in selectors:
             page.tap(selector)
-    tap('#meet')
+    tap('#menu-options summary','#meet')
     expect(page.locator('.roster svg')).to_have_count(5)
     capture('neighbors')
     tap('#neighbors button')
@@ -36,7 +36,7 @@ with sync_playwright() as pw:
     capture('karasu')
     page.reload()
     expect(page.locator('.visitor')).to_have_text('Shoo 5')
-    tap('#mode','#meet')
+    tap('#mode','#menu-options summary','#meet')
     page.evaluate('for(let i=0;i<10;i++)window.advance()')
     tap('#neighbors button','#resume')
     expect(page.locator('.visitor')).to_have_text('Shoo 5')

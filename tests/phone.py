@@ -9,6 +9,7 @@ with sync_playwright() as pw:
     page.set_default_timeout(4000)
     page.add_locator_handler(page.locator('#lesson[open]'), lambda: page.click('#lesson button'))
     page.goto(os.getenv('ROOM_URL','http://127.0.0.1:4173/'))
+    page.click('#practice-modes summary')
     page.click('#arcade')
     def check_clearance():
         if page.locator('#lesson').is_visible(): page.tap('#lesson button')
@@ -36,6 +37,7 @@ with sync_playwright() as pw:
         page.screenshot(path='../recycling/arcade.png')
     page.tap('#cap-control')
     page.tap('#mode')
+    page.click('#practice-modes summary')
     page.tap('#classic')
     for i,part in enumerate(['can','cap','lid','carton','news','box','jarLid','stopper','foil','wrapper','seal']):
         page.evaluate("""level=>localStorage.setItem('gomi.shift.v1',JSON.stringify({

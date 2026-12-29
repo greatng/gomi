@@ -33,6 +33,7 @@ with sync_playwright() as pw:
     page.tap('#share-progress')
     card('journey','3/120 stars')
     page.tap('.return')
+    page.click('#practice-modes summary')
     page.tap('#arcade')
     if page.locator('#lesson').is_visible(): page.tap('#lesson button')
     page.tap('#mode')

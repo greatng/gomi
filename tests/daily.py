@@ -22,6 +22,11 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,direct
     window.setInterval = (fn,ms) => ms === 1000 ? (window.advance=fn, -1) : timer(fn,ms)""")
     page.add_locator_handler(page.locator('#lesson[open]'), lambda: page.click('#lesson button'))
     page.goto(f'http://127.0.0.1:{server.server_port}/Gomi.html')
+    expect(page.locator('#campaign')).to_be_visible()
+    expect(page.locator('#infinite')).to_be_visible()
+    expect(page.locator('#daily')).to_be_visible()
+    expect(page.locator('#arcade')).to_be_hidden()
+    page.click('#practice-modes summary')
     page.click('#arcade')
     for id in ['mode','daily','can-control','drain-target']:
         page.click('#'+id)

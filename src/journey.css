@@ -307,3 +307,37 @@
 @keyframes story-sway {
   50% { transform: translate(2px, -1px); }
 }
+
+#menu .main-modes {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+#menu .main-modes button { margin: 0; }
+#menu .daily-menu {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px;
+}
+#menu .daily-menu [data-leaderboard] {
+  width: auto;
+  padding-inline: 8px;
+  font-size: 12px;
+  background: #e5ebd9;
+}
+#menu .daily-menu [data-leaderboard]:hover { background: #f3cb76; }
+#menu .menu-section {
+  margin-top: 6px;
+  border-top: 1px solid #b9ae91;
+  text-align: left;
+}
+#menu .menu-section summary {
+  display: list-item;
+  align-content: center;
+  min-height: 44px;
+  padding: 6px 3px;
+  cursor: pointer;
+  font: 700 14px system-ui;
+}
+#menu .menu-submenu button { background: #e5ebd9; }
+#menu .menu-submenu button:hover { background: #f3cb76; }

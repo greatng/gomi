@@ -10,6 +10,7 @@ with sync_playwright() as pw:
     page.add_init_script("""const timer=window.setInterval;
     window.setInterval=(fn,ms)=>ms===1000?(window.advance=fn,-1):timer(fn,ms)""")
     page.goto(os.getenv('ROOM_URL','http://127.0.0.1:4173/'))
+    page.click('#practice-modes summary')
     page.click('#arcade')
     page.tap('#lesson button')
     page.tap('[data-pick="3"]')

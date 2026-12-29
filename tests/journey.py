@@ -40,7 +40,7 @@ with sync_playwright() as pw:
         page.screenshot(path='../journey.png')
     tap('#depart','#lesson button','#news-control','#papers-target')
     expect(page.locator('#shift-progress')).to_have_text('1/4 sorted')
-    tap('#mode','#arcade')
+    tap('#mode','#practice-modes summary','#arcade')
     expect(page.locator('#shift-progress')).to_have_text('0/18 sorted')
     tap('#mode','#campaign','#depart')
     expect(page.locator('#shift-progress')).to_have_text('1/4 sorted')

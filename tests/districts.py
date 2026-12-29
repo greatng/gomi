@@ -11,6 +11,7 @@ with sync_playwright() as pw:
     window.setInterval=(fn,ms)=>ms===1000?(window.advance=fn,-1):timer(fn,ms)""")
     page.add_locator_handler(page.locator('#lesson[open]'), lambda: page.click('#lesson button'))
     page.goto(environ.get('ROOM_URL','http://127.0.0.1:4173/'))
+    page.click('#practice-modes summary')
     page.click('#arcade')
     errors=[]
     page.on('pageerror', lambda e:errors.append(str(e)))
@@ -19,7 +20,7 @@ with sync_playwright() as pw:
             page.tap('#' + selector)
     def rinse():
         page.evaluate('for(let i=0;i<5;i++)window.advance()')
-    taps('mode','lab','can-control','drain-target')
+    taps('mode','practice-modes summary','lab','can-control','drain-target')
     rinse()
     taps('metal-target')
     page.tap('[data-pick="1"]')
@@ -31,11 +32,11 @@ with sync_playwright() as pw:
     rinse()
     taps('plastic-target')
     expect(page.locator('#shift-progress')).to_have_text('3/18 sorted')
-    taps('mode','midori','can-control','drain-target')
+    taps('mode','practice-modes summary','midori','can-control','drain-target')
     page.tap('[data-pick="1"]')
     taps('cap-control','plastic-target')
     expect(page.locator('#score')).to_have_text('300')
-    taps('mode','lab')
+    taps('mode','practice-modes summary','lab')
     expect(page.locator('#shift-progress')).to_have_text('3/18 sorted')
     assert not errors,errors
     browser.close()

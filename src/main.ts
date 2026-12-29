@@ -648,6 +648,7 @@ mode.onclick = () => {
       refreshDaily()
       updatePass()
       book.updateCount()
+      menu.querySelectorAll('details').forEach((section) => { section.open = false })
       menu.showModal()
     }
   }
