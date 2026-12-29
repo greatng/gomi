@@ -61,8 +61,6 @@ export function visitPhase(s: Shift) {
       label: 'Shoo Karasu' + (food ? ' away from ' + food : '') + ', ' + (6 - age) + ' seconds left',
       locked: false,
     }
-  if (s.cabinet?.equipped === 'canRare' && !s.cabinet.used)
-    return { action: 'Rescue', label: 'Rescue the parcel with Yuzu', locked: false }
   return {
     action: 'Back ' + (9 - age),
     label: 'Karasu returns ' + (food ?? 'the delivery') + ' in ' + (9 - age) + ' seconds',

@@ -231,7 +231,7 @@ export function createManual(root: HTMLElement, routes: { unlocked: () => number
       level.append(' ', mark)
     },
     updateCount() {
-      root.querySelector('#guide')!.textContent = 'Discovery manual · ' + seen.size + '/' + total
+      root.querySelector('#guide')!.textContent = 'Inventory & guide · ' + seen.size + '/' + total
     },
     open() {
       render()

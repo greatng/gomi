@@ -15,7 +15,7 @@ test('delivery previews match the seeded parcels through rush and recovery', () 
   }
 })
 
-test('Infinite Rush keeps the clock running beyond three minutes and retries the seed', () => {
+test('Lunchpocalypse keeps the clock running beyond three minutes and retries the seed', () => {
   const ready = startInfinite(1234)
   const running = reduceShift(ready, { type: 'focus', slot: 0 }).shift
   // Skip to a late wave with an empty belt, keeping the scheduled cursor in sync.
@@ -42,4 +42,17 @@ test('each missed delivery costs a life and the third ends the run', () => {
   assert.deepEqual([...seen], [3, 2, 1, 0])
   assert.equal(shift.status, 'lost')
   assert.equal(shift.lost, 3)
+})
+
+test('Lunchpocalypse uses the equipped passive perk without changing its wave rules', async () => {
+  const { startLunchpocalypse, lunchpocalypseRules } = await import('../src/infinite-session.ts')
+  let assisted = startLunchpocalypse(123, 'canEpic')
+  const move = action => { assisted = lunchpocalypseRules(assisted, { type: 'move', id: 0, action }).shift }
+  move({ type: 'select', piece: 'can' })
+  move({ type: 'drop', target: 'drain' })
+  assert.equal(assisted.cabinet.used, true)
+  assert.equal(assisted.sink.duration, 1)
+  const late = lunchpocalypseRules({ ...assisted, elapsed: 89 }, { type: 'tick' }).shift
+  assert.equal(late.event.kind, 'water')
+  assert.equal(late.infinite, true)
 })

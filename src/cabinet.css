@@ -15,17 +15,6 @@
 .cabinet-title h2 { margin: 0; font-size: 22px; }
 #cabinet-brief label { display: block; font-weight: bold; margin-bottom: 4px; }
 #cabinet-brief select { width: 100%; }
-#cabinet-brief select, #cabinet-brief button, #hold-delivery { min-height: 44px; font: inherit; }
+#cabinet-brief select, #cabinet-brief button { min-height: 44px; font: inherit; }
 #start-cabinet { width: 100%; }
-#hold-delivery {
-  width: 100%;
-  margin-bottom: 4px;
-  background: #ffe197;
-  color: #28454a;
-  border: 1px solid;
-  border-radius: 4px;
-  cursor: pointer;
-  font-weight: 700;
-}
-#hold-delivery:disabled { opacity: .85; cursor: default; }
 .collectible-name .edition-art { flex: 0 0 52px; }

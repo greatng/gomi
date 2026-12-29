@@ -19,7 +19,7 @@ export const collectibles = {
     name: 'Yuzu Soda Can',
     tier: 'Rare',
     home: 'Any district that stocks soda cans',
-    perk: 'Rescue one parcel after Karasu grabs it.',
+    perk: 'Automatically rescue one parcel when Karasu grabs it.',
   },
   canLegendary: {
     item: 'can',
@@ -43,7 +43,7 @@ export const collectibles = {
     name: 'Evening Edition Newspaper',
     home: 'Paper Club and other newspaper routes',
     suggested: '3-1',
-    perk: 'Cover every newspaper in the rain with one tap.',
+    perk: 'Automatically cover the newspaper stack just before it gets wet.',
   },
   bentoRare: {
     item: 'bento',
@@ -59,7 +59,7 @@ export const collectibles = {
     name: 'Express Cardboard Box',
     home: 'Industrial District · Loading dock',
     stage: '7-1',
-    perk: 'Tap Hold delivery to delay the next arrival by four seconds.',
+    perk: 'Delay one arrival by four seconds when the belt is full.',
   },
   bottleLegendary: {
     item: 'bottle',
@@ -75,7 +75,7 @@ export const collectibles = {
     name: 'Rich Milk Carton',
     home: 'Scissor Practice and other milk carton routes',
     suggested: '3-3',
-    perk: 'Hand-press one box or prepared carton during an outage.',
+    perk: 'Automatically flatten one box or cut carton during an outage.',
   },
 } as const satisfies Record<string, CollectibleSpec>
 

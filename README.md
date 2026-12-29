@@ -2,7 +2,7 @@
 
 Sort the leftovers from a convenience store lunch at a Japanese neighborhood collection station. The rules belong to a fictional town. Actual collection rules vary by municipality.
 
-The main menu offers Campaign, Infinite Rush, and Daily Challenge. Open **Practice & challenges** for Classic, Lunch rush, Cabinet Run, Midori Park, and District 13. Daily rankings are next to the Daily Challenge button.
+The main menu offers Campaign, Lunchpocalypse, and Daily Challenge. Open **Practice & challenges** for Classic, Lunch rush, Cabinet Run, Midori Park, and District 13. Daily rankings are next to the Daily Challenge button.
 
 ## Arcade shift
 
@@ -175,21 +175,21 @@ For local use with these variables configured, run `npm run build` followed by `
 
 Each browser installation can post one score per UTC day. Replay validation checks the game rules, while browser identity and the timing of player inputs are self-reported. The leaderboard is intended for community play.
 
-## Collectibles and Infinite Rush
+## Collectibles and Lunchpocalypse
 
-Finish sorting an item to collect its print. Earlier discoveries remain owned. **Discovery Manual → Equip & hunt** lists all eight equipable prints, their perks and their routes. Pin one missing edition at a time. A campaign clear on a matching route earns one hunt mark, and the third clear guarantees the print. A natural find ends its hunt early. A Cabinet Run uses one equipped perk with one charge per shift. Its briefing lets players choose Lunch rush, Sudden downpour, Water shortage, or Power outage, then equip a print. Equipment perks are confined to Cabinet Run.
+Finish sorting an item to collect its print. Earlier discoveries remain owned. **Inventory & guide → Inventory & hunts** lists all eight equipable prints, their perks and their routes. Pin one missing edition at a time. A campaign clear on a matching route earns one hunt mark, and the third clear guarantees the print. A natural find ends its hunt early. A Cabinet Run uses one equipped perk with one charge per shift. Its briefing lets players choose Lunch rush, Sudden downpour, Water shortage, or Power outage, then equip a print. Perks activate automatically once per shift in Cabinet Run and Lunchpocalypse. Equip one in the inventory. The loadout is fixed for a run and its retries. A fresh shift uses the currently equipped print. Assisted Lunchpocalypse best scores are saved separately.
 
 | Print | Cabinet perk |
 | --- | --- |
-| Yuzu Soda Can | Rescue one parcel after Karasu grabs it |
+| Yuzu Soda Can | Automatically rescue one parcel when Karasu grabs it |
 | Sakura Soda Can | Add five seconds to the first overflow countdown |
 | Peach Soda Can | Shorten the first rinse by two seconds |
 | Evening Edition Newspaper | Cover the stack during a downpour |
 | Makunouchi Bento | Preserve a live combo through one wrong-bin toss |
-| Express Cardboard Box | Use Hold delivery to delay one scheduled delivery by four seconds |
+| Express Cardboard Box | Delay one arrival by four seconds when the belt is full |
 | Matcha Tea Bottle | Run one extra rinse when the water tank is empty |
-| Rich Milk Carton | Use Press once during an outage |
+| Rich Milk Carton | Automatically flatten one box or cut carton during an outage |
 
-**Infinite Rush** is a local solo prototype with 30-second waves. The belt forecasts incoming items and highlights the last five seconds before delivery. Later waves add more complex items and paired arrivals, with lighter recovery waves between rushes. Three missed deliveries end a run. Retry keeps the same delivery seed, and New shift rolls a different one. Local best scores are saved on the device.
+**Lunchpocalypse** is a local solo prototype with 30-second waves. The belt forecasts incoming items and highlights the last five seconds before delivery. Later waves add more complex items and paired arrivals, with lighter recovery waves between rushes. Three missed deliveries end a run. Retry keeps the same delivery seed, and New shift rolls a different one. Local best scores are saved on the device.
 
-Run `python tests/rush.py` after building the standalone game to check the cabinet and Infinite Rush on a phone-sized viewport.
+Run `python tests/rush.py` after building the standalone game to check the cabinet and Lunchpocalypse on a phone-sized viewport.

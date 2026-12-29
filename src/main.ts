@@ -1,4 +1,5 @@
-import { canHandPress, pressOffline } from './events'
+import { createInfiniteSession } from './infinite-session'
+import { pressOffline } from './events'
 import { eventPanel } from './event-ui'
 import { createShop } from './shop'
 import './decor.css'
@@ -23,7 +24,7 @@ import { makeCarton, makeNews, makeBox, makeJar, makeIssho } from './recycling-m
 import { makeYogurt, makeOnigiri, makePudding } from './store-models'
 import { collectibleDesign, collectibles, parcelDesign } from './collectibles'
 import { cabinetBrief } from './cabinet-ui'
-import { cabinetRules, cabinetShift, canHoldDelivery } from './cabinet'
+import { cabinetRules, cabinetShift } from './cabinet'
 import { makeCan } from './can'
 import { everyday, hint, initial, levels, step, type Action, type Destination, type Piece } from './game'
 import { wireInput } from './input'
@@ -33,7 +34,7 @@ import { createScene } from './scene'
 import { createUI } from './ui'
 import { createConveyor } from './conveyor'
 import { localSession, type GameSession } from './session'
-import { prompt, startInfinite, type Command, type Transition } from './shift'
+import { prompt, type Command, type Transition } from './shift'
 import { newSeed, persist, restore } from './arcade-save'
 import './style.css'
 import './arcade.css'
@@ -51,18 +52,6 @@ introduceCast(root)
 const ui = createUI(root)
 const statusPanel = arcadeUI(root)
 const solo = localSession(restore())
-const infiniteBestKey = 'gomi.infinite.best'
-let infiniteBest = 0
-try {
-  const best = Number(localStorage.getItem(infiniteBestKey))
-  if (Number.isSafeInteger(best) && best >= 0) infiniteBest = best
-} catch {}
-const infinite = localSession(startInfinite(newSeed(), infiniteBest))
-infinite.subscribe(({ shift }) => {
-  if (shift.best <= infiniteBest) return
-  infiniteBest = shift.best
-  try { localStorage.setItem(infiniteBestKey, String(infiniteBest)) } catch {}
-})
 let daily = dailyChallenge()
 const updateLeaderboard = createLeaderboard(root, () => daily)
 const midori = districtSession('midori')
@@ -88,6 +77,7 @@ let session: GameSession = solo
 persist(session.snapshot)
 let arcade = true
 let welcome = false
+let resumeInfinite = false
 try {
   const lastMode = localStorage.getItem('gomi.mode')
   welcome = !lastMode && solo.snapshot.status === 'ready'
@@ -96,7 +86,7 @@ try {
   if (lastMode === 'lab') session = lab
   if (lastMode === 'midori') session = midori
   if (lastMode === 'daily') session = daily.session
-  if (lastMode === 'infinite') session = infinite
+  resumeInfinite = lastMode === 'infinite'
 } catch {}
 const mode = root.querySelector<HTMLButtonElement>('#mode')!
 const conveyor = createConveyor(
@@ -130,6 +120,8 @@ function teachCrow() {
 tutor.dialog.addEventListener('close', teachCrow)
 const toolbox = createToolbox(root, tell, () => busy)
 const book = createManual(root, { unlocked: trip.unlocked, open: (index) => map.open(index) })
+const infinite = createInfiniteSession(() => book.equipped)
+if (resumeInfinite) session = infinite
 let cabinet: GameSession | undefined
 const briefing = cabinetBrief(root, book, (scenario, equipped) => {
   const active = cabinet?.snapshot
@@ -141,8 +133,6 @@ const briefing = cabinetBrief(root, book, (scenario, equipped) => {
   }
   switchMode('cabinet')
 })
-const holdDelivery = root.querySelector<HTMLButtonElement>('#hold-delivery')!
-holdDelivery.onclick = () => send({ type: 'hold-delivery' })
 let huntReport = ''
 let previousCampaignStatus = trip.session.snapshot.status
 trip.session.subscribe(({ shift }) => {
@@ -215,14 +205,6 @@ function refreshUI() {
   root.dataset.activeBench = shift ? String(shift.active) : ''
   conveyor(shift)
   showEvent(shift)
-  const express = shift?.cabinet?.equipped === 'boxLegendary'
-  holdDelivery.hidden = !express
-  if (express && shift?.cabinet) {
-    holdDelivery.disabled = !canHoldDelivery(shift)
-    holdDelivery.textContent = shift.cabinet.delayId === shift.cursor
-      ? 'Next delivery held'
-      : shift.cabinet.used ? 'Delivery hold used' : 'Hold next delivery +4s'
-  }
   ui.update(state, shift)
   root.classList.toggle('decorated', !!shift?.upgrades?.includes('decor'))
   shop.refresh()
@@ -231,21 +213,19 @@ function refreshUI() {
   statusPanel(shift, session === rooms?.session)
   if (openingReport) root.querySelector('#assessment')!.innerHTML = verdict(shift)
   signs(inLab(), shift)
-  if (shift?.infinite) root.querySelector('#level')!.textContent = 'Infinite Rush'
+  if (shift?.infinite) root.querySelector('#level')!.textContent = 'Lunchpocalypse'
   if (session === midori) root.querySelector('#level')!.textContent = 'Midori'
   if (shift?.stars && !shift.stage && !shift.cabinet && session !== rooms?.session) medals(district(), shift.stars)
   if (session === rooms?.session) root.querySelector('#level')!.textContent = rooms.header()
   const isDaily = session === daily.session
-  root.querySelector<HTMLElement>('#daily-rank')!.hidden = !isDaily
   if (isDaily) root.querySelector('#level')!.textContent = 'Daily'
   if (shift?.cabinet) root.querySelector('#level')!.textContent =
-    'Cabinet · ' + collectibles[shift.cabinet.equipped].name.split(' ')[0] + (shift.cabinet.used ? ' used' : ' ready')
+    (shift.infinite ? 'Lunchpocalypse · ' : 'Cabinet · ') + collectibles[shift.cabinet.equipped].name.split(' ')[0] + (shift.cabinet.used ? ' used' : ' ready')
   const hunt = root.querySelector<HTMLElement>('#hunt-reward')!
   hunt.hidden = !shift?.stage || !huntReport
   hunt.textContent = huntReport
   book.badge(!shift?.cabinet && !shift?.infinite)
-  root.querySelector('#fresh')!.textContent = isDaily ? 'Arcade' : 'New shift'
-  root.querySelector('#retry')!.textContent = isDaily ? 'Practice' : 'Retry'
+  root.querySelector<HTMLButtonElement>('#retry')!.title = isDaily ? 'Retry for practice' : ''
   if (isDaily && shift && (shift.status === 'won' || shift.status === 'lost'))
     root.querySelector('#summary')!.textContent = daily.summary(shift)
   const stage = shift?.stage
@@ -265,7 +245,7 @@ function refreshUI() {
       'All 3 stars possible'
     restart.classList.toggle('missed-star', stars < 3)
   } else restart.classList.remove('missed-star')
-  root.querySelector<HTMLElement>('#leave-stage')!.hidden = !stage
+  root.querySelector<HTMLElement>('#fresh')!.hidden = !stage
   if (stage && shift) {
     const won = shift.status === 'won'
     const cleared = won && stage.index === stages.length - 1
@@ -308,7 +288,7 @@ function refreshUI() {
   root.querySelector<HTMLElement>('.pieces')!.inert = !!washing
   root.classList.toggle('rinsing', !!washing)
   const tool = requiredTool(state, levels[state.level].pieces[0])
-  toolbox.update(!!tool, tool, !!shift && pressOffline(shift) && !canHandPress(shift))
+  toolbox.update(!!tool, tool, !!shift && pressOffline(shift))
   canvas.style.visibility = shift && (!shift.benches[shift.active] || state.complete) ? 'hidden' : ''
 }
 
@@ -349,7 +329,7 @@ function receive({ shift, effect, message, target }: Transition) {
     refreshUI()
     teachCrow()
     if (effect === 'rinse') sound('done')
-    if (message.startsWith('Pulse') || effect === 'rinse' || effect === 'overflow' || effect === 'finish')
+    if (message.startsWith('Pulse') || effect === 'rinse' || effect === 'overflow' || effect === 'finish' || effect === 'greet')
       tell(message)
     if (effect === 'tick' && shift.sink?.slot === shift.active && !message.startsWith('Pulse'))
       tell(prompt(shift))
@@ -560,11 +540,11 @@ const map = campaignMap(root, trip, (index) => {
   switchMode('campaign')
 })
 root.querySelector<HTMLElement>('#campaign')!.onclick = () => map.open()
-root.querySelector<HTMLElement>('#leave-stage')!.onclick = () => {
-  switchMode('arcade')
-  mode.click()
-}
 function updatePass() {
+  const loadout = infinite.snapshot.status === 'running' ? infinite.snapshot.cabinet?.equipped : book.equipped
+  root.querySelector('#infinite-equipped')!.textContent = loadout
+    ? 'Endless waves · ' + collectibles[loadout].name
+    : 'Endless waves · Local best'
   root.querySelector('#cabinet-equipped')!.textContent = book.equipped
     ? collectibles[book.equipped].name + ' equipped'
     : 'Equip a collectible in the Discovery Manual'
@@ -594,6 +574,9 @@ theme.onclick = () => {
 }
 updatePass()
 function switchMode(name: string) {
+  if (name === 'infinite' && infinite.snapshot.status !== 'running' &&
+      infinite.snapshot.cabinet?.equipped !== book.equipped)
+    infinite.dispatch({ type: 'restart', seed: newSeed() })
   if (name === 'daily') refreshDaily()
   menu.classList.remove('welcome')
   welcome = false
@@ -641,17 +624,27 @@ rooms?.session.subscribe((t) => {
     ticking = false
   }
 })
-mode.onclick = () => {
-  if (!busy) {
-    if (session === rooms?.session) rooms.open()
-    else {
-      refreshDaily()
-      updatePass()
-      book.updateCount()
-      menu.querySelectorAll('details').forEach((section) => { section.open = false })
-      menu.showModal()
-    }
+const resumeButton = root.querySelector<HTMLButtonElement>('#resume')!
+const menuNewShift = root.querySelector<HTMLButtonElement>('#menu-new-shift')!
+function openModeMenu() {
+  if (busy) return
+  if (session === rooms?.session) {
+    rooms.open()
+    return
   }
+  refreshDaily()
+  updatePass()
+  book.updateCount()
+  resumeButton.textContent = report.open ? 'Back to results' : 'Back to work'
+  menuNewShift.hidden = !report.open || session === daily.session || session === trip.session || session === cabinet
+  menu.querySelectorAll('details').forEach((section) => { section.open = false })
+  menu.showModal()
+}
+mode.onclick = openModeMenu
+root.querySelector<HTMLButtonElement>('#report-menu')!.onclick = openModeMenu
+menuNewShift.onclick = () => {
+  menu.close()
+  send({ type: 'restart', seed: newSeed() })
 }
 const dayLabel = root.querySelector<HTMLElement>('#day')!
 dayLabel.textContent = daily.date + ' · UTC'
@@ -751,20 +744,11 @@ root.querySelector('#restart-run')!.addEventListener('click', () => {
   send({ type: 'retry' })
 })
 root.querySelector('#retry')!.addEventListener('click', () => send({ type: 'retry' }))
-root
-  .querySelector('#fresh')!
-  .addEventListener('click', () =>
-    session === trip.session
-      ? map.open(
-          session.snapshot.stage!.index +
-            Number(session.snapshot.status === 'won' && session.snapshot.stage!.index < 39),
-        )
-      : session === cabinet
-        ? briefing.open()
-        : session === daily.session
-          ? switchMode('arcade')
-        : send({ type: 'restart', seed: newSeed() }),
-  )
+root.querySelector('#fresh')!.addEventListener('click', () => {
+  if (session !== trip.session) return
+  const { stage, status } = session.snapshot
+  if (stage) map.open(stage.index + Number(status === 'won' && stage.index < stages.length - 1))
+})
 window.addEventListener('pagehide', (event) => {
   if (!event.persisted) {
     clearInterval(clock)

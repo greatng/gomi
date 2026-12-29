@@ -18,8 +18,8 @@
 #stars{color:#b74a23;font-size:36px;letter-spacing:5px}
 .pay{margin:10px;font:700 23px monospace}
 #goal{font-size:14px}
-.choices{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
-.choices button{flex:1}
+#report .choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:12px}
+#report .choices button{padding-inline:4px}
 @media(max-width:700px){
 .switches{gap:3px}
 .switches #mode,.switches #music{min-width:46px;font-size:10px;padding:0 5px}
@@ -45,7 +45,7 @@
 #menu button:hover,#lobby button:hover{background:#f3cb76}
 #menu small{display:block;font-size:12px;font-weight:500}
 #menu #resume,#lobby #leave{background:transparent}
-#report #share{margin-top:12px;width:100%}
+#report #fresh{margin-top:8px;width:100%}
 #lobby input,#lobby select{box-sizing:border-box;display:block;margin:4px auto 12px;padding:9px;border:2px solid var(--ink);border-radius:4px;color:inherit;font:600 16px system-ui;width:100%}
 #lobby label{font-weight:700;font-size:13px;text-align:left;display:block}
 #workers{white-space:pre-line;line-height:1.7;background:#eedeba;font-size:14px}

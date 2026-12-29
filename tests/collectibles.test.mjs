@@ -33,9 +33,9 @@ test('Sakura has one overflow extension and Yuzu can release a captured parcel',
   assert.equal(shift.cabinet.used, true)
   const yuzu = cabinetShift(123, 'canRare')
   const rescue = cabinetRules({
-    ...yuzu, started: true, status: 'running', elapsed: 30,
+    ...yuzu, started: true, status: 'running', elapsed: 29,
     visitor: { kind: 'crow', id: yuzu.queue[0].id, arrived: 24 },
-  }, { type: 'greet', id: yuzu.queue[0].id }).shift
+  }, { type: 'tick' }).shift
   assert.equal(rescue.visitor, undefined)
   assert.equal(rescue.cabinet.used, true)
 })
@@ -59,7 +59,8 @@ test('only Evening Edition covers the whole rain stack and the charge resets wit
   assert.deepEqual(protect(normal).event.covered, [1])
   assert.deepEqual(protect(protect(normal)).event.covered, [1, 2])
   const special = cabinetShift(123, 'newsRare', 0, 'rain')
-  const covered = protect(special)
+  const started = cabinetRules(special, { type: 'focus', slot: 0 }).shift
+  const covered = cabinetRules(started, { type: 'tick', seconds: 4 }).shift
   assert.equal(covered.event.protected, true)
   assert.equal(covered.cabinet.used, true)
   assert.equal(protect(covered), covered)
@@ -69,20 +70,17 @@ test('only Evening Edition covers the whole rain stack and the charge resets wit
   assert.equal(fresh.cabinet.used, false)
 })
 
-test('Express delays one scheduled parcel without delaying the next one', () => {
-  const change = (shift, command) => cabinetRules(shift, command).shift
-  let shift = cabinetShift(123, 'boxLegendary')
-  assert.equal(change(shift, { type: 'hold-delivery' }), shift)
-  shift = change(shift, { type: 'focus', slot: 0 })
-  shift = change(shift, { type: 'hold-delivery' })
-  assert.equal(change(shift, { type: 'hold-delivery' }), shift)
-  const cursor = shift.cursor
-  shift = change(shift, { type: 'tick', seconds: 15 })
-  assert.equal(shift.cursor, cursor)
-  shift = change(shift, { type: 'tick', seconds: 1 })
-  assert.equal(shift.cursor, cursor + 1)
-  shift = change(shift, { type: 'tick', seconds: 8 })
-  assert.equal(shift.cursor, cursor + 2)
+test('Express delays the first full-belt arrival automatically', () => {
+  const ready = cabinetShift(123, 'boxLegendary')
+  const shift = { ...ready, started: true, status: 'running', elapsed: 11,
+    queue: [...ready.queue, ...ready.queue.map((item) => ({ ...item, id: item.id + 8 }))],
+  }
+  const shielded = cabinetRules(shift, { type: 'tick' }).shift
+  assert.equal(shielded.cursor, shift.cursor)
+  assert.equal(shielded.cabinet.used, true)
+  assert.equal(shielded.overflow, 0)
+  const arrival = cabinetRules(shielded, { type: 'tick', seconds: 4 }).shift
+  assert.ok(arrival.overflow > 0)
 })
 
 test('Makunouchi keeps the combo through one wrong toss', () => {
@@ -118,7 +116,7 @@ test('Matcha spends the reserve only when a dry tank accepts a valid rinse', () 
 test('Rich Milk hand-presses once and standard controls still obey the outage', () => {
   const press = { type: 'move', id: 0, action: { type: 'select', piece: 'box', tool: 'press' } }
   const ready = cabinetShift(123, 'cartonLegendary', 0, 'outage')
-  const result = cabinetRules(ready, press)
+  const result = cabinetRules(ready, { ...press, action: { type: 'select', piece: 'box' } })
   assert.equal(result.effect, 'press')
   assert.equal(result.shift.benches[0].state.preparation, 'flat')
   assert.equal(result.shift.cabinet.used, true)

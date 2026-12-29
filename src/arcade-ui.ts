@@ -58,10 +58,10 @@ export function arcadeUI(root: HTMLElement) {
           ? 'お疲れ様！ All three stars earned.'
           : gap + ' more ' + (gap === 1 ? 'item' : 'items') + ' for the next star.'
       if (s.infinite) {
-        el('result').textContent = 'Infinite Rush complete'
+        el('result').textContent = 'Lunchpocalypse over'
         el('stars').textContent = ''
         el('summary').textContent = 'Reached wave ' + waveAt(s.elapsed) + ' · ' + s.done + ' sorted'
-        el('goal').textContent = 'Three missed deliveries · Local best ' + s.best.toLocaleString() + ' pts'
+        el('goal').textContent = 'Three missed deliveries · ' + (s.cabinet ? 'Assisted best ' : 'Local best ') + s.best.toLocaleString() + ' pts'
       }
       report.showModal()
       el('retry').focus()

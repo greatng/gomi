@@ -1,7 +1,8 @@
-import { initial, levels, type Item } from './game.ts'
-import { arrivalTimes } from './arcade-clock.ts'
+import { initial, levels, step, type Item } from './game.ts'
+import { canProtect, canHandPress, pressOffline } from './events.ts'
+import { requiredTool } from './tools.ts'
 import type { Collectible } from './collectibles.ts'
-import { initialDeliveryCount, reduceShift, startShift, type Command, type Shift, type Transition } from './shift.ts'
+import { beltCapacity, reduceShift, scheduledArrival, startShift, type Command, type Shift, type Transition } from './shift.ts'
 
 export const scenarios = {
   standard: { title: 'Lunch rush', detail: 'Standard deliveries with one Karasu visit.' },
@@ -17,11 +18,10 @@ export interface CabinetLoadout {
   delayId?: number
   equipped: Collectible
   used: boolean
-  crowSeen: boolean
 }
 
 export function cabinetShift(seed: number, equipped: Collectible, best = 0, scenario: CabinetScenario = 'standard'): Shift {
-  const shift: Shift = { ...startShift(seed, best), cabinet: { equipped, scenario, used: false, crowSeen: false } }
+  const shift: Shift = { ...startShift(seed, best), cabinet: { equipped, scenario, used: false } }
   const level = (item: Item) => levels.findIndex((entry) => entry.item === item)
   const parcel = (id: number, item: Item) => ({ id, level: level(item), condition: 'standard' as const })
   if (scenario === 'rain') {
@@ -36,37 +36,22 @@ export function cabinetShift(seed: number, equipped: Collectible, best = 0, scen
   return shift
 }
 
-export function canHoldDelivery(shift: Shift) {
-  return shift.status === 'running' && shift.cabinet?.equipped === 'boxLegendary' &&
-    !shift.cabinet.used && !shift.overflow && shift.elapsed < arrivalTimes[shift.cursor - initialDeliveryCount]
-}
-
 export function cabinetRules(previous: Shift, command: Command): Transition {
   const loadout = previous.cabinet!
-  if (command.type === 'retry' || command.type === 'restart') {
+  if (loadout && !previous.infinite && (command.type === 'retry' || command.type === 'restart')) {
     const seed = command.type === 'retry' ? previous.seed : command.seed
     return { shift: cabinetShift(seed, loadout.equipped, previous.best, loadout.scenario), effect: 'start', message: '' }
-  }
-
-  if (command.type === 'hold-delivery') {
-    if (!canHoldDelivery(previous))
-      return { shift: previous, effect: 'blocked', message: 'No upcoming delivery to hold.' }
-    return {
-      shift: { ...previous, cabinet: { ...loadout, used: true, delayId: previous.cursor } },
-      effect: 'greet',
-      message: 'Express Box held the next delivery for four extra seconds.',
-    }
   }
 
   const crow = previous.visitor
   if (crow && (command.type === 'greet' || (command.type === 'pick' && command.id === crow.id))) {
     const locked = previous.elapsed - crow.arrived >= 6
-    if (command.id !== crow.id || (locked && (loadout.used || loadout.equipped !== 'canRare')))
+    if (command.id !== crow.id || locked)
       return { shift: previous, effect: 'blocked', message: 'Karasu is holding that parcel.' }
     return {
-      shift: { ...previous, visitor: undefined, cabinet: { ...loadout, used: loadout.used || !!locked } },
+      shift: { ...previous, visitor: undefined },
       effect: 'greet',
-      message: locked ? 'Yuzu rescued the parcel!' : 'Karasu flew off!',
+      message: 'Karasu flew off!',
     }
   }
 
@@ -78,28 +63,37 @@ export function cabinetRules(previous: Shift, command: Command): Transition {
     }
     return result
   }
-  return applyCabinet(previous, reduceShift(previous, command))
+  const hold = command.type === 'tick' && previous.status === 'running' &&
+    loadout?.equipped === 'boxLegendary' && !loadout.used && !previous.overflow &&
+    previous.queue.length >= beltCapacity(previous) && previous.elapsed + 1 === scheduledArrival(previous)
+  const input = hold
+    ? { ...previous, cabinet: { ...loadout, used: true, delayId: previous.cursor } }
+    : previous
+  const result = applyCabinet(previous, reduceShift(input, command))
+  return hold ? { ...result, effect: result.effect === 'tick' ? 'greet' : result.effect, message: 'Express Box held the delivery for four seconds.' } : result
 }
 
 function applyCabinet(previous: Shift, transition: Transition): Transition {
   const next = transition.shift
   if (next === previous) return transition
-  const cabinet = { ...next.cabinet! }
+  const cabinet = next.cabinet && { ...next.cabinet }
   const shift = { ...next, cabinet }
   let message = transition.message
+  let effect = transition.effect
   if (shift.status !== 'running') return { ...transition, shift: { ...shift, visitor: undefined } }
-  if (!cabinet.used && cabinet.equipped === 'canLegendary' && !previous.overflow && next.overflow) {
+  if (cabinet && !cabinet.used && cabinet.equipped === 'canLegendary' && !previous.overflow && next.overflow) {
     shift.overflow += 5
     cabinet.used = true
+    effect = effect === 'tick' ? 'greet' : effect
     message = 'Sakura grants five extra seconds!'
   }
-  if (!cabinet.used && cabinet.equipped === 'canEpic' && transition.effect === 'rinse-start' && next.sink) {
+  if (cabinet && !cabinet.used && cabinet.equipped === 'canEpic' && transition.effect === 'rinse-start' && next.sink) {
     const duration = Math.max(1, next.sink.duration - 2)
     shift.sink = { ...next.sink, duration, remaining: duration }
     cabinet.used = true
     message = 'Peach sped up the rinse!'
   }
-  if (!cabinet.used && cabinet.equipped === 'bentoRare' && transition.effect === 'wrong' && previous.combo > 0) {
+  if (cabinet && !cabinet.used && cabinet.equipped === 'bentoRare' && transition.effect === 'wrong' && previous.combo > 0) {
     shift.combo = previous.combo
     shift.fever = previous.fever
     shift.benches = next.benches.map((bench) => bench && {
@@ -109,10 +103,37 @@ function applyCabinet(previous: Shift, transition: Transition): Transition {
     cabinet.used = true
     message = 'Makunouchi saved your combo. ' + transition.message
   }
-  if (!cabinet.crowSeen && shift.elapsed >= 24 && shift.queue.length) {
+  if (!shift.rushCrowSeen && !shift.visitor && shift.elapsed >= 24 && shift.queue.length) {
     shift.visitor = { kind: 'crow', id: shift.queue[0].id, arrived: shift.elapsed }
-    cabinet.crowSeen = true
+    shift.rushCrowSeen = true
   }
-  if (shift.visitor && shift.elapsed - shift.visitor.arrived >= 9) shift.visitor = undefined
-  return { ...transition, shift, message }
+  if (shift.visitor) {
+    const age = shift.elapsed - shift.visitor.arrived
+    if (age >= 6 && cabinet?.equipped === 'canRare' && !cabinet.used) {
+      shift.visitor = undefined
+      cabinet.used = true
+      effect = effect === 'tick' ? 'greet' : effect
+      message = 'Yuzu rescued the parcel!'
+    } else if (age >= 9) shift.visitor = undefined
+  }
+  if (cabinet?.equipped === 'newsRare' && !cabinet.used && shift.event?.kind === 'rain' &&
+      canProtect(previous) && !canProtect(shift)) {
+    shift.event = { ...shift.event, protected: true }
+    cabinet.used = true
+    effect = effect === 'tick' ? 'greet' : effect
+    message = 'Evening Edition covered the papers!'
+  }
+  const bench = shift.benches[shift.active]
+  const piece = bench && levels[bench.state.level].pieces[0]
+  if (cabinet && canHandPress(shift) && pressOffline(shift) && bench && piece &&
+      requiredTool(bench.state, piece) === 'press') {
+    const flattened = step(bench.state, { type: 'select', piece, tool: 'press' }).state
+    shift.benches = shift.benches.map((entry, index) =>
+      index === shift.active ? { ...bench, state: flattened } : entry)
+    cabinet.used = true
+    if (effect === 'select' || effect === 'cut') effect = 'press'
+    else if (effect === 'tick') effect = 'greet'
+    message = 'Rich Milk flattened the parcel!'
+  }
+  return { ...transition, shift, effect, message }
 }

@@ -44,13 +44,15 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,direct
         else:
             route.fulfill(json={'date': '2026-09-14', 'entries': posted})
     page.route('**/api/leaderboard/daily', board)
-    page.click('#daily-rank')
+    page.click('#report-menu')
+    page.click('#menu [data-leaderboard]')
     expect(page.locator('#leaderboard [role="status"]')).to_have_text('No scores yet today.')
     page.fill('#post-score input', 'Trash Panda')
     page.click('#post-score button')
     expect(page.locator('#leaderboard li')).to_contain_text('Trash Panda')
     expect(page.locator('#leaderboard li')).to_contain_text('50 pts')
     page.get_by_role('button', name='Close leaderboard').click()
+    page.click('#resume')
     page.click('#share')
     expect(page.locator('#share-preview')).to_be_visible()
     page.click('#share-copy')
@@ -77,7 +79,9 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,direct
     expect(page.locator('#summary')).to_contain_text('First score 0')
     assert page.evaluate("JSON.parse(localStorage.getItem('gomi.daily.2026-09-14')).first") == 50
     assert page.evaluate("JSON.parse(localStorage.getItem('gomi.daily.2026-09-15')).state.seed") == 20260915
-    page.click('#fresh')
+    page.click('#report-menu')
+    page.click('#practice-modes summary')
+    page.click('#arcade')
     expect(page.locator('#time')).to_have_text('3:00')
     page.click('#mode')
     page.evaluate("window.dailyNow='2026-09-16T00:00:00Z'; document.dispatchEvent(new Event('visibilitychange'))")

@@ -94,16 +94,16 @@ export function eventView(
       const age = s.elapsed - event.arrived
       if (!onBelt.length || age >= dryAt) return
       const label = event.stack ? unprotected.length + ' uncovered' : 'Cover the newspaper'
-      const coverAll = s.cabinet?.equipped === 'newsRare' && !s.cabinet.used && unprotected.length > 1
+      const autoCover = s.cabinet?.equipped === 'newsRare' && !s.cabinet.used
       return {
         kind: event.kind,
         title: 'Rain',
         detail: !unprotected.length
           ? 'Newspaper covered.'
           : age < rainDeadline
-            ? label + ' · ' + (rainDeadline - age) + 's'
+            ? (autoCover ? 'Evening Edition will cover the stack' : label + ' · ' + (rainDeadline - age) + 's')
             : 'Wet newspaper dries in ' + (dryAt - age) + 's.',
-        action: canProtect(s) ? (coverAll ? 'Cover stack' : 'Protect newspaper') : undefined,
+        action: canProtect(s) && !autoCover ? 'Protect newspaper' : undefined,
       }
     }
     case 'truck':
@@ -126,7 +126,7 @@ export function eventView(
           kind: event.kind,
           title: 'Power outage',
           detail: canHandPress(s)
-            ? 'Hand press ready · choose Press'
+            ? 'Rich Milk will flatten the next prepared parcel'
             : 'Press online in ' + ((event.endsAt ?? outageEnd) - s.elapsed) + 's.',
         }
       if (s.elapsed < (event.startsAt ?? outageStart))
@@ -166,9 +166,6 @@ export function canProtect(s: Shift) {
 
 export function protectNewspaper(s: Shift, event: Rain): Shift {
   const uncovered = rainOnBelt(s, event).filter((id) => !isCovered(event, id))
-  if (event.stack && s.cabinet?.equipped === 'newsRare' && !s.cabinet.used && uncovered.length > 1) {
-    return { ...s, event: { ...event, protected: true }, cabinet: { ...s.cabinet, used: true } }
-  }
   return {
     ...s,
     event: event.stack

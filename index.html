@@ -39,7 +39,6 @@
   <div id="event-panel" hidden><i aria-hidden="true"></i><div><strong></strong><small></small></div><button type="button" hidden></button></div>
   <div class="belt-heading"><h2 id="belt-action">Conveyor</h2><span id="possible-stars" hidden></span><span id="shift-progress"></span></div>
   <p id="wave-alert" hidden></p>
-  <button id="hold-delivery" type="button" hidden>Hold next delivery +4s</button>
   <div id="belt" class="belt" role="group" aria-label="Items in the conveyor queue"></div>
   <div id="benches" class="benches" role="group" aria-label="Workbenches"></div>
   <p id="belt-hint" class="belt-hint" hidden></p>
@@ -93,8 +92,9 @@
 <div class="pay"><b id="points"></b> pts</div>
 <p id="coin-reward" hidden></p><p id="hunt-reward" hidden></p>
 <div id="summary"></div><p id="goal"></p>
-<div id="assessment"></div><div class="choices"><button id="retry">Retry</button><button id="fresh">New shift</button></div>
-<button id="leave-stage" hidden>Other modes</button><button id="share">Share</button><button id="daily-rank" data-leaderboard hidden>Daily leaderboard</button>
+<div id="assessment"></div>
+<div class="choices"><button id="retry">Retry</button><button id="report-menu">Menu</button><button id="share">Share</button></div>
+<button id="fresh" hidden>Next stage</button>
 </dialog>
 <div id="toolbox" role="group" aria-label="Tools" hidden>
 <strong lang="ja">道具</strong>
@@ -110,7 +110,7 @@
 <div class="pages"><div class="collection-summary"><strong id="count"></strong><button id="share-collection">Share collection</button></div><progress max="55"></progress>
 <p>Finish sorting an item to collect its print. Tap a row for sorting steps.</p>
 <div class="odds">Base odds · Normal 60% · Rare 25% · Legendary 10% · Epic 5%. Some prints only appear on their home routes.</div>
-<details class="cabinet-collection"><summary>Equip &amp; hunt</summary><div id="collection-cabinet"></div></details><div id="entries"></div></div></dialog>
+<details class="cabinet-collection"><summary>Inventory &amp; hunts</summary><div id="collection-cabinet"></div></details><div id="entries"></div></div></dialog>
 <dialog id="journey" aria-label="Campaign map">
 <div class="mapbar">Journey <span class="passport"></span><button id="share-progress" aria-label="Share progress">Share</button><button class="return" aria-label="Close map">×</button></div>
 <div class="travel"><div class="atlas"><canvas aria-label="Island of eight districts"></canvas></div>
@@ -134,15 +134,16 @@
 <div class="ticket">ゴミ　 /　 WORKER PASS</div>
 <h2 id="menu-title">Gomi <span lang="ja">ゴミ</span></h2>
 <button id="resume">Back to work</button>
+<button id="menu-new-shift" hidden>New shift</button>
 <nav class="main-modes" aria-label="Main game modes">
 <button id="campaign">Campaign · ゴミの旅<small id="journey-label"></small></button>
-<button id="infinite">Infinite Rush <small>Endless waves · Local best</small></button>
+<button id="infinite">Lunchpocalypse <small id="infinite-equipped">Endless waves · Local best</small></button>
 <div class="daily-menu">
 <button id="daily"><span class="medals"></span>Daily Challenge <small id="day"></small></button>
 <button type="button" data-leaderboard aria-label="Daily leaderboard">Rankings</button>
 </div>
 </nav>
-<button id="guide">Discovery manual</button>
+<button id="guide">Inventory &amp; guide</button>
 <details class="menu-section" id="practice-modes">
 <summary>Practice &amp; challenges</summary>
 <div class="menu-submenu">

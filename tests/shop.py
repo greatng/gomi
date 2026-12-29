@@ -33,7 +33,7 @@ with sync_playwright() as pw:
         page.evaluate('window.advance();window.advance()')
         tap('#metal-target')
     expect(page.locator('#coin-reward')).to_have_text('+5 coins earned')
-    tap('#leave-stage','#practice-modes summary','#arcade')
+    tap('#report-menu','#practice-modes summary','#arcade')
     expect(page.locator('.belt-pocket')).to_have_count(6)
     expect(page.locator('.bench-button')).to_have_count(2)
     expect(page.locator('.lanterns')).to_be_hidden()

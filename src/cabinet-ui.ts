@@ -28,8 +28,8 @@ export function cabinetBrief(
     forecast.textContent = scenarios[id].detail +
       (recommended ? ' Suggested: ' + collectibles[recommended].name + '.' : '')
     note.textContent = isCollectible(perk.value)
-      ? collectibles[perk.value].perk + ' One use per shift.'
-      : book.ownedPerks.length ? 'Choose a collectible to use this run.' : 'Collect a print from Equip & hunt in the Discovery Manual.'
+      ? collectibles[perk.value].perk + ' Activates automatically once per shift.'
+      : book.ownedPerks.length ? 'Choose a collectible to use this run.' : 'Collect a print from Inventory & hunts in the Discovery Manual.'
     start.disabled = !isCollectible(perk.value)
   }
 

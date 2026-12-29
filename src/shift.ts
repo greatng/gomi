@@ -6,7 +6,6 @@ import {
   surprise,
   canProtect,
   protectNewspaper,
-  canHandPress,
   hasSpareRinse,
   collectTruck,
   pressOffline,
@@ -45,6 +44,7 @@ export interface SinkJob {
 }
 export interface Shift extends Score {
   infinite?: true
+  rushCrowSeen?: true
   cabinet?: import('./cabinet.ts').CabinetLoadout
   event?: CampaignEvent
   legacyEvents?: boolean
@@ -77,7 +77,6 @@ export interface Shift extends Score {
 
 export type Command =
   | { type: 'protect' }
-  | { type: 'hold-delivery' }
   | { type: 'greet'; id: number }
   | { type: 'pick'; id: number }
   | { type: 'focus'; slot: number }
@@ -182,8 +181,12 @@ function keepWorkAvailable(s: Shift): Shift {
   return deliver(s)
 }
 
+export function scheduledArrival(s: Shift) {
+  return s.infinite ? infiniteArrival(s.cursor).at : arrivalTimes[s.cursor - initialDeliveryCount]
+}
+
 function heldDelivery(s: Shift) {
-  return s.cabinet?.delayId === s.cursor && s.elapsed < arrivalTimes[s.cursor - initialDeliveryCount] + 4
+  return s.cabinet?.delayId === s.cursor && s.elapsed < scheduledArrival(s) + 4
 }
 
 function deliver(s: Shift): Shift {
@@ -372,14 +375,8 @@ export function reduceShift(s: Shift, command: Command): Transition {
   switch (command.type) {
     case 'protect': {
       if (s.event?.kind !== 'rain' || !canProtect(s)) return blocked('No newspaper to protect.')
-      const protectedShift = protectNewspaper(running, s.event)
-      const message = !s.cabinet?.used && protectedShift.cabinet?.used
-        ? 'Evening Edition covered the stack!'
-        : 'Newspaper covered!'
-      return transition(protectedShift, 'greet', message)
+      return transition(protectNewspaper(running, s.event), 'greet', 'Newspaper covered!')
     }
-    case 'hold-delivery':
-      return blocked('No delivery hold available.')
     case 'greet':
       return blocked('No visitor here.')
     case 'focus':
@@ -414,7 +411,7 @@ export function reduceShift(s: Shift, command: Command): Transition {
       const bench = s.benches[s.active]
       if (!bench || bench.id !== command.id || bench.state.complete) return blocked(prompt(s))
       if (s.sink?.slot === s.active) return blocked(prompt(s))
-      if (command.action.type === 'select' && command.action.tool === 'press' && pressOffline(s) && !canHandPress(s))
+      if (command.action.type === 'select' && command.action.tool === 'press' && pressOffline(s))
         return blocked('Power outage. The press is offline.')
       const { state, effect, message } = step(bench.state, command.action)
       const target = command.action.type === 'drop' ? command.action.target : undefined
@@ -433,12 +430,8 @@ export function reduceShift(s: Shift, command: Command): Transition {
       }
       const prepared = prepare(s, state)
       const shift = updateBench(running, s.active, prepared, effect)
-      const handPressed = effect === 'press' && pressOffline(s) && canHandPress(s)
-      if (handPressed && s.cabinet) shift.cabinet = { ...s.cabinet, used: true }
-      const feedback = handPressed ? 'Rich Milk hand-pressed the parcel!' :
-        state.complete || state !== prepared ? prompt(shift) : message
       return {
-        ...transition(shift, effect, feedback),
+        ...transition(shift, effect, state.complete || state !== prepared ? prompt(shift) : message),
         target,
         bench: s.active,
       }

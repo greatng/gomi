@@ -118,7 +118,8 @@ export function createConveyor(
     alert.hidden = !shift.infinite
     if (shift.infinite) {
       const incoming = incomingParcel(shift.seed, shift.cursor)
-      const seconds = Math.max(0, incoming.at - shift.elapsed)
+      const delay = shift.cabinet?.delayId === shift.cursor ? 4 : 0
+      const seconds = Math.max(0, incoming.at + delay - shift.elapsed)
       alert.dataset.urgent = String(seconds <= 5)
       const wave = 'Wave ' + waveAt(shift.elapsed)
       alert.textContent = wave + ' · ' + (seconds === 0 ? 'Waiting: ' : 'In ' + seconds + 's: ') + incoming.names.join(' + ')
