@@ -167,7 +167,9 @@ Run `node --experimental-strip-types scripts/pace.mjs` to compare all 40 routes 
 
 Open **Daily leaderboard** in the menu or on the Daily result. Players choose a public nickname and can post their first completed attempt of the UTC day. The game server replays their moves and computes the points before saving to Supabase. Older local scores without a recorded replay cannot be posted. Rankings show the top 20, ordered by score, items sorted, and time of submission.
 
-Apply the SQL migration in `supabase/migrations` to the Gomi Supabase project. Set `SUPABASE_URL` and `SUPABASE_SECRET_KEY` on the game server and run `npm run build` followed by `npm run rooms`. A legacy service-role key also works. Keep the key in the server environment. Deploy the game and API together on the same origin. The HTML download can still be played offline.
+The leaderboard migration is applied to the Gomi Supabase project. Deploy the repository on Vercel with the Vite preset and Node.js 24. Vercel serves the game and the same-origin `/api/leaderboard/daily` function. In the Vercel project’s private environment settings, set `SUPABASE_URL` to `https://lniozbrecwfxwhamrqtj.supabase.co` and `SUPABASE_SECRET_KEY` to the project’s server secret key. The function also accepts the Supabase integration’s `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`. Redeploy after changing the environment. Keep server keys out of source and browser builds.
+
+For local use with these variables configured, run `npm run build` followed by `npm run rooms`. The standalone HTML can still be played offline.
 
 Each browser installation can post one score per UTC day. Replay validation checks the game rules, while browser identity and the timing of player inputs are self-reported. The leaderboard is intended for community play.
 

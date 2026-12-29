@@ -6,30 +6,16 @@ import { WebSocket, WebSocketServer } from 'ws'
 import { parseCommand } from './protocol.mjs'
 import { createRooms } from './rooms.mjs'
 import { createLeaderboard } from './leaderboard.mjs'
+import { sameOrigin } from './origin.mjs'
 import { staticFiles } from './static.mjs'
 
 const defaultDist = fileURLToPath(new URL('../dist/', import.meta.url))
 const maxMessageBytes = 2048
 
-function sameOrigin(request) {
-  const origin = request.headers.origin
-  if (!origin) return true
-  try {
-    const url = new URL(origin)
-    return ['http:', 'https:'].includes(url.protocol) && url.host === request.headers.host
-  } catch {
-    return false
-  }
-}
-
 export function createRoomServer({ dist = defaultDist, multiplayer = multiplayerEnabled, tickMs = 1_000, reconnectMs, maxRooms, leaderboard = createLeaderboard() } = {}) {
   const serve = staticFiles(dist)
   const server = createServer((request, response) => {
     if (request.url !== '/api/leaderboard/daily') return serve(request, response)
-    if (!sameOrigin(request)) {
-      response.writeHead(403)
-      return response.end()
-    }
     void leaderboard(request, response)
   })
   const sockets = new WebSocketServer({ noServer: true, maxPayload: maxMessageBytes, perMessageDeflate: false })

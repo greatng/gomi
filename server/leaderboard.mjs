@@ -1,3 +1,4 @@
+import { sameOrigin } from './origin.mjs'
 import { parseCommand } from './protocol.mjs'
 import { reduceShift, startShift } from '../src/shift.ts'
 
@@ -34,8 +35,8 @@ async function readBody(request) {
 }
 
 export function createLeaderboard({
-  url = process.env.SUPABASE_URL,
-  key = process.env.SUPABASE_SECRET_KEY,
+  url = process.env.SUPABASE_URL ?? process.env.NEXT_PUBLIC_SUPABASE_URL,
+  key = process.env.SUPABASE_SECRET_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY,
   request = fetch,
   now = () => new Date(),
 } = {}) {
@@ -44,6 +45,7 @@ export function createLeaderboard({
       res.writeHead(code, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' })
       res.end(JSON.stringify(data))
     }
+    if (!sameOrigin(req)) return reply(403, { error: 'Open Gomi to use the leaderboard.' })
     if (!url || !key) return reply(503, { error: 'The online leaderboard is unavailable.' })
     const date = now().toISOString().slice(0, 10)
     const headers = { apikey: key }

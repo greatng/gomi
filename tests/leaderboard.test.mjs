@@ -60,3 +60,41 @@ test('Daily leaderboard posts one first score and lists public fields', async (t
     date, entries: [{ display_name: 'Sort Star', score: 150, sorted: 1 }],
   })
 })
+
+test('Vercel entrypoint forwards same-origin requests through the shared API', async (t) => {
+  t.mock.method(globalThis, 'fetch', async (url, { headers }) => {
+    assert.equal(url.origin, 'https://project.supabase.co')
+    assert.equal(headers.Authorization, 'Bearer eyJ-test-service-role')
+    return Response.json([])
+  })
+  const previousUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+  const previousRole = process.env.SUPABASE_SERVICE_ROLE_KEY
+  const previousSecret = process.env.SUPABASE_SECRET_KEY
+  const previousServerUrl = process.env.SUPABASE_URL
+  delete process.env.SUPABASE_SECRET_KEY
+  delete process.env.SUPABASE_URL
+  process.env.NEXT_PUBLIC_SUPABASE_URL = 'https://project.supabase.co'
+  process.env.SUPABASE_SERVICE_ROLE_KEY = 'eyJ-test-service-role'
+  t.after(() => {
+    for (const [name, value] of [
+      ['NEXT_PUBLIC_SUPABASE_URL', previousUrl], ['SUPABASE_SERVICE_ROLE_KEY', previousRole],
+      ['SUPABASE_SECRET_KEY', previousSecret], ['SUPABASE_URL', previousServerUrl],
+    ]) {
+      if (value === undefined) delete process.env[name]
+      else process.env[name] = value
+    }
+  })
+  const { default: handle } = await import('../api/leaderboard/daily.js')
+  async function get(origin) {
+    const received = {}
+    await handle({ method: 'GET', headers: { host: 'game.example', origin } }, {
+      writeHead(code) { received.status = code },
+      end(body) { received.body = JSON.parse(body) },
+    })
+    return received
+  }
+  assert.equal((await get('https://outside.example')).status, 403)
+  const result = await get('https://game.example')
+  assert.equal(result.status, 200)
+  assert.deepEqual(result.body.entries, [])
+})
