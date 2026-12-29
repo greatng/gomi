@@ -8,7 +8,9 @@
     "build": "tsc --noEmit && vite build",
     "standalone": "npm run build && node scripts/standalone.mjs",
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
-    "rooms": "node --experimental-strip-types server/index.mjs"
+    "rooms": "node --experimental-strip-types server/index.mjs",
+    "build:leaderboard": "node scripts/build-leaderboard.mjs",
+    "pretest": "npm run build:leaderboard"
   },
   "dependencies": {
     "three": "^0.180.0",

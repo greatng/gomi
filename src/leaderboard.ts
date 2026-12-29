@@ -18,8 +18,12 @@ export function createLeaderboard(root: HTMLElement, daily: () => Daily) {
   async function api(options?: RequestInit) {
     if (!['http:', 'https:'].includes(location.protocol)) throw new Error('Play the hosted game to use the online leaderboard.')
     const response = await fetch(endpoint, { ...options, signal: AbortSignal.timeout(7000) })
-    if (!response.headers.get('content-type')?.includes('application/json'))
-      throw new Error('Play the hosted game to use the online leaderboard.')
+    if (!response.headers.get('content-type')?.includes('application/json')) {
+      if (response.status === 404) throw new Error('The leaderboard API is missing from this deployment.')
+      if (response.status === 401 || response.status === 403 || response.redirected)
+        throw new Error('The leaderboard API is blocked by this deployment’s access settings.')
+      throw new Error('The leaderboard server is unavailable. Please try again shortly.')
+    }
     const data = await response.json()
     if (!response.ok) throw new Error(data.error)
     return data
