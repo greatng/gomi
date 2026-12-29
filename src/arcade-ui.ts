@@ -1,3 +1,4 @@
+import { waveAt } from './infinite'
 import type { Shift } from './shift'
 import { music } from './music'
 
@@ -21,7 +22,7 @@ export function arcadeUI(root: HTMLElement) {
       scoreMusic('normal')
       return
     }
-    const seconds = (s.stage?.limit ?? 180) - s.elapsed
+    const seconds = s.infinite ? s.elapsed : (s.stage?.limit ?? 180) - s.elapsed
     el('time').textContent = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0')
     el('lives').textContent = '♥'.repeat(s.lives) + '♡'.repeat(3 - s.lives)
     el('lives').setAttribute('aria-label', s.lives + ' lives')
@@ -56,6 +57,12 @@ export function arcadeUI(root: HTMLElement) {
         s.stars === 3
           ? 'お疲れ様！ All three stars earned.'
           : gap + ' more ' + (gap === 1 ? 'item' : 'items') + ' for the next star.'
+      if (s.infinite) {
+        el('result').textContent = 'Infinite Rush complete'
+        el('stars').textContent = ''
+        el('summary').textContent = 'Reached wave ' + waveAt(s.elapsed) + ' · ' + s.done + ' sorted'
+        el('goal').textContent = 'Three missed deliveries · Local best ' + s.best.toLocaleString() + ' pts'
+      }
       report.showModal()
       el('retry').focus()
     }

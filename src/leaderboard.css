@@ -1,0 +1,26 @@
+#leaderboard {
+  width: min(420px, 94vw);
+  max-height: 92dvh;
+  color: var(--ink);
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  border-radius: 8px;
+  padding: 14px;
+  box-shadow: 6px 7px #152c3c;
+  font: 14px system-ui;
+}
+#leaderboard::backdrop { background: #102633b8; }
+#leaderboard .board-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+#leaderboard h2 { margin: 0; font-size: 22px; }
+#leaderboard button, #report [data-leaderboard] { min-height: 44px; cursor: pointer; }
+#leaderboard ol { padding-left: 32px; }
+#leaderboard li { padding: 7px 0; border-bottom: 1px solid #c7b993; overflow-wrap: anywhere; }
+#leaderboard li b { float: right; margin-left: 6px; }
+#post-score label { display: grid; gap: 4px; }
+#post-score input { min-height: 44px; padding: 6px; font: inherit; }
+#post-score button { width: 100%; margin-top: 8px; }

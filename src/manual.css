@@ -181,3 +181,9 @@
 @media (max-width: 365px) {
   #journey .mapbar { padding-inline: 5px; gap: 4px; }
 }
+.cabinet-collection { margin: 10px 0; }
+.cabinet-collection summary { cursor: pointer; font-weight: bold; min-height: 36px; }
+#collection-cabinet section { margin: 5px 0; border: 1px solid; border-radius: 5px; padding: 8px; }
+#collection-cabinet small { display: block; }
+#collection-cabinet button { min-height: 44px; margin: 2px 4px 2px 0; cursor: pointer; }
+#hunt-reward { color: #316450; font-weight: bold; }

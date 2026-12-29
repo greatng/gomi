@@ -1,3 +1,6 @@
+import { collectibles, huntRoutes, isCollectible, nextHuntMark, type Collectible } from './collectibles'
+import { stages } from './journey'
+import type { Shift } from './shift'
 import { collectionCard } from './share-model'
 import { openShare } from './share-dialog'
 import { levels } from './game'
@@ -8,10 +11,19 @@ import './manual.css'
 
 const total = levels.length * tiers.length + laboratory.length
 const key = 'gomi.collection.v1.'
-export function createManual(root: HTMLElement) {
+export function createManual(root: HTMLElement, routes: { unlocked: () => number; open: (index: number) => void }) {
   const dialog = root.querySelector<HTMLDialogElement>('#manual')!
   const entries = dialog.querySelector<HTMLElement>('#entries')!
   const seen = new Map<string, number>()
+  const cabinet = dialog.querySelector<HTMLElement>('#collection-cabinet')!
+  let equipped: Collectible | undefined
+  let pinned: Collectible | undefined
+  const marks: Partial<Record<Collectible, number>> = {}
+  function saveCabinet() {
+    try {
+      localStorage.setItem('gomi.collection.cabinet', JSON.stringify({ equipped, pinned, marks }))
+    } catch {}
+  }
   dialog.querySelector<HTMLButtonElement>('#share-collection')!.onclick = () => {
     const icons = [...tiers]
       .reverse()
@@ -50,6 +62,73 @@ export function createManual(root: HTMLElement) {
       }
     }
   } catch {}
+  try {
+    const saved = JSON.parse(localStorage.getItem('gomi.collection.cabinet') ?? 'null')
+    if (isCollectible(saved?.equipped) && seen.has(saved.equipped)) equipped = saved.equipped
+    if (isCollectible(saved?.pinned) && !seen.has(saved.pinned)) pinned = saved.pinned
+    for (const id of Object.keys(collectibles).filter(isCollectible)) {
+      const count = saved?.marks?.[id]
+      if (Number.isInteger(count) && count >= 0 && count < 3) marks[id] = count
+    }
+  } catch {}
+  function bank(id: string) {
+    if (!id || seen.has(id)) return false
+    const roll = drawName(id)
+    seen.set(id, roll)
+    if (id === pinned) {
+      pinned = undefined
+      saveCabinet()
+    }
+    try {
+      localStorage.setItem(key + id, 'n:' + roll)
+    } catch {}
+    return true
+  }
+  function renderCabinet() {
+    cabinet.replaceChildren()
+    for (const id of Object.keys(collectibles).filter(isCollectible)) {
+      const spec = collectibles[id]
+      const card = document.createElement('section')
+      const owned = seen.has(id)
+      card.className = spec.tier
+      card.dataset.collectible = id
+      const level = levels.findIndex(({ item }) => item === spec.item)
+      const icon = packageIcon(level, edition(spec.item, spec.tier))
+      card.innerHTML = `<div class="collectible-name"><span class="edition-art" data-rarity="${spec.tier}">${icon}</span><b>${spec.name}</b></div><small>${spec.home}</small><p>${spec.perk}</p>`
+      const button = document.createElement('button')
+      button.textContent = owned ? equipped === id ? 'Unequip' : 'Equip' : pinned === id ? 'Unpin hunt' : 'Pin hunt'
+      button.onclick = () => {
+        if (owned) equipped = equipped === id ? undefined : id
+        else pinned = pinned === id ? undefined : id
+        saveCabinet()
+        renderCabinet()
+        const replacement = cabinet.querySelectorAll('section > button')[Object.keys(collectibles).indexOf(id)]
+        if (replacement instanceof HTMLElement) replacement.focus()
+      }
+      card.append(button)
+      if (!owned && id === pinned) {
+        const progress = document.createElement('p')
+        progress.textContent = (marks[id] ?? 0) + '/3 clears · Sort the matching item and clear the shift.'
+        card.append(progress)
+        const available = huntRoutes(id, stages, routes.unlocked())
+        for (const stage of available.slice(0, 3)) {
+          const jump = document.createElement('button')
+          jump.textContent = stage.number + ' · ' + stage.name
+          jump.onclick = () => {
+            dialog.close()
+            routes.open(stage.index)
+          }
+          card.append(jump)
+        }
+        if (!available.length) {
+          const locked = document.createElement('p')
+          locked.textContent = 'Advance in Campaign to unlock a matching route.'
+          card.append(locked)
+        }
+      }
+      cabinet.append(card)
+    }
+  }
   dialog.querySelector<HTMLButtonElement>('#close-book')!.onclick = () => dialog.close()
   function row(title: string, lines: string[], cards: string, active: boolean) {
     const entry = document.createElement('details')
@@ -63,6 +142,7 @@ export function createManual(root: HTMLElement) {
   }
   function render() {
     entries.replaceChildren()
+    renderCabinet()
     levels.forEach(({ item, title }, index) => {
       const active = current === item
       const known = tiers.some((t) => seen.has(item + t))
@@ -79,7 +159,7 @@ export function createManual(root: HTMLElement) {
           'In Classic, the item flattens automatically when you ' +
             (item === 'box' ? 'tap it.' : 'rinse it.'),
         )
-      if (known) row(title, lines, cards, active)
+      if (known || active) row(title, lines, cards, active)
       else
         entries.insertAdjacentHTML(
           'beforeend',
@@ -98,26 +178,53 @@ export function createManual(root: HTMLElement) {
   }
   return {
     dialog,
+    get equipped() { return equipped },
+    get ownedPerks() { return [...seen.keys()].filter(isCollectible) },
+    equip(id: Collectible) {
+      if (!seen.has(id)) return false
+      equipped = id
+      saveCabinet()
+      return true
+    },
+    collect(level: number, design: Design, lab: boolean) {
+      const id = lab ? 'lab' + laboratory[level][0] : levels[level].item + design.tier
+      const added = bank(id)
+      if (added && current === (lab ? id : levels[level].item)) {
+        name = nickname(levels[level].item, seen.get(id)!)
+        fresh = false
+      }
+      return added
+    },
+    clear(shift: Shift) {
+      const id = pinned
+      if (!id) return ''
+      const count = nextHuntMark(marks[id] ?? 0, id, shift)
+      if (count === (marks[id] ?? 0)) return ''
+      if (count === 3) {
+        bank(id)
+        delete marks[id]
+        saveCabinet()
+        return collectibles[id].name + ' collected!'
+      }
+      marks[id] = count
+      saveCabinet()
+      return collectibles[id].name + ' hunt · ' + count + '/3 clears'
+    },
     visit(level: number, design: Design, lab: boolean, occupied: boolean) {
       current = occupied ? (lab ? 'lab' + laboratory[level][0] : levels[level].item) : ''
       tier = occupied && !lab ? design.tier : undefined
       if (!current) return
       const id = current + (tier ?? '')
       fresh = !seen.has(id)
-      const roll = seen.get(id) ?? drawName(id)
-      seen.set(id, roll)
-      name = nickname(levels[level].item, roll)
-      try {
-        localStorage.setItem(key + id, 'n:' + roll)
-      } catch {}
+      name = fresh ? levels[level].title : nickname(levels[level].item, seen.get(id)!)
     },
-    badge() {
+    badge(useNickname: boolean) {
       const level = root.querySelector<HTMLElement>('#level')!
       if (!tier) return
       const mark = document.createElement('span')
       mark.className = 'rarity ' + tier
       mark.textContent = (fresh ? '★ ' : '') + tier
-      if (root.dataset.district === 'arcade' && root.classList.contains('arcade-mode')) {
+      if (useNickname && root.dataset.district === 'arcade' && root.classList.contains('arcade-mode')) {
         level.title = level.textContent ?? ''
         level.textContent = name
       } else mark.title = name

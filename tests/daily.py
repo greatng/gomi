@@ -27,6 +27,25 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,direct
         page.click('#'+id)
     page.evaluate('for(let i=0;i<80;i++) window.advance()')
     expect(page.locator('#summary')).to_contain_text('First score 50')
+    posted = []
+    def board(route):
+        if route.request.method == 'POST':
+            payload = route.request.post_data_json
+            assert payload['name'] == 'Trash Panda'
+            assert payload['date'] == '2026-09-14'
+            assert payload['commands']
+            posted.append({'display_name': payload['name'], 'score': 50, 'sorted': 0})
+            route.fulfill(json={'alreadyPosted': False})
+        else:
+            route.fulfill(json={'date': '2026-09-14', 'entries': posted})
+    page.route('**/api/leaderboard/daily', board)
+    page.click('#daily-rank')
+    expect(page.locator('#leaderboard [role="status"]')).to_have_text('No scores yet today.')
+    page.fill('#post-score input', 'Trash Panda')
+    page.click('#post-score button')
+    expect(page.locator('#leaderboard li')).to_contain_text('Trash Panda')
+    expect(page.locator('#leaderboard li')).to_contain_text('50 pts')
+    page.get_by_role('button', name='Close leaderboard').click()
     page.click('#share')
     expect(page.locator('#share-preview')).to_be_visible()
     page.click('#share-copy')
@@ -59,9 +78,9 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,direct
     page.evaluate("window.dailyNow='2026-09-16T00:00:00Z'; document.dispatchEvent(new Event('visibilitychange'))")
     expect(page.locator('#day')).to_contain_text('2026-09-16')
     page.click('#guide')
-    expect(page.locator('.edition-art[data-rarity="Epic"]')).to_be_visible()
+    expect(page.locator('#entries .edition-art[data-rarity="Epic"]')).to_be_visible()
     for tier in ['Rare','Legendary','Epic']:
-        assert page.locator(f'.edition-art[data-rarity="{tier}"] svg').evaluate(
+        assert page.locator(f'#entries .edition-art[data-rarity="{tier}"] svg').evaluate(
             'icon => getComputedStyle(icon).filter'
         ) != 'none'
     if os.getenv('CAPTURE'):

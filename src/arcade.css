@@ -75,8 +75,8 @@
 /* Position the stopwatch above the basin, clear of the faucet. */
 #sink-clock {
   position:absolute;
-  top:0; transform:translateY(-50%);
-  left:2%;
+  top:12%; transform:translateY(-50%);
+  left:4%;
   width:clamp(34px,7vh,50px);
   aspect-ratio:1;
   pointer-events:none;
@@ -106,3 +106,12 @@
   border:1px solid var(--ink);
   border-radius:50%;
 }
+#wave-alert {
+  margin: 3px 0;
+  padding: 4px 6px;
+  border-radius: 4px;
+  background: #243d44;
+  color: #fff0c4;
+  font: 700 11px/1.3 system-ui;
+}
+#wave-alert[data-urgent='true'] { background: #7e3e2a; }

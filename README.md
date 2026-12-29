@@ -162,3 +162,30 @@ Runs already in progress before this update finish under their previous rules. O
 ### Campaign pacing
 
 Run `node --experimental-strip-types scripts/pace.mjs` to compare all 40 routes at three simulated input speeds. The script uses the campaign rules and a fixed seed, handles one item at a time and waits for each rinse. It assumes correct choices, excludes reading time and does not plan around pulses. Results are a comparison tool, not human playtest data. Existing in-progress saves keep the previous deadlines and delivery schedule until a fresh run.
+
+## Daily leaderboard
+
+Open **Daily leaderboard** in the menu or on the Daily result. Players choose a public nickname and can post their first completed attempt of the UTC day. The game server replays their moves and computes the points before saving to Supabase. Older local scores without a recorded replay cannot be posted. Rankings show the top 20, ordered by score, items sorted, and time of submission.
+
+Apply the SQL migration in `supabase/migrations` to the Gomi Supabase project. Set `SUPABASE_URL` and `SUPABASE_SECRET_KEY` on the game server and run `npm run build` followed by `npm run rooms`. A legacy service-role key also works. Keep the key in the server environment. Deploy the game and API together on the same origin. The HTML download can still be played offline.
+
+Each browser installation can post one score per UTC day. Replay validation checks the game rules, while browser identity and the timing of player inputs are self-reported. The leaderboard is intended for community play.
+
+## Collectibles and Infinite Rush
+
+Finish sorting an item to collect its print. Earlier discoveries remain owned. **Discovery Manual → Equip & hunt** lists all eight equipable prints, their perks and their routes. Pin one missing edition at a time. A campaign clear on a matching route earns one hunt mark, and the third clear guarantees the print. A natural find ends its hunt early. A Cabinet Run uses one equipped perk with one charge per shift. Its briefing lets players choose Lunch rush, Sudden downpour, Water shortage, or Power outage, then equip a print. Equipment perks are confined to Cabinet Run.
+
+| Print | Cabinet perk |
+| --- | --- |
+| Yuzu Soda Can | Rescue one parcel after Karasu grabs it |
+| Sakura Soda Can | Add five seconds to the first overflow countdown |
+| Peach Soda Can | Shorten the first rinse by two seconds |
+| Evening Edition Newspaper | Cover the stack during a downpour |
+| Makunouchi Bento | Preserve a live combo through one wrong-bin toss |
+| Express Cardboard Box | Use Hold delivery to delay one scheduled delivery by four seconds |
+| Matcha Tea Bottle | Run one extra rinse when the water tank is empty |
+| Rich Milk Carton | Use Press once during an outage |
+
+**Infinite Rush** is a local solo prototype with 30-second waves. The belt forecasts incoming items and highlights the last five seconds before delivery. Later waves add more complex items and paired arrivals, with lighter recovery waves between rushes. Three missed deliveries end a run. Retry keeps the same delivery seed, and New shift rolls a different one. Local best scores are saved on the device.
+
+Run `python tests/rush.py` after building the standalone game to check the cabinet and Infinite Rush on a phone-sized viewport.

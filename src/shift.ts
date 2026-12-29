@@ -1,9 +1,13 @@
+import { infiniteArrival, infiniteParcel, rushAt } from './infinite.ts'
 import { requiredTool } from './tools.ts'
 import { everyday, hint, initial, levels, step, type Action, type Destination, type State } from './game.ts'
 import type { Score } from './score.ts'
 import {
   surprise,
   canProtect,
+  protectNewspaper,
+  canHandPress,
+  hasSpareRinse,
   collectTruck,
   pressOffline,
   refillWater,
@@ -40,6 +44,8 @@ export interface SinkJob {
   duration: number
 }
 export interface Shift extends Score {
+  infinite?: true
+  cabinet?: import('./cabinet.ts').CabinetLoadout
   event?: CampaignEvent
   legacyEvents?: boolean
   upgrades?: import('./economy.ts').Upgrade[]
@@ -71,6 +77,7 @@ export interface Shift extends Score {
 
 export type Command =
   | { type: 'protect' }
+  | { type: 'hold-delivery' }
   | { type: 'greet'; id: number }
   | { type: 'pick'; id: number }
   | { type: 'focus'; slot: number }
@@ -156,35 +163,52 @@ export function startShift(seed: number, best = 0, original = false, legacyEight
   }
 }
 
+export function startInfinite(seed: number, best = 0): Shift {
+  return {
+    ...startShift(seed, best),
+    infinite: true,
+    total: Number.MAX_SAFE_INTEGER,
+    cursor: 3,
+    queue: [infiniteParcel(seed, 1), infiniteParcel(seed, 2)],
+  }
+}
+
 function terminal(s: Shift) {
   return s.status === 'won' || s.status === 'lost'
 }
 
 function keepWorkAvailable(s: Shift): Shift {
-  if (terminal(s) || s.queue.length || s.benches.some((bench) => bench && !bench.state.complete)) return s
+  if (s.infinite || terminal(s) || s.queue.length || s.benches.some((bench) => bench && !bench.state.complete)) return s
   return deliver(s)
 }
 
+function heldDelivery(s: Shift) {
+  return s.cabinet?.delayId === s.cursor && s.elapsed < arrivalTimes[s.cursor - initialDeliveryCount] + 4
+}
+
 function deliver(s: Shift): Shift {
+  if (heldDelivery(s)) return s
   if (s.cursor >= s.total || s.queue.length >= beltCapacity(s)) return s
   const extra = surprise(s)
+  const item = s.infinite ? infiniteParcel(s.seed, s.cursor) :
+    (s.stage?.orders ?? manifest(s.seed, s.original, s.legacyEight))[s.cursor]
   return {
     ...s,
     ...(extra ? { event: extra } : {}),
-    queue: [...s.queue, (s.stage?.orders ?? manifest(s.seed, s.original, s.legacyEight))[s.cursor]],
+    queue: [...s.queue, item],
     cursor: s.cursor + 1,
     overflow: 0,
   }
 }
 
 function settle(s: Shift): Shift {
-  const won = s.done + s.lost === s.total && s.lives > 0
-  const lost = s.lives === 0 || s.elapsed >= (s.stage?.limit ?? shiftSeconds)
+  const won = !s.infinite && s.done + s.lost === s.total && s.lives > 0
+  const lost = s.lives === 0 || (!s.infinite && s.elapsed >= (s.stage?.limit ?? shiftSeconds))
   if (!won && !lost) return s
   return {
     ...s,
     status: won ? 'won' : 'lost',
-    stars: starRating(s.done),
+    stars: s.infinite ? 0 : starRating(s.done),
     rush: false,
     overflow: 0,
     fever: 0,
@@ -248,6 +272,8 @@ function updateBench(s: Shift, slot: number, next: State, effect: Effect): Shift
 }
 
 function arriving(s: Shift) {
+  if (heldDelivery(s)) return false
+  if (s.infinite) return s.elapsed >= infiniteArrival(s.cursor).at
   if (s.stage) {
     const batch = s.event?.kind === 'festival' ? Math.floor((s.cursor - 3) / 2) + 1 : s.cursor - 2
     return s.cursor < s.total && s.elapsed >= batch * s.stage.spacing
@@ -261,7 +287,7 @@ function clearWaitingDelivery(s: Shift): Shift {
 
 function oneSecond(s: Shift): Transition {
   let next = { ...s, elapsed: s.elapsed + 1, fever: Math.max(0, s.fever - 1) }
-  next.rush = isRush(next.elapsed)
+  next.rush = next.infinite ? rushAt(next.elapsed) : isRush(next.elapsed)
   let effect: Effect = 'tick'
   let bench: number | undefined
   if (next.event?.kind === 'water') next.event = refillWater(next)
@@ -287,6 +313,10 @@ function oneSecond(s: Shift): Transition {
     if (next.queue.length < beltCapacity(next)) {
       next = deliver(next)
       if (next.event?.kind === 'festival' && arriving(next)) next = deliver(next)
+      if (next.infinite) {
+        while (arriving(next) && next.queue.length < beltCapacity(next)) next = deliver(next)
+        if (arriving(next)) next.overflow = overflowGrace
+      }
       if (effect === 'tick') effect = 'delivery'
     } else {
       next.overflow = s.overflow === 0 ? overflowGrace : s.overflow - 1
@@ -318,7 +348,7 @@ function tick(s: Shift, seconds: number): Transition {
   if (s.status !== 'running' || !Number.isFinite(seconds) || seconds < 1) return transition(s, 'tick')
   let result = transition(s, 'tick')
   let notable: Transition | undefined
-  const count = Math.min(shiftSeconds - s.elapsed, Math.floor(seconds))
+  const count = Math.min(s.infinite ? shiftSeconds : shiftSeconds - s.elapsed, Math.floor(seconds))
   for (let i = 0; i < count && !terminal(result.shift); i++) {
     result = oneSecond(result.shift)
     if (result.effect !== 'tick') {
@@ -331,16 +361,25 @@ function tick(s: Shift, seconds: number): Transition {
 
 export function reduceShift(s: Shift, command: Command): Transition {
   const blocked = (message: string) => transition(s, 'blocked', message)
+  if (s.infinite && (command.type === 'retry' || command.type === 'restart'))
+    return transition(startInfinite(command.type === 'retry' ? s.seed : command.seed, s.best))
   if (command.type === 'retry') return transition(startShift(s.seed, s.best, s.original, s.legacyEight))
   if (command.type === 'restart') return transition(startShift(command.seed, s.best, command.original))
   if (command.type === 'tick') return tick(s, command.seconds ?? 1)
   if (terminal(s)) return blocked(prompt(s))
-  if (command.type === 'deliver') return transition(deliver(s), 'delivery')
+  if (command.type === 'deliver') return s.infinite ? blocked('Wait for the next delivery.') : transition(deliver(s), 'delivery')
   const running: Shift = s.started ? s : { ...s, started: true, status: 'running' }
   switch (command.type) {
-    case 'protect':
+    case 'protect': {
       if (s.event?.kind !== 'rain' || !canProtect(s)) return blocked('No newspaper to protect.')
-      return transition({ ...running, event: { ...s.event, protected: true } }, 'greet', 'Newspaper covered!')
+      const protectedShift = protectNewspaper(running, s.event)
+      const message = !s.cabinet?.used && protectedShift.cabinet?.used
+        ? 'Evening Edition covered the stack!'
+        : 'Newspaper covered!'
+      return transition(protectedShift, 'greet', message)
+    }
+    case 'hold-delivery':
+      return blocked('No delivery hold available.')
     case 'greet':
       return blocked('No visitor here.')
     case 'focus':
@@ -375,23 +414,31 @@ export function reduceShift(s: Shift, command: Command): Transition {
       const bench = s.benches[s.active]
       if (!bench || bench.id !== command.id || bench.state.complete) return blocked(prompt(s))
       if (s.sink?.slot === s.active) return blocked(prompt(s))
-      if (command.action.type === 'select' && command.action.tool === 'press' && pressOffline(s))
+      if (command.action.type === 'select' && command.action.tool === 'press' && pressOffline(s) && !canHandPress(s))
         return blocked('Power outage. The press is offline.')
       const { state, effect, message } = step(bench.state, command.action)
       const target = command.action.type === 'drop' ? command.action.target : undefined
       if (effect === 'rinse') {
         if (s.sink) return blocked('The sink is busy on the other bench.')
-        if (s.event?.kind === 'water' && !s.event.charges)
-          return blocked('Wait for the water tank to refill.')
+        const dryTank = s.event?.kind === 'water' && !s.event.charges
+        if (dryTank && !hasSpareRinse(s)) return blocked('Wait for the water tank to refill.')
         const duration = rinseDuration(s, bench.condition)
         const shift = { ...running, sink: { id: bench.id, slot: s.active, remaining: duration, duration } }
-        if (s.event?.kind === 'water') shift.event = rinseSupply(s)
-        return { ...transition(shift, 'rinse-start'), target, bench: s.active }
+        if (s.event?.kind === 'water') {
+          if (dryTank && s.cabinet) {
+            shift.cabinet = { ...s.cabinet, used: true }
+          } else shift.event = rinseSupply(s)
+        }
+        return { ...transition(shift, 'rinse-start', dryTank ? 'Matcha supplied a reserve rinse!' : undefined), target, bench: s.active }
       }
       const prepared = prepare(s, state)
       const shift = updateBench(running, s.active, prepared, effect)
+      const handPressed = effect === 'press' && pressOffline(s) && canHandPress(s)
+      if (handPressed && s.cabinet) shift.cabinet = { ...s.cabinet, used: true }
+      const feedback = handPressed ? 'Rich Milk hand-pressed the parcel!' :
+        state.complete || state !== prepared ? prompt(shift) : message
       return {
-        ...transition(shift, effect, state.complete || state !== prepared ? prompt(shift) : message),
+        ...transition(shift, effect, feedback),
         target,
         bench: s.active,
       }

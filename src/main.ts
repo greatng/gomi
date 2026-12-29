@@ -1,4 +1,4 @@
-import { pressOffline } from './events'
+import { canHandPress, pressOffline } from './events'
 import { eventPanel } from './event-ui'
 import { createShop } from './shop'
 import './decor.css'
@@ -21,7 +21,9 @@ import { makeBottle } from './bottle'
 import { drawCalendar } from './calendar'
 import { makeCarton, makeNews, makeBox, makeJar, makeIssho } from './recycling-models'
 import { makeYogurt, makeOnigiri, makePudding } from './store-models'
-import { packaging } from './packaging'
+import { collectibleDesign, collectibles, parcelDesign } from './collectibles'
+import { cabinetBrief } from './cabinet-ui'
+import { cabinetRules, cabinetShift, canHoldDelivery } from './cabinet'
 import { makeCan } from './can'
 import { everyday, hint, initial, levels, step, type Action, type Destination, type Piece } from './game'
 import { wireInput } from './input'
@@ -31,11 +33,12 @@ import { createScene } from './scene'
 import { createUI } from './ui'
 import { createConveyor } from './conveyor'
 import { localSession, type GameSession } from './session'
-import { prompt, type Command, type Transition } from './shift'
+import { prompt, startInfinite, type Command, type Transition } from './shift'
 import { newSeed, persist, restore } from './arcade-save'
 import './style.css'
 import './arcade.css'
 import './rarity-aura.css'
+import { createLeaderboard } from './leaderboard'
 import { dailyChallenge, utcDay } from './daily'
 import { openShare } from './share-dialog'
 import { progressCard, resultCard } from './share-model'
@@ -48,7 +51,20 @@ introduceCast(root)
 const ui = createUI(root)
 const statusPanel = arcadeUI(root)
 const solo = localSession(restore())
+const infiniteBestKey = 'gomi.infinite.best'
+let infiniteBest = 0
+try {
+  const best = Number(localStorage.getItem(infiniteBestKey))
+  if (Number.isSafeInteger(best) && best >= 0) infiniteBest = best
+} catch {}
+const infinite = localSession(startInfinite(newSeed(), infiniteBest))
+infinite.subscribe(({ shift }) => {
+  if (shift.best <= infiniteBest) return
+  infiniteBest = shift.best
+  try { localStorage.setItem(infiniteBestKey, String(infiniteBest)) } catch {}
+})
 let daily = dailyChallenge()
+const updateLeaderboard = createLeaderboard(root, () => daily)
 const midori = districtSession('midori')
 const trip = journey()
 const shop = createShop(root, trip)
@@ -80,6 +96,7 @@ try {
   if (lastMode === 'lab') session = lab
   if (lastMode === 'midori') session = midori
   if (lastMode === 'daily') session = daily.session
+  if (lastMode === 'infinite') session = infinite
 } catch {}
 const mode = root.querySelector<HTMLButtonElement>('#mode')!
 const conveyor = createConveyor(
@@ -112,7 +129,33 @@ function teachCrow() {
 }
 tutor.dialog.addEventListener('close', teachCrow)
 const toolbox = createToolbox(root, tell, () => busy)
-const book = createManual(root)
+const book = createManual(root, { unlocked: trip.unlocked, open: (index) => map.open(index) })
+let cabinet: GameSession | undefined
+const briefing = cabinetBrief(root, book, (scenario, equipped) => {
+  const active = cabinet?.snapshot
+  if (!cabinet || active?.status !== 'running' ||
+      active.cabinet?.scenario !== scenario || active.cabinet.equipped !== equipped) {
+    cabinet?.dispose()
+    cabinet = localSession(cabinetShift(newSeed(), equipped, active?.best ?? 0, scenario), cabinetRules)
+    watchSession(cabinet)
+  }
+  switchMode('cabinet')
+})
+const holdDelivery = root.querySelector<HTMLButtonElement>('#hold-delivery')!
+holdDelivery.onclick = () => send({ type: 'hold-delivery' })
+let huntReport = ''
+let previousCampaignStatus = trip.session.snapshot.status
+trip.session.subscribe(({ shift }) => {
+  if (shift.status !== 'won') huntReport = ''
+  else if (previousCampaignStatus !== 'won') {
+    // A stage clear implies every parcel was sorted. Bank the final natural find first.
+    const bench = shift.benches[shift.active]
+    if (bench?.state.complete)
+      book.collect(bench.state.level, parcelDesign(shift, bench.state.level, bench.id), shift.stage?.chapter === 7)
+    huntReport = book.clear(shift)
+  }
+  previousCampaignStatus = shift.status
+})
 function teach() {
   const level = levels[state.level]
   if (arcade && (!session.snapshot.benches[session.snapshot.active] || session === rooms?.session)) return
@@ -145,8 +188,8 @@ function loadLevel() {
     ...(inLab() ? { can: makeCell, bottle: makeVial, bento: makePod } : {}),
   }
   const shift = session.snapshot
-  const batch = arcade ? Math.floor((shift.benches[shift.active]?.id ?? 0) / everyday.length) : 0
-  const design = packaging(item, arcade ? shift.seed : classicSeed, batch)
+  const parcel = shift.benches[shift.active]?.id ?? 0
+  const design = arcade ? parcelDesign(shift, state.level, parcel) : collectibleDesign(item, classicSeed)
   canvas.dataset.rarity = inLab() ? '' : design.tier
   book.visit(state.level, design, inLab(), !arcade || !!shift.benches[shift.active])
   model = models[item](scene.render, design)
@@ -169,8 +212,17 @@ function refreshUI() {
   const shift = arcade ? session.snapshot : null
   root.dataset.district = district()
   root.dataset.chapter = shift?.stage ? String(shift.stage.chapter) : ''
+  root.dataset.activeBench = shift ? String(shift.active) : ''
   conveyor(shift)
   showEvent(shift)
+  const express = shift?.cabinet?.equipped === 'boxLegendary'
+  holdDelivery.hidden = !express
+  if (express && shift?.cabinet) {
+    holdDelivery.disabled = !canHoldDelivery(shift)
+    holdDelivery.textContent = shift.cabinet.delayId === shift.cursor
+      ? 'Next delivery held'
+      : shift.cabinet.used ? 'Delivery hold used' : 'Hold next delivery +4s'
+  }
   ui.update(state, shift)
   root.classList.toggle('decorated', !!shift?.upgrades?.includes('decor'))
   shop.refresh()
@@ -179,12 +231,19 @@ function refreshUI() {
   statusPanel(shift, session === rooms?.session)
   if (openingReport) root.querySelector('#assessment')!.innerHTML = verdict(shift)
   signs(inLab(), shift)
+  if (shift?.infinite) root.querySelector('#level')!.textContent = 'Infinite Rush'
   if (session === midori) root.querySelector('#level')!.textContent = 'Midori'
-  if (shift?.stars && !shift.stage && session !== rooms?.session) medals(district(), shift.stars)
+  if (shift?.stars && !shift.stage && !shift.cabinet && session !== rooms?.session) medals(district(), shift.stars)
   if (session === rooms?.session) root.querySelector('#level')!.textContent = rooms.header()
   const isDaily = session === daily.session
+  root.querySelector<HTMLElement>('#daily-rank')!.hidden = !isDaily
   if (isDaily) root.querySelector('#level')!.textContent = 'Daily'
-  book.badge()
+  if (shift?.cabinet) root.querySelector('#level')!.textContent =
+    'Cabinet · ' + collectibles[shift.cabinet.equipped].name.split(' ')[0] + (shift.cabinet.used ? ' used' : ' ready')
+  const hunt = root.querySelector<HTMLElement>('#hunt-reward')!
+  hunt.hidden = !shift?.stage || !huntReport
+  hunt.textContent = huntReport
+  book.badge(!shift?.cabinet && !shift?.infinite)
   root.querySelector('#fresh')!.textContent = isDaily ? 'Arcade' : 'New shift'
   root.querySelector('#retry')!.textContent = isDaily ? 'Practice' : 'Retry'
   if (isDaily && shift && (shift.status === 'won' || shift.status === 'lost'))
@@ -249,7 +308,7 @@ function refreshUI() {
   root.querySelector<HTMLElement>('.pieces')!.inert = !!washing
   root.classList.toggle('rinsing', !!washing)
   const tool = requiredTool(state, levels[state.level].pieces[0])
-  toolbox.update(!!tool, tool, !!shift && pressOffline(shift))
+  toolbox.update(!!tool, tool, !!shift && pressOffline(shift) && !canHandPress(shift))
   canvas.style.visibility = shift && (!shift.benches[shift.active] || state.complete) ? 'hidden' : ''
 }
 
@@ -270,9 +329,13 @@ function send(command: Command) {
 let ticking = false
 let presentation: Promise<boolean> = Promise.resolve(false)
 function receive({ shift, effect, message, target }: Transition) {
+  const bench = shift.benches[shift.active]
+  if (effect === 'sort' && bench?.state.complete) {
+    if (book.collect(bench.state.level, parcelDesign(shift, bench.state.level, bench.id), inLab()))
+      message = 'New print collected! ' + message
+  }
   if (ticking) {
     const previousPrep = state.preparation
-    const bench = shift.benches[shift.active]
     state = bench?.state ?? initial(0, shift.best, shift.score, shift.combo)
     if (effect === 'rinse' && target && shift.benches[shift.active]?.state.washed) model.drain?.(false, 1)
     const prepared = previousPrep !== state.preparation && state.preparation !== 'raw'
@@ -324,7 +387,7 @@ function watchSession(game: GameSession) {
     if (session === game) receive(t)
   })
 }
-for (const game of [daily.session, midori, lab, trip.session]) watchSession(game)
+for (const game of [daily.session, midori, lab, trip.session, infinite]) watchSession(game)
 
 async function dispatch(action: Action) {
   if (busy) return false
@@ -350,6 +413,7 @@ async function dispatch(action: Action) {
       localStorage.setItem('gomi.classic.print', String(classicSeed))
     } catch {}
   }
+  if (effect === 'sort' && updated.complete) book.collect(updated.level, collectibleDesign(levels[updated.level].item, classicSeed), false)
   classic = updated
   save(classic)
   return present(updated, effect, message, action.type === 'drop' ? action.target : undefined)
@@ -398,11 +462,21 @@ async function present(
     case 'rinse': {
       busy = true
       sound('water')
-      await scene.animate(660, (p) => {
-        model.drain?.(effect === 'pour', p)
-        if (levels[state.level].item === 'carton' && !state.preparation) model.detach?.('carton', p)
-        const outlet = model.anchors.outlet
-        if (outlet && !inLab()) ui.flow(effect, scene.point(outlet()), p)
+      const outlet = model.anchors.outlet
+      const rest = model.object.position.clone()
+      await scene.animate(effect === 'pour' ? 1120 : 660, (p) => {
+        if (effect === 'pour' && outlet && model.pour && !inLab()) {
+          model.object.position.copy(rest)
+          model.pour(p)
+          const approach = Math.min(1, p / 0.24, (1 - p) / 0.26)
+          const eased = approach * approach * (3 - 2 * approach)
+          scene.alignOpening(model.object, outlet(), ui.sinkPoint(), eased)
+          ui.flow('pour', scene.point(outlet()), p)
+        } else {
+          model.drain?.(effect === 'pour', p)
+          if (levels[state.level].item === 'carton' && !state.preparation) model.detach?.('carton', p)
+          if (outlet && !inLab()) ui.flow(effect, scene.point(outlet()), p)
+        }
       })
       busy = false
       break
@@ -411,6 +485,18 @@ async function present(
       if (previous.selected && target) {
         ui.flyTo(previous.selected, target)
         model.sort(previous.selected)
+        if (state.complete && !inLab() && levels[state.level].item === 'can') {
+          const rarity = canvas.dataset.rarity
+          if (rarity && rarity !== 'Normal') {
+            const sparkle = document.createElement('span')
+            sparkle.className = 'collectible-toss'
+            sparkle.dataset.rarity = rarity
+            sparkle.setAttribute('aria-hidden', 'true')
+            sparkle.textContent = rarity === 'Legendary' ? '❀ · ❀' : rarity === 'Epic' ? '✦ ✧ ✦' : '○ ◌ ○'
+            root.querySelector('#' + target + '-target')?.append(sparkle)
+            setTimeout(() => sparkle.remove(), 650)
+          }
+        }
         scene.render()
         sound(state.complete ? 'done' : 'drop')
       }
@@ -479,6 +565,9 @@ root.querySelector<HTMLElement>('#leave-stage')!.onclick = () => {
   mode.click()
 }
 function updatePass() {
+  root.querySelector('#cabinet-equipped')!.textContent = book.equipped
+    ? collectibles[book.equipped].name + ' equipped'
+    : 'Equip a collectible in the Discovery Manual'
   map.label()
   let stars = 0
   for (const key of ['arcade', 'midori', 'lab', 'daily']) {
@@ -512,7 +601,11 @@ function switchMode(name: string) {
   report.close()
   arcade = name !== 'classic'
   session =
-    name === 'campaign'
+    name === 'infinite'
+      ? infinite
+      : name === 'cabinet' && cabinet
+      ? cabinet
+      : name === 'campaign'
       ? trip.session
       : name === 'lab'
         ? lab
@@ -570,6 +663,7 @@ function refreshDaily() {
   daily = dailyChallenge(date)
   watchSession(daily.session)
   dayLabel.textContent = daily.date + ' · UTC'
+  updateLeaderboard()
   if (playing) {
     session = daily.session
     report.close()
@@ -583,8 +677,9 @@ document.addEventListener('visibilitychange', () => {
 })
 window.addEventListener('pageshow', refreshDaily)
 window.addEventListener('focus', refreshDaily)
-for (const key of ['classic', 'daily', 'arcade', 'midori', 'lab'])
+for (const key of ['classic', 'daily', 'arcade', 'midori', 'lab', 'infinite'])
   root.querySelector<HTMLElement>('#' + key)!.onclick = () => switchMode(key)
+root.querySelector<HTMLElement>('#cabinet')!.onclick = () => briefing.open()
 root.querySelector<HTMLElement>('#guide')!.onclick = () => {
   menu.close()
   book.open()
@@ -607,7 +702,7 @@ root.querySelector<HTMLElement>('#share')!.onclick = () => {
     midori: 'Midori Park',
   }
   openShare(
-    resultCard(session.snapshot, mode[district()], [portrait('cat'), portrait('crow'), portrait('robot')]),
+    resultCard(session.snapshot, session.snapshot.cabinet ? 'Cabinet Run' : mode[district()], [portrait('cat'), portrait('crow'), portrait('robot')]),
   )
 }
 root.querySelector<HTMLElement>('#share-progress')!.onclick = () =>
@@ -634,6 +729,7 @@ const clock = setInterval(() => {
     session !== rooms?.session &&
     !menu.open &&
     !map.dialog.open &&
+    !briefing.dialog.open &&
     !book.dialog.open &&
     !tutor.dialog.open &&
     !root.querySelector<HTMLDialogElement>('#lobby')!.open &&
@@ -662,8 +758,10 @@ root
           session.snapshot.stage!.index +
             Number(session.snapshot.status === 'won' && session.snapshot.stage!.index < 39),
         )
-      : session === daily.session
-        ? switchMode('arcade')
+      : session === cabinet
+        ? briefing.open()
+        : session === daily.session
+          ? switchMode('arcade')
         : send({ type: 'restart', seed: newSeed() }),
   )
 window.addEventListener('pagehide', (event) => {

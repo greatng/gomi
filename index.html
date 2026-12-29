@@ -5,28 +5,31 @@
 <main aria-label="Gomi neighborhood recycling station">
 <div class="station" aria-hidden="true"><div class="roof"></div><div class="window"><i></i></div><div class="tiles"></div><div class="rail"></div><div class="counter"></div><div class="drain">
 <span id="sink-clock" hidden><b></b></span>
-<svg viewBox="0 0 160 140" fill="none" stroke="#294853" stroke-width="3" stroke-linejoin="round">
-  <path d="M6 118h149l-14 19H18Z" fill="#416976" opacity=".35" stroke="none"/>
-  <path d="M5 105h150v12l-9 10H14l-9-10Z" fill="#71969e"/>
-  <path d="M9 115h142" stroke="#c4dbd5"/>
-  <path d="M22 66h116l6 4 12 35-6 7H10l-6-7 12-35Z" fill="#edf1d9"/>
-  <path d="M29 76h102l8 26H21Z" fill="#517d89"/>
-  <path d="M34 88h92l10 12H24Z" fill="#94bcc0" stroke="none"/>
-  <path d="M29 76l5 12m97-12-5 12"/>
-  <ellipse cx="80" cy="95" rx="13" ry="4" fill="#325362" stroke="#d2e0d6" stroke-width="2"/>
-  <path d="M74 95h12" stroke="#96b5b7" stroke-width="2" stroke-dasharray="2 3"/>
-  <path d="M103 70V57h25v13Z" fill="#86aeb6"/>
-  <path d="M115 58V28Q115 11 98 11T80 28v9" stroke-width="15"/>
-  <path d="M115 58V28Q115 11 98 11T80 28v9" stroke="#97b8bf" stroke-width="9"/>
-  <path d="M113 53V27Q113 10 97 10T78 27" stroke="#fff9df"/>
-  <path d="M71 33h18v9H71Z" fill="#d2e2df"/>
-  <path d="M109 44h20V32h7v21h-27Z" fill="#b5d6d8"/>
-  <path d="M125 24h15v13h-15Z" fill="#499bcb"/>
+<svg class="sink-model" viewBox="0 0 160 140" fill="none" stroke="#243749" stroke-width="2" stroke-linejoin="round">
+  <path d="M9 123h142l-8 11H20Z" fill="#416375" opacity=".3" stroke="none"/>
+  <path d="M9 97h142v19l-9 11H20L9 116Z" fill="#5d8492"/>
+  <path d="M23 109h113v11H23Z" fill="#8fb0b7" stroke="none"/>
+  <path d="M9 104h142" stroke="#314f60"/>
+  <path d="M25 62h111l17 35-6 9H14l-7-9Z" fill="#e6efde"/>
+  <path d="M25 67h111l12 28H13Z" fill="#bed2cd" stroke="none"/>
+  <path d="M38 72h85l13 23H24Z" fill="#496d7c"/>
+  <path d="M43 78h75l10 15H32Z" fill="#86aeb7" stroke="none"/>
+  <path d="M32 92h97" stroke="#b4d3d4" stroke-width="2"/>
+  <ellipse data-sink-drain cx="80" cy="88" rx="11" ry="4" fill="#314e5d" stroke="#c9dcdb" stroke-width="2"/>
+  <path d="M75 88h10" stroke="#a2bfc4" stroke-width="1.5" stroke-dasharray="2 2"/>
+  <g class="faucet" transform="translate(160 0) scale(-1 1)">
+  <path d="M101 65h32v9h-32Z" fill="#668896"/>
+  <path d="M116 65V29q0-14-16-14H88q-8 0-8 9v10" stroke-width="11"/>
+  <path d="M116 65V29q0-14-16-14H88q-8 0-8 9v10" stroke="#a9c7cb" stroke-width="9"/>
+  <path d="M113 58V29q0-11-13-11H88q-5 0-5 6" stroke="#f1f5e6" stroke-width="1"/>
+  <path d="M71 31h18v10H71Z" fill="#c8dddd"/>
+  <path d="M108 53h15v-8h14v14h-29Z" fill="#5799bc"/>
+  </g>
   <g class="tap-water" stroke-linecap="round">
-    <path d="M80 45v45" stroke="#58badd" stroke-width="10"/>
-    <path class="drops" d="M78 46v43" stroke="#efffff" stroke-dasharray="8 6"/>
-    <path d="M69 89l-5-4m26 4 5-5M70 95h20" stroke="#e7ffff"/>
-    <ellipse cx="80" cy="94" rx="21" ry="5" stroke="#cfffff" stroke-width="2"/>
+    <path d="M80 43v40" stroke="#4faed3" stroke-width="9"/>
+    <path class="drops" d="M79 43v40" stroke="#efffff" stroke-width="2" stroke-dasharray="7 6"/>
+    <ellipse cx="80" cy="88" rx="17" ry="4" stroke="#d9ffff" stroke-width="2"/>
+    <path d="m68 83-4-4m28 4 4-4" stroke="#e7ffff" stroke-width="2"/>
   </g>
 </svg>
 </div>
@@ -35,6 +38,8 @@
 <aside id="conveyor" class="arcade-panel" aria-label="Arcade conveyor and workbenches" hidden>
   <div id="event-panel" hidden><i aria-hidden="true"></i><div><strong></strong><small></small></div><button type="button" hidden></button></div>
   <div class="belt-heading"><h2 id="belt-action">Conveyor</h2><span id="possible-stars" hidden></span><span id="shift-progress"></span></div>
+  <p id="wave-alert" hidden></p>
+  <button id="hold-delivery" type="button" hidden>Hold next delivery +4s</button>
   <div id="belt" class="belt" role="group" aria-label="Items in the conveyor queue"></div>
   <div id="benches" class="benches" role="group" aria-label="Workbenches"></div>
   <p id="belt-hint" class="belt-hint" hidden></p>
@@ -86,10 +91,10 @@
 <div class="ticket">ゴミ　/　SHIFT REPORT</div>
 <h2 id="result"></h2><strong id="stars"></strong>
 <div class="pay"><b id="points"></b> pts</div>
-<p id="coin-reward" hidden></p>
+<p id="coin-reward" hidden></p><p id="hunt-reward" hidden></p>
 <div id="summary"></div><p id="goal"></p>
 <div id="assessment"></div><div class="choices"><button id="retry">Retry</button><button id="fresh">New shift</button></div>
-<button id="leave-stage" hidden>Other modes</button><button id="share">Share</button>
+<button id="leave-stage" hidden>Other modes</button><button id="share">Share</button><button id="daily-rank" data-leaderboard hidden>Daily leaderboard</button>
 </dialog>
 <div id="toolbox" role="group" aria-label="Tools" hidden>
 <strong lang="ja">道具</strong>
@@ -103,9 +108,9 @@
 <header><div><small lang="ja">分別図鑑</small><h2 id="manual-title">Discovery manual</h2></div>
 <button id="close-book" aria-label="Close manual">×</button></header>
 <div class="pages"><div class="collection-summary"><strong id="count"></strong><button id="share-collection">Share collection</button></div><progress max="55"></progress>
-<p>Load items onto a bench to discover them. Tap a row for sorting steps.</p>
-<div class="odds">Normal 60% · Rare 25% · Legendary 10% · Epic 5%</div>
-<div id="entries"></div></div></dialog>
+<p>Finish sorting an item to collect its print. Tap a row for sorting steps.</p>
+<div class="odds">Base odds · Normal 60% · Rare 25% · Legendary 10% · Epic 5%. Some prints only appear on their home routes.</div>
+<details class="cabinet-collection"><summary>Equip &amp; hunt</summary><div id="collection-cabinet"></div></details><div id="entries"></div></div></dialog>
 <dialog id="journey" aria-label="Campaign map">
 <div class="mapbar">Journey <span class="passport"></span><button id="share-progress" aria-label="Share progress">Share</button><button class="return" aria-label="Close map">×</button></div>
 <div class="travel"><div class="atlas"><canvas aria-label="Island of eight districts"></canvas></div>
@@ -130,11 +135,35 @@
 <h2>Gomi <span lang="ja">ゴミ</span></h2>
 <button id="campaign">Campaign · ゴミの旅<small id="journey-label"></small></button>
 <button id="arcade"><span class="medals"></span>Lunch rush <small>3 minutes · 18 items</small></button>
+<button id="infinite">Infinite Rush <small>Endless waves · Local best</small></button>
+<button id="cabinet">Cabinet Run <small id="cabinet-equipped"></small></button>
 <button id="daily"><span class="medals"></span>Daily challenge <small id="day"></small></button>
 <button id="midori"><span class="medals"></span>Midori Park <small>Sort during a rinse for +200 points</small></button>
 <button id="lab"><span class="medals"></span>District 13 <small>Start stabilizing every item before the 20s pulse</small></button>
 <button id="classic">Classic <small>Eleven puzzles · no timer</small></button>
 <button id="meet">Meet the neighbors</button><button id="friends" hidden>Play together <small>Private rooms · 2–4 players</small></button><button id="theme"></button><button id="guide">Discovery manual</button><button id="resume">Back to work</button>
+<button type="button" data-leaderboard>Daily leaderboard</button></dialog>
+<dialog id="cabinet-brief" aria-labelledby="cabinet-title">
+<div class="cabinet-title"><h2 id="cabinet-title">Cabinet Run</h2><form method="dialog"><button aria-label="Close Cabinet briefing">×</button></form></div>
+<label for="cabinet-scenario">Scenario</label>
+<select id="cabinet-scenario"></select>
+<p id="cabinet-forecast"></p>
+<form id="cabinet-launch">
+<label for="cabinet-perk">Equipped collectible</label>
+<select id="cabinet-perk" aria-describedby="cabinet-perk-note"></select>
+<p id="cabinet-perk-note"></p>
+<button id="start-cabinet" type="submit">Start Cabinet Run</button>
+</form>
+</dialog>
+<dialog id="leaderboard" aria-labelledby="leaderboard-title">
+<div class="board-title"><h2 id="leaderboard-title">Daily leaderboard</h2><form method="dialog"><button aria-label="Close leaderboard">×</button></form></div>
+<time></time>
+<ol aria-label="Top 20 scores"></ol>
+<p role="status"></p>
+<form id="post-score" hidden>
+<label>Public nickname <input name="nickname" required maxlength="24" autocomplete="nickname"></label>
+<button>Post first score</button>
+</form>
 </dialog>
 <dialog id="lobby">
 <div class="ticket">ゴミ　 /　 PLAY TOGETHER</div>

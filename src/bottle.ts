@@ -133,7 +133,6 @@ export function makeBottle(redraw: () => void, design: Design): Model {
   }
 
   const side = new THREE.Vector3(1, 0, 0).applyQuaternion(bottle.quaternion.clone().invert())
-  const base = bottle.position.clone()
   const tilt = bottle.rotation.z
   return {
     object: root,
@@ -141,7 +140,7 @@ export function makeBottle(redraw: () => void, design: Design): Model {
       cap: () => cap.localToWorld(new THREE.Vector3(0, 3.76, 0.24)),
       label: () => sleeve.localToWorld(new THREE.Vector3(0, 1.91, 0.24)),
       bottle: () => bottle.localToWorld(new THREE.Vector3(0, sleeve.parent === bottle ? 0.65 : 1.55, 0.24)),
-      outlet: () => bottle.localToWorld(new THREE.Vector3(0, 3.61, 0.24)),
+      outlet: () => bottle.localToWorld(new THREE.Vector3(0, 3.56, 0)),
     },
     detach(piece, progress) {
       const eased = 1 - (1 - progress) ** 3
@@ -158,12 +157,16 @@ export function makeBottle(redraw: () => void, design: Design): Model {
       // Loose pieces stay on the bench while the bottle moves or leaves.
       if (progress === 1) root.attach(piece === 'cap' ? cap : sleeve)
     },
+    pour(progress) {
+      const move = THREE.MathUtils.smoothstep(progress, 0, 0.24) *
+        (1 - THREE.MathUtils.smoothstep(progress, 0.74, 1))
+      bottle.rotation.z = tilt - move * 1.78
+      const fill = 1 - THREE.MathUtils.smoothstep(progress, 0.28, 0.72)
+      liquid.visible = fill > 0
+      liquid.scale.y = fill
+    },
     drain(pouring, progress) {
-      const lift = Math.sin(Math.PI * progress)
-      bottle.rotation.z = tilt - lift * 1.62
-      bottle.position.x = base.x - lift * 1.35
-      bottle.position.y = base.y + lift * 1.62
-      if (pouring) liquid.visible = progress < 0.48
+      if (pouring && progress === 1) liquid.visible = false
     },
     sort(piece) {
       if (piece === 'cap') cap.visible = false

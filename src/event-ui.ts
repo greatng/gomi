@@ -23,7 +23,7 @@ export function eventPanel(root: HTMLElement, protect: () => void) {
   const button = panel.querySelector('button')!
   button.onclick = protect
   return (shift: Shift | null) => {
-    const live = shift?.stage && shift.status !== 'won' && shift.status !== 'lost' ? shift : null
+    const live = (shift?.stage || shift?.cabinet) && shift.status !== 'won' && shift.status !== 'lost' ? shift : null
     const food = live && foodTarget(live)
     const view = live && eventView(live)
     panel.hidden = !view && !food

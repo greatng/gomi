@@ -5,6 +5,7 @@ import { performance } from 'node:perf_hooks'
 import { WebSocket, WebSocketServer } from 'ws'
 import { parseCommand } from './protocol.mjs'
 import { createRooms } from './rooms.mjs'
+import { createLeaderboard } from './leaderboard.mjs'
 import { staticFiles } from './static.mjs'
 
 const defaultDist = fileURLToPath(new URL('../dist/', import.meta.url))
@@ -21,8 +22,16 @@ function sameOrigin(request) {
   }
 }
 
-export function createRoomServer({ dist = defaultDist, multiplayer = multiplayerEnabled, tickMs = 1_000, reconnectMs, maxRooms } = {}) {
-  const server = createServer(staticFiles(dist))
+export function createRoomServer({ dist = defaultDist, multiplayer = multiplayerEnabled, tickMs = 1_000, reconnectMs, maxRooms, leaderboard = createLeaderboard() } = {}) {
+  const serve = staticFiles(dist)
+  const server = createServer((request, response) => {
+    if (request.url !== '/api/leaderboard/daily') return serve(request, response)
+    if (!sameOrigin(request)) {
+      response.writeHead(403)
+      return response.end()
+    }
+    void leaderboard(request, response)
+  })
   const sockets = new WebSocketServer({ noServer: true, maxPayload: maxMessageBytes, perMessageDeflate: false })
   const send = (socket, message) => {
     if (socket.readyState !== WebSocket.OPEN) return

@@ -1,3 +1,4 @@
+import { waveAt } from './infinite.ts'
 import type { Shift } from './shift'
 
 export interface ShareDataModel {
@@ -38,6 +39,9 @@ function card(
 }
 
 export function resultCard(s: Shift, mode: string, icons: string[]) {
+  if (s.infinite) return card('Infinite Rush', 'The deliveries never stopped. How far can you go?', [
+    ['Points', String(s.score)], ['Sorted', String(s.done)], ['Wave reached', String(waveAt(s.elapsed))],
+  ], icons)
   const heading = s.stage ? 'Stage ' + s.stage.number + (s.status === 'won' ? ' cleared' : ' attempt') : mode
   const joke =
     s.stars === 3

@@ -83,10 +83,11 @@ footer{font-family:DotGothic,sans-serif}
 @media(max-width:600px){.shift-status{bottom:calc(8% + 120px)}}
 @media(max-height:700px){.shift-status{bottom:calc(6% + max(52px,17vh))}}
 @media(prefers-reduced-motion:reduce){#completion-stamp{animation:none}}
-.liquid-stream{display:none;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;fill:none;stroke-linecap:round;stroke-width:4;stroke-dasharray:8 4;animation:stream-flow .32s linear infinite}
-.liquid-stream[data-water]{display:block}
-.liquid-stream[data-water=tea]{stroke:#b57338}
-@keyframes stream-flow{to{stroke-dashoffset:-24}}
+.liquid-stream{display:none;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;fill:none;stroke-linecap:round}
+.liquid-stream[data-water=tea]{display:block}
+.liquid-stream .tea-body{stroke:#ac632d;stroke-width:var(--pour-width)}
+.liquid-stream .tea-highlight{stroke:#edb16e;stroke-width:1.5;transform:translateX(-1px)}
+.liquid-stream .tea-ripple{stroke:#f6c78b;stroke-width:1.5;fill:#ad673b}
 @media(prefers-reduced-motion:reduce){.liquid-stream{animation:none}}
 
 .destinations .shift-status{bottom:calc(100% + 10px);max-width:94vw}
@@ -229,8 +230,19 @@ button.belt-pocket:hover:not([aria-disabled=true]){background:#fff1c8}
  main:not(.arcade-mode) .bottle:not(.flight){top:6%;bottom:30%}
 }
 
-.station .drain{z-index:1;right:9%;bottom:31%;width:clamp(64px,min(19vw,24vh),230px);aspect-ratio:8/7}
+.station .drain{
+  --sink-width: clamp(184px, min(28vw, 43vh), 410px);
+  --drain-inset: clamp(26px, 3vw, 44px);
+  z-index:1;right:calc(var(--drain-inset) - var(--sink-width) / 2);
+  bottom:29%;width:var(--sink-width);aspect-ratio:8/7
+}
+@media(min-width:701px){
+  .bottle:not(.flight){width:min(88vw, 1440px)}
+}
 .station .drain svg{display:block;width:100%;height:100%;pointer-events:none}
+.sink-model > path,
+.sink-model [data-sink-drain],
+.sink-model .faucet [fill] { vector-effect: non-scaling-stroke; }
 .station .drain.suggested svg{filter:drop-shadow(0 0 3px #fff9bb) drop-shadow(0 0 2px #fff9bb)}
 .tap-water,[data-district=lab] .station .drain{display:none}
 .sink-running .tap-water,.drain[data-water=rinse] .tap-water{display:block}
@@ -238,7 +250,9 @@ button.belt-pocket:hover:not([aria-disabled=true]){background:#fff1c8}
   .tap-water .drops{animation:tap-flow .36s steps(5) infinite}
 }
 @keyframes tap-flow{to{stroke-dashoffset:-14}}
-@media(max-width:700px){.station .drain{width:min(25vw,19vh);right:3%;bottom:30%}}
+@media(max-width:700px){
+  .station .drain{--sink-width:clamp(164px, 53vw, 245px);--drain-inset:28px;bottom:28%}
+}
 main:not([data-district=lab]) .drain-bin{--side:#557c8c;--front:#88b6c0;--rim:#e2ead8}
 main:not([data-district=lab]) .drain-bin .mouth{border-radius:9px}
 main:not([data-district=lab]) .drain-bin .mouth::after{inset:14% 9%;background:radial-gradient(ellipse 9% 32% at 50% 62%,#314f5a 85%,#dde9dc 90% 100%,transparent 105%),#91b6bd;box-shadow:inset 0 4px #527783}
@@ -276,3 +290,61 @@ main.sink-running:not([data-district=lab]) .drain-bin .mouth::after{background:#
 @media(pointer:coarse){.flight.drag-ghost{transform:translate(-50%,-130%);opacity:.95}}
 /* The can's handle sits low on its body. Include the upper rim in the grab area. */
 #can-control::before{top:calc(-1 * min(24vw,15vh));left:calc(-1 * min(9vw,7vh));right:calc(-1 * min(9vw,7vh))}
+
+/* Rigid lids and a hard shadow, with the original sorting colors and hit areas. */
+.destinations .bin .mouth {
+  border-radius: 12px 12px 5px 5px;
+  box-shadow: inset 0 -5px var(--side);
+}
+.destinations .bin .mouth::after {
+  border-radius: 5px;
+  box-shadow: inset 0 4px #152b36, 0 1px #ebf5e299;
+}
+.destinations .pet .mouth::after, .destinations .metal .mouth::after {
+  inset-inline: 22%;
+  border-radius: 24px;
+}
+.destinations .bin .bin-body {
+  background: linear-gradient(102deg, var(--side) 0 10%, var(--front) 10% 78%, var(--side) 78% 100%);
+  box-shadow: inset 0 -5px #24374940;
+}
+.destinations .bin .placard { box-shadow: 3px 4px #24374955; }
+
+.benches [data-bench="0"] { --bench-accent: #2856a3; --bench-fill: #e4edfb; }
+.benches [data-bench="1"] { --bench-accent: #9c4a16; --bench-fill: #ffead7; }
+.benches [data-bench="2"] { --bench-accent: #67358e; --bench-fill: #f0e5fa; }
+.arcade-panel .benches .bench-button { background: var(--bench-fill); }
+.arcade-panel .benches .bench-button .bench-key { background: var(--bench-accent); color: #fff; }
+.arcade-panel .benches .bench-button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px var(--bench-accent);
+  border-color: var(--bench-accent);
+}
+
+/* The shared camera shows the finish of whichever workbench is active. */
+main[data-active-bench="0"] {
+  --bench-top: #bdcfe8;
+  --bench-shadow: #8faed5;
+  --bench-edge: #3d5f91;
+  --bench-edge-shadow: #304a73;
+}
+main[data-active-bench="1"] {
+  --bench-top: #f1c99f;
+  --bench-shadow: #d8a775;
+  --bench-edge: #9b613b;
+  --bench-edge-shadow: #744626;
+}
+main[data-active-bench="2"] {
+  --bench-top: #dfc9ea;
+  --bench-shadow: #bca1d2;
+  --bench-edge: #6a5187;
+  --bench-edge-shadow: #513d68;
+}
+main[data-active-bench]:not([data-active-bench=""]) .counter {
+  border-top-color: var(--bench-edge-shadow);
+  background: linear-gradient(165deg, var(--bench-top) 0 57%, var(--bench-shadow) 57%);
+}
+main[data-active-bench]:not([data-active-bench=""]) .counter-edge {
+  border-top-color: var(--bench-edge-shadow);
+  background: repeating-linear-gradient(90deg,
+    var(--bench-edge) 0 24%, var(--bench-edge-shadow) 24% 24.5%, var(--bench-top) 24.5% 25%);
+}

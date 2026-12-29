@@ -2,10 +2,19 @@ import { levels } from './game.ts'
 import type { Stage } from './journey.ts'
 import type { Shift } from './shift.ts'
 
+type Rain = {
+  kind: 'rain'
+  paper: number
+  protected: boolean
+  arrived: number
+  stack?: number[]
+  covered?: number[]
+}
+
 export type CampaignEvent =
-  | { kind: 'rain'; paper: number; protected: boolean; arrived: number }
+  | Rain
   | { kind: 'truck'; item: number; name: string; cleared: boolean }
-  | { kind: 'outage' }
+  | { kind: 'outage'; startsAt?: number; endsAt?: number }
   | { kind: 'water'; charges: number; refillAt: number }
   | { kind: 'festival' }
 
@@ -79,18 +88,24 @@ export function eventView(
   const event = s.event
   if (!event || s.status === 'won' || s.status === 'lost') return
   switch (event.kind) {
-    case 'rain':
-      if (!s.queue.some(({ id }) => id === event.paper) || s.elapsed - event.arrived >= dryAt) return
+    case 'rain': {
+      const onBelt = rainOnBelt(s, event)
+      const unprotected = onBelt.filter((id) => !isCovered(event, id))
+      const age = s.elapsed - event.arrived
+      if (!onBelt.length || age >= dryAt) return
+      const label = event.stack ? unprotected.length + ' uncovered' : 'Cover the newspaper'
+      const coverAll = s.cabinet?.equipped === 'newsRare' && !s.cabinet.used && unprotected.length > 1
       return {
         kind: event.kind,
         title: 'Rain',
-        detail: event.protected
+        detail: !unprotected.length
           ? 'Newspaper covered.'
-          : s.elapsed - event.arrived < rainDeadline
-            ? 'Cover the newspaper · ' + (rainDeadline + event.arrived - s.elapsed) + 's'
-            : 'Wet newspaper dries in ' + (dryAt + event.arrived - s.elapsed) + 's.',
-        action: canProtect(s) ? 'Protect newspaper' : undefined,
+          : age < rainDeadline
+            ? label + ' · ' + (rainDeadline - age) + 's'
+            : 'Wet newspaper dries in ' + (dryAt - age) + 's.',
+        action: canProtect(s) ? (coverAll ? 'Cover stack' : 'Protect newspaper') : undefined,
       }
+    }
     case 'truck':
       return {
         kind: event.kind,
@@ -110,13 +125,15 @@ export function eventView(
         return {
           kind: event.kind,
           title: 'Power outage',
-          detail: 'Press online in ' + (outageEnd - s.elapsed) + 's.',
+          detail: canHandPress(s)
+            ? 'Hand press ready · choose Press'
+            : 'Press online in ' + ((event.endsAt ?? outageEnd) - s.elapsed) + 's.',
         }
-      if (s.elapsed < outageStart)
+      if (s.elapsed < (event.startsAt ?? outageStart))
         return {
           kind: event.kind,
           title: 'Power outage',
-          detail: 'Press goes offline in ' + (outageStart - s.elapsed) + 's.',
+          detail: 'Press goes offline in ' + ((event.startsAt ?? outageStart) - s.elapsed) + 's.',
         }
       break
     case 'water':
@@ -125,36 +142,57 @@ export function eventView(
         title: 'Water shortage',
         detail: event.charges
           ? event.charges + '/' + waterCapacity + ' rinses available'
-          : 'Water refills in ' + (event.refillAt - s.elapsed) + 's.',
+          : hasSpareRinse(s) ? 'Matcha reserve ready · tap the sink' : 'Water refills in ' + (event.refillAt - s.elapsed) + 's.',
       }
     case 'festival':
       return { kind: event.kind, title: 'Festival rush', detail: 'Paired deliveries · Win for double coins.' }
   }
 }
 
+function rainOnBelt(s: Shift, event: Rain) {
+  const targets = event.stack ?? [event.paper]
+  return s.queue.filter(({ id }) => targets.includes(id)).map(({ id }) => id)
+}
+
+function isCovered(event: Rain, id: number) {
+  return event.protected || !!event.covered?.includes(id)
+}
+
 export function canProtect(s: Shift) {
   const event = s.event
-  return (
-    event?.kind === 'rain' &&
-    !event.protected &&
-    s.elapsed - event.arrived < rainDeadline &&
-    s.queue.some(({ id }) => id === event.paper)
-  )
+  return event?.kind === 'rain' && s.elapsed - event.arrived < rainDeadline &&
+    rainOnBelt(s, event).some((id) => !isCovered(event, id))
+}
+
+export function protectNewspaper(s: Shift, event: Rain): Shift {
+  const uncovered = rainOnBelt(s, event).filter((id) => !isCovered(event, id))
+  if (event.stack && s.cabinet?.equipped === 'newsRare' && !s.cabinet.used && uncovered.length > 1) {
+    return { ...s, event: { ...event, protected: true }, cabinet: { ...s.cabinet, used: true } }
+  }
+  return {
+    ...s,
+    event: event.stack
+      ? { ...event, covered: [...(event.covered ?? []), uncovered[0]] }
+      : { ...event, protected: true },
+  }
 }
 
 export function wetPaper(s: Shift, id: number) {
   const event = s.event
-  return (
-    event?.kind === 'rain' &&
-    id === event.paper &&
-    !event.protected &&
-    s.elapsed - event.arrived >= rainDeadline &&
-    s.elapsed - event.arrived < dryAt
-  )
+  return event?.kind === 'rain' && (event.stack ?? [event.paper]).includes(id) && !isCovered(event, id) &&
+    s.elapsed - event.arrived >= rainDeadline && s.elapsed - event.arrived < dryAt
+}
+
+export function hasSpareRinse(s: Shift) {
+  return s.cabinet?.equipped === 'bottleLegendary' && !s.cabinet.used
+}
+
+export function canHandPress(s: Shift) {
+  return s.cabinet?.equipped === 'cartonLegendary' && !s.cabinet.used
 }
 
 export function pressOffline(s: Shift) {
-  return s.event?.kind === 'outage' && s.elapsed >= outageStart && s.elapsed < outageEnd
+  return s.event?.kind === 'outage' && s.elapsed >= (s.event.startsAt ?? outageStart) && s.elapsed < (s.event.endsAt ?? outageEnd)
 }
 
 export function rinseSupply(s: Shift) {

@@ -1,9 +1,11 @@
+import { incomingParcel, waveAt } from './infinite'
 import './conveyor-upgrades.css'
 import { cleanliness } from './cleanliness'
 import { portrait } from './portraits'
 import { visitPhase } from './visitors'
-import { packaging, type Design } from './packaging'
-import { everyday, levels, washPiece } from './game'
+import { type Design } from './packaging'
+import { parcelDesign } from './collectibles'
+import { levels, washPiece } from './game'
 import { beltCapacity, freeBench, rinseDuration, type Shift } from './shift'
 
 const items = [
@@ -70,9 +72,6 @@ const items = [
   },
 ]
 
-function itemIcon(level: number, seed: number, id: number) {
-  return packageIcon(level, packaging(levels[level].item, seed, Math.floor(id / everyday.length)))
-}
 export function packageIcon(level: number, { color, accent }: Design) {
   const item = items[level]
   return `<svg aria-hidden="true" viewBox="0 0 48 43" fill="none" stroke="#273e40" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">${item.design.replaceAll('INK', color).replaceAll('TRIM', accent)}</svg>`
@@ -114,7 +113,16 @@ export function createConveyor(
     panel.classList.toggle('third-bench', thirdBench)
     const benchName = (index: number) => ['A', 'B', 'C'][index]
 
-    progress.textContent = `${shift.done}/${shift.total} sorted`
+    progress.textContent = shift.infinite ? shift.done + ' sorted' : `${shift.done}/${shift.total} sorted`
+    const alert = panel.querySelector<HTMLElement>('#wave-alert')!
+    alert.hidden = !shift.infinite
+    if (shift.infinite) {
+      const incoming = incomingParcel(shift.seed, shift.cursor)
+      const seconds = Math.max(0, incoming.at - shift.elapsed)
+      alert.dataset.urgent = String(seconds <= 5)
+      const wave = 'Wave ' + waveAt(shift.elapsed)
+      alert.textContent = wave + ' · ' + (seconds === 0 ? 'Waiting: ' : 'In ' + seconds + 's: ') + incoming.names.join(' + ')
+    }
     const lab = root.dataset.district === 'lab'
     const title = (level: number) => (lab ? ['Cell', 'Vial', 'Pod'][level] : items[level].name)
     const queue = JSON.stringify(shift.queue) + lab + shift.seed
@@ -128,7 +136,7 @@ export function createConveyor(
     const phase = visitPhase(shift)
     const queueKey = queue + full + capacity + standardDuration + shift.visitor?.id + shift.visitor?.kind + phase?.locked
     const icon = (level: number, id: number) =>
-      lab ? '<b class="pocket-symbol">' + ['☢', '⚗', '☣'][level] + '</b>' : itemIcon(level, shift.seed, id)
+      lab ? '<b class="pocket-symbol">' + ['☢', '⚗', '☣'][level] + '</b>' : packageIcon(level, parcelDesign(shift, level, id))
     const benchStatus = shift.benches.map((slot) =>
       slot
         ? {

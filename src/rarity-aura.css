@@ -41,3 +41,23 @@
   background-repeat: no-repeat;
   pointer-events: none;
 }
+
+.collectible-toss {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  top: 0;
+  color: var(--rim);
+  text-shadow: 0 1px 2px #192c38, 0 0 8px var(--aura);
+  font: bold 24px system-ui;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translate(-50%, -65%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .collectible-toss { animation: collectible-rise 650ms ease-out both; }
+  @keyframes collectible-rise {
+    to { transform: translate(-50%, -190%); opacity: 0; }
+  }
+}

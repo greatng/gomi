@@ -21,6 +21,11 @@ export function createUI(root: HTMLElement) {
   const next = root.querySelector<HTMLButtonElement>('#next')!
   const replay = root.querySelector<HTMLButtonElement>('#replay')!
   const stationDrain = root.querySelector<HTMLElement>('.station .drain')!
+  const sinkDrain = stationDrain.querySelector<SVGEllipseElement>('[data-sink-drain]')!
+  function sinkPoint() {
+    const rect = sinkDrain.getBoundingClientRect()
+    return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }
+  }
   const hud = {
     level: root.querySelector<HTMLElement>('#level')!,
     score: root.querySelector<HTMLElement>('#score')!,
@@ -36,7 +41,12 @@ export function createUI(root: HTMLElement) {
   stream.classList.add('liquid-stream')
   stream.setAttribute('aria-hidden', 'true')
   const streamPath = document.createElementNS('http://www.w3.org/2000/svg', 'path')
-  stream.append(streamPath)
+  const highlight = streamPath.cloneNode() as SVGPathElement
+  const ripple = document.createElementNS(stream.namespaceURI!, 'ellipse')
+  streamPath.classList.add('tea-body')
+  highlight.classList.add('tea-highlight')
+  ripple.classList.add('tea-ripple')
+  stream.append(streamPath, highlight, ripple)
   root.append(stream)
 
   return {
@@ -113,24 +123,33 @@ export function createUI(root: HTMLElement) {
         reducedMotion.matches ? 0 : 220,
       )
     },
-    flow(effect: 'pour' | 'rinse', opening: { x: number; y: number }, progress: number) {
+    sinkPoint,
+    flow(effect: 'pour' | 'rinse', opening: { x: number; y: number } | undefined, progress: number) {
+      if (effect === 'rinse') {
+        if (progress > 0 && progress < 1) stationDrain.dataset.water = 'rinse'
+        else delete stationDrain.dataset.water
+        return
+      }
+      if (!opening || progress <= 0.25 || progress >= 0.75) {
+        delete stream.dataset.water
+        return
+      }
       const rootRect = root.getBoundingClientRect()
-      const drain = stationDrain.getBoundingClientRect()
-      const endX = drain.x + drain.width / 2 - rootRect.x
-      const endY = drain.y + drain.height * (95 / 140) - rootRect.y
+      const end = sinkPoint()
       const x = opening.x - rootRect.x
       const y = opening.y - rootRect.y
-      const visible = progress > 0 && progress < 1
-      if (visible) {
-        stationDrain.dataset.water = effect === 'pour' ? 'tea' : 'rinse'
-        if (effect === 'rinse') return
-        stream.dataset.water = stationDrain.dataset.water
-        stream.style.opacity = String(Math.max(0, (Math.sin(Math.PI * progress) - 0.66) * 3))
-        streamPath.setAttribute('d', `M ${x} ${y} Q ${endX} ${y + 12} ${endX} ${endY}`)
-      } else {
-        delete stream.dataset.water
-        delete stationDrain.dataset.water
-      }
+      const endX = end.x - rootRect.x
+      const endY = end.y - rootRect.y
+      const thickness = Math.min(1, (progress - 0.25) / 0.05, (0.75 - progress) / 0.1)
+      const path = `M ${x} ${y} Q ${x + (endX - x) * 0.76} ${y + 7} ${endX} ${endY}`
+      stream.dataset.water = 'tea'
+      stream.style.setProperty('--pour-width', 2 + 5 * thickness + 'px')
+      streamPath.setAttribute('d', path)
+      highlight.setAttribute('d', path)
+      ripple.setAttribute('cx', String(endX))
+      ripple.setAttribute('cy', String(endY))
+      ripple.setAttribute('rx', String(6 + thickness * 6))
+      ripple.setAttribute('ry', String(2 + 2 * thickness))
     },
     flyTo(piece: Piece, target: Destination) {
       const source = pieceControl(piece).getBoundingClientRect()
