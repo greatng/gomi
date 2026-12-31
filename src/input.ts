@@ -14,6 +14,7 @@ function distance(rect: DOMRect, x: number, y: number) {
 
 export function wireInput(root: HTMLElement, actions: InputCallbacks) {
   const pieces = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-piece]'))
+  const hits = Array.from(root.querySelectorAll<HTMLElement>('[data-part-hit]'))
   const bins = Array.from(root.querySelectorAll<HTMLElement>('[data-target]'))
   const sink = root.querySelector<HTMLElement>('.station .drain')!
   const drain = root.querySelector<HTMLElement>('#drain-target')!
@@ -43,20 +44,19 @@ export function wireInput(root: HTMLElement, actions: InputCallbacks) {
     return nearest
   }
 
-  // Expanded grab areas can overlap. A printed label wins, then the closest handle.
-  function grab(event: PointerEvent, button: HTMLElement) {
-    if ((event.target as Element).closest('span')) return button
+  // Physical parts can sit close together. Use the nearest visible anchor.
+  function nearestPart(event: PointerEvent, hit: HTMLElement) {
     let best = Infinity
-    for (const candidate of pieces) {
+    for (const candidate of hits) {
       if (candidate.hidden) continue
       const rect = candidate.getBoundingClientRect()
       const d = Math.hypot(event.clientX - rect.x - rect.width / 2, event.clientY - rect.y - rect.height / 2)
       if (d < best) {
-        button = candidate
+        hit = candidate
         best = d
       }
     }
-    return button
+    return hit.dataset.partHit as Piece
   }
 
   root.addEventListener('click', (event) => {
@@ -66,22 +66,24 @@ export function wireInput(root: HTMLElement, actions: InputCallbacks) {
     else if (el.closest('.station .drain') && !drain.hidden) actions.drop('drain')
   })
 
+  // Pointer taps resolve on release. Keyboard and assistive clicks have zero detail.
   for (const button of pieces) {
-    // Pointer taps resolve on release. Keyboard and assistive clicks have zero detail.
     button.addEventListener('click', (event) => {
       if (event.detail === 0 && !actions.blocked()) actions.select(button.dataset.piece as Piece)
     })
-    button.addEventListener('pointerdown', (event) => {
+  }
+  for (const handle of [...pieces, ...hits]) {
+    handle.addEventListener('pointerdown', (event) => {
       if (event.button !== 0 || actions.blocked() || gesture) return
       gesture = {
         pointer: event.pointerId,
         x: event.clientX,
         y: event.clientY,
-        piece: grab(event, button).dataset.piece as Piece,
+        piece: (handle.dataset.piece ?? nearestPart(event, handle)) as Piece,
       }
-      button.setPointerCapture(event.pointerId)
+      handle.setPointerCapture(event.pointerId)
     })
-    button.addEventListener('pointermove', (event) => {
+    handle.addEventListener('pointermove', (event) => {
       if (!gesture || gesture.pointer !== event.pointerId) return
       if (!gesture.ghost && Math.hypot(event.clientX - gesture.x, event.clientY - gesture.y) < 12) return
       if (!gesture.ghost) {
@@ -100,9 +102,9 @@ export function wireInput(root: HTMLElement, actions: InputCallbacks) {
       highlight()
       gesture = undefined
     }
-    button.addEventListener('pointercancel', cancel)
-    button.addEventListener('lostpointercapture', cancel)
-    button.addEventListener('pointerup', (event) => {
+    handle.addEventListener('pointercancel', cancel)
+    handle.addEventListener('lostpointercapture', cancel)
+    handle.addEventListener('pointerup', (event) => {
       if (!gesture || gesture.pointer !== event.pointerId) return
       const { piece, ghost, x, y } = gesture
       cancel(event)

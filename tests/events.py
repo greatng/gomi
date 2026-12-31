@@ -25,6 +25,7 @@ with sync_playwright() as pw:
     def stage(i):
         if not page.is_visible('#campaign'): tap('#mode')
         tap('#campaign',f'.atlas button:nth-of-type({1+i//5})',f'.stops button:nth-child({1+i%5})','#depart')
+        if page.locator('#chapter-cutscene').is_visible(): tap('#chapter-cutscene [data-skip]')
         dismiss()
     stage(10)
     expect(panel).to_contain_text('Rain')

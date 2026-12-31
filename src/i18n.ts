@@ -1,3 +1,4 @@
+import chapters from './th-chapters.ts'
 import shell from './th-shell.ts'
 import feedback from './th-feedback.ts'
 import play from './th-play.ts'
@@ -7,7 +8,7 @@ import extras from './th-extras.ts'
 type Language = 'en' | 'th'
 type Parameters = Readonly<Record<string, string | number>>
 const preference = 'gomi.language'
-const thai: Readonly<Record<string, string>> = Object.assign(Object.create(null), shell, feedback, play, progress, extras)
+const thai: Readonly<Record<string, string>> = Object.assign(Object.create(null), shell, feedback, play, progress, extras, chapters)
 
 function preferredLanguage(): Language {
   try {

@@ -35,7 +35,17 @@ export function createUI(root: HTMLElement) {
   }
   const pieces = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-piece]'))
   const bins = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-target]'))
-  const pieceControl = (piece: Piece) => pieces.find((button) => button.dataset.piece === piece)!
+  const hits = root.querySelector<HTMLElement>('.piece-hits')!
+  const partControls = root.querySelector<HTMLElement>('.pieces')!
+  const partHit = new Map(pieces.map((button) => {
+    const hit = document.createElement('span')
+    const piece = button.dataset.piece as Piece
+    hit.className = 'piece-hit'
+    hit.dataset.partHit = piece
+    hit.hidden = true
+    hits.append(hit)
+    return [piece, hit] as const
+  }))
   const binControl = (bin: Destination) => bins.find((button) => button.dataset.target === bin)!
 
   const stream = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
@@ -54,8 +64,12 @@ export function createUI(root: HTMLElement) {
     next,
     replay,
     update(state: State, shift: Shift | null) {
+      const washing = shift?.sink && shift.sink.slot === shift.active
+      hits.inert = !!washing
+      partControls.inert = !!washing
       const empty = !!shift && !shift.benches[shift.active]
       const level = levels[state.level]
+      partControls.style.setProperty('--part-count', String(level.pieces.length))
       root.dataset.item = level.item
       const remaining = shift?.sink && shift.sink.slot === shift.active ? shift.sink.remaining : 0
       const wash = empty ? undefined : cleanliness(state, remaining, root.dataset.district === 'lab')
@@ -77,7 +91,12 @@ export function createUI(root: HTMLElement) {
       hud.best.textContent = String(state.best)
       for (const button of pieces) {
         const piece = button.dataset.piece as Piece
-        button.hidden = empty || !level.pieces.includes(piece) || state.sorted.includes(piece)
+        const slot = level.pieces.indexOf(piece)
+        button.hidden = empty || slot < 0 || state.sorted.includes(piece)
+        if (!button.hidden) button.style.gridColumn = String(slot + 1)
+        const hit = partHit.get(piece)!
+        hit.hidden = button.hidden
+        hit.dataset.selected = String(piece === state.selected)
         if (wash?.part === piece) button.dataset.wash = wash.kind
         else delete button.dataset.wash
         const loose = state.loose.includes(piece)
@@ -108,11 +127,10 @@ export function createUI(root: HTMLElement) {
       feedback.dataset.tone = tone
     },
     position(piece: Piece, point: { x: number; y: number }) {
-      const button = pieceControl(piece)
+      const hit = partHit.get(piece)!
       const rect = root.getBoundingClientRect()
-      const halfWidth = Math.max(24, button.offsetWidth / 2)
-      button.style.left = Math.min(rect.width - halfWidth, Math.max(halfWidth, point.x - rect.x)) + 'px'
-      button.style.top = point.y - rect.y + 'px'
+      hit.style.left = point.x - rect.x + 'px'
+      hit.style.top = point.y - rect.y + 'px'
     },
     shake(target: Destination) {
       binControl(target).animate(
@@ -154,7 +172,7 @@ export function createUI(root: HTMLElement) {
       ripple.setAttribute('ry', String(2 + 2 * thickness))
     },
     flyTo(piece: Piece, target: Destination) {
-      const source = pieceControl(piece).getBoundingClientRect()
+      const source = partHit.get(piece)!.getBoundingClientRect()
       const end = binControl(target).querySelector('.mouth')!.getBoundingClientRect()
       const origin = root.getBoundingClientRect()
       const token = document.createElement('span')

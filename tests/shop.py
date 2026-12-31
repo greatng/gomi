@@ -20,7 +20,7 @@ with sync_playwright() as pw:
     for item in ['bench','belt','faucet','decor','press','scissors']:
         tap('[data-upgrade="'+item+'"]')
     expect(page.locator('#shop-coins')).to_have_text('0 coins')
-    tap('#shop header button','#depart','#lesson button')
+    tap('#shop header button','#depart','#chapter-cutscene [data-skip]','#lesson button')
     expect(page.locator('.belt-pocket')).to_have_count(8)
     expect(page.locator('.bench-button')).to_have_count(3)
     expect(page.locator('.lanterns')).to_be_visible()

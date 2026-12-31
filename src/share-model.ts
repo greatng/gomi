@@ -42,7 +42,7 @@ function card(
 }
 
 export function resultCard(s: Shift, mode: string, icons: string[]) {
-  if (s.infinite) return card('Lunchpocalypse', 'The deliveries never stopped. How far can you go?', [
+  if (s.infinite) return card('Lunchpocalypse', 'The belt asked for an encore. I asked for a lunch break.', [
     ['Points', String(s.score)], ['Sorted', String(s.done)], ['Wave reached', String(waveAt(s.elapsed))],
   ], icons)
   const heading = s.stage

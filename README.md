@@ -20,7 +20,7 @@ A short guide pauses the clock when you first encounter an item. Choose **Menu �
 
 ## Sorting guide
 
-Tap a piece and then its destination, drag it there, or use Tab and Enter. Follow the Tuesday collection card and the hint above the bins. The red 済 stamp marks each completed level.
+Choose a part from the workbench row and tap its destination. You can also drag from the row or the item itself, or use Tab and Enter. Follow the Tuesday collection card and the hint above the bins. The red 済 stamp marks each completed level.
 
 | Level | Object | Goal |
 | --- | --- | --- |
@@ -111,7 +111,7 @@ Run `python tests/phone.py` against the room server to check touch controls and 
 
 ## Campaign · ゴミの旅
 
-Choose **Campaign** on the welcome screen or in **Menu**. Tap a numbered district and a stage to see its route, time limit and highest required combo. Each stage has a short animated story in its briefing. You can start playing immediately. All eight districts are visible from the start. Clear stages in order to unlock the 40 stops. A missed delivery ends the stage. Every fifth stage also ends on a third mistake. In District 13 the 20-second pulse can reset a combo.
+Choose **Campaign** on the welcome screen or in **Menu**. Tap a numbered district and a stage to see its route, time limit and highest required combo. Each stage has a short animated story in its briefing. Each chapter opens with a 21-second cutscene on its first visit. Pause or skip it, or choose **Watch intro** on the map to replay it. All eight districts are visible from the start. Clear stages in order to unlock the 40 stops. A missed delivery ends the stage. Every fifth stage also ends on a third mistake. In District 13 the 20-second pulse can reset a combo.
 
 The belt shows the maximum stars still possible. Tap **Restart** during a stage to retry the same deliveries with a fresh clock and score. Your personal bests stay saved. Restart is also available in regular solo shifts. Daily keeps its first-attempt rules.
 

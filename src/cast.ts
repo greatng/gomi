@@ -71,5 +71,10 @@ export function verdict(s: Shift) {
               : stage
                 ? t('Try the second bench to finish in {seconds} seconds.', { seconds: stage.par })
                 : 'A cleaner belt means more deliveries. Try for all 18!'
-  return characterLine('robot', line)
+  const quip = s.status === 'lost'
+    ? 'Incident report filed. The conveyor has declined to comment.'
+    : s.stars === 3
+      ? 'I am printing your certificate. The printer requests a certificate of its own.'
+      : 'I have placed your score on the fridge. The fridge has asked to remain neutral.'
+  return characterLine('robot', t(quip) + ' ' + t(line))
 }

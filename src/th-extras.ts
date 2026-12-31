@@ -46,7 +46,7 @@ const thaiExtras: Record<string, string> = {
   'Sharing unavailable. Copy the text instead.': 'แชร์โดยตรงไม่ได้ คัดลอกข้อความได้เลย',
   'Share text': 'แชร์ข้อความ',
   'Card unavailable. You can still share the text.': 'สร้างการ์ดไม่สำเร็จ แต่ยังแชร์ข้อความได้',
-  'The deliveries never stopped. How far can you go?': 'ขยะมาไม่หยุด คุณจะไปได้ถึงระลอกไหน?',
+  'The belt asked for an encore. I asked for a lunch break.': 'สายพานขออีกรอบ ส่วนฉันขอพักกินข้าวก่อน',
   'Stage {number} cleared': 'ผ่านด่าน {number} แล้ว',
   'Stage {number} attempt': 'ลุยด่าน {number}',
   'Three stars. My recycling bin is asking for an autograph.': 'ได้สามดาวจนถังขยะยังมาขอลายเซ็น',

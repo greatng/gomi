@@ -17,7 +17,7 @@ with sync_playwright() as pw:
         page.screenshot(path='../campaign.png')
     tap('.atlas button:last-child')
     expect(page.locator('#depart')).to_be_disabled()
-    tap('.atlas button:first-of-type','#depart','#lesson button','#can-control','#drain-target')
+    tap('.atlas button:first-of-type','#depart','#chapter-cutscene [data-skip]','#lesson button','#can-control','#drain-target')
     page.reload()
     expect(page.locator('#sink-clock')).to_have_text('3s')
     page.evaluate('for(let i=0;i<3;i++)window.advance()')
@@ -52,6 +52,8 @@ with sync_playwright() as pw:
     page.reload()
     for chapter,part in [(6,'spoon'),(7,'battery'),(8,'can')]:
         tap('#mode','#campaign',f'.atlas button:nth-of-type({chapter})','.stops button:first-child','#depart')
+        if page.locator('#chapter-cutscene').is_visible():
+            tap('#chapter-cutscene [data-skip]')
         if page.locator('#lesson').is_visible():
             tap('#lesson button')
         if os.getenv('CAPTURE'): page.screenshot(path=f'../chapter-{chapter}.png')

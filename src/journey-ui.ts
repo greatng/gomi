@@ -5,6 +5,7 @@ import { guest } from './visitors'
 import { characterLine } from './cast'
 import { chapters, stages, journey } from './journey'
 import { drawWorld, pins } from './world'
+import { chapterCutscene } from './chapter-cutscene'
 import { stageStory } from './journey-story-art'
 import './journey.css'
 
@@ -18,6 +19,8 @@ export function campaignMap(
   const map = get('.atlas')
   const canvas = dialog.querySelector('canvas')!
   const go = get('#depart') as HTMLButtonElement
+  const watch = get('#watch-chapter') as HTMLButtonElement
+  const cutscene = chapterCutscene(root)
   const speech = get('.speech')
   speech.setAttribute('aria-live', 'polite')
   let selected = 0
@@ -124,6 +127,8 @@ export function campaignMap(
         (record.stars ? ' · ' + t('Replay') : t('Clear')) + ' ' +
         t(high === 1 ? '+{amount} coin' : '+{amount} coins', { amount })
     }
+    watch.hidden = chapter * 5 > limit
+    watch.textContent = t('Watch intro')
     go.disabled = index > limit
     go.textContent = go.disabled
       ? t('Locked')
@@ -133,13 +138,22 @@ export function campaignMap(
           ? t('Replay stage')
           : t('Start stage')
   }
+  watch.onclick = () => cutscene.open(stages[selected].chapter)
   go.onclick = () => {
-    dialog.close()
-    play(selected)
+    const index = selected
+    const { chapter } = stages[index]
+    const launch = () => {
+      dialog.close()
+      play(index)
+    }
+    if (index % 5 === 0 && !trip.hasRun(index) && !trip.records[index].stars && !cutscene.seen(chapter))
+      cutscene.open(chapter, launch)
+    else launch()
   }
   get('.return').onclick = () => dialog.close()
   return {
     dialog,
+    cutscene: cutscene.dialog,
     open(index?: number) {
       const current = trip.session.snapshot
       render(index ?? (current.status === 'running' ? current.stage!.index : trip.unlocked()))

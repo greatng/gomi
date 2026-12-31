@@ -2,7 +2,7 @@ import { t } from './i18n'
 import { portrait } from './portraits'
 import { journeyStory } from './journey-story'
 
-const scenes = [
+export const chapterLandscapes = [
   ['#f3d1cf', '#c27687', 'M0 22h9v-7h7v-4h11v5h6v6h-8v7h-4v-7H0z'],
   ['#fde4ab', '#b55749', 'M0 11h34v3H0zM2 14h6v8H2zM12 14h6v8h-6zM22 14h6v8h-6z'],
   ['#e4edc2', '#68918a', 'M2 11h31v18H2zM5 14v12h25V14zM14 17h13v2H14zM10 21h17v2H10z'],
@@ -16,7 +16,7 @@ const scenes = [
 export function stageStory(chapter: number, stop: number, host: string) {
   const card = document.createElement('div')
   card.className = 'journey-story'
-  const [sky, terrain, silhouette] = scenes[chapter]
+  const [sky, terrain, silhouette] = chapterLandscapes[chapter]
   card.style.setProperty('--story-sky', sky)
   const position = 8 + 3 * stop
   const shade = chapter < 2 || (chapter === 2 && stop < 2) ? sky : '#fff0b8'

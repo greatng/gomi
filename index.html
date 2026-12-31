@@ -44,7 +44,10 @@
   <p id="belt-hint" class="belt-hint" hidden></p>
 </aside>
 <div class="bottle" aria-hidden="true"><canvas id="scene"></canvas></div>
-<div class="pieces" aria-label="Item pieces">
+<div class="piece-hits" aria-hidden="true"></div>
+<section class="destinations" aria-label="Sorting destinations">
+<div class="shift-status">
+<div class="pieces" role="group" aria-label="Item pieces">
 <button type="button" class="piece" id="can-control" data-piece="can" aria-pressed="false" hidden><span>CAN</span></button>
 <button type="button" class="piece" id="cap-control" data-piece="cap" aria-pressed="false" hidden><span>CAP</span></button>
 <button type="button" class="piece" id="label-control" data-piece="label" aria-pressed="false" hidden><span>LABEL</span></button>
@@ -70,8 +73,8 @@
 <button type="button" class="piece" id="stopper-control" data-piece="stopper" aria-pressed="false" hidden><span>CAP</span></button>
 <button type="button" class="piece" id="issho-control" data-piece="issho" aria-pressed="false" hidden><span>1.8 L</span></button>
 </div>
-<section class="destinations" aria-label="Sorting destinations">
-<div class="shift-status"><strong id="wash-status" role="status" hidden></strong><p id="feedback" role="status" aria-atomic="true">Twist off the cap, then take the bottle to the sink.</p><button id="next" type="button" hidden>Next item</button><button id="replay" type="button" hidden>Play again</button></div>
+<div class="shift-feedback"><strong id="wash-status" role="status" hidden></strong><p id="feedback" role="status" aria-atomic="true">Twist off the cap, then take the bottle to the sink.</p><button id="next" type="button" hidden>Next item</button><button id="replay" type="button" hidden>Play again</button></div>
+</div>
 <button type="button" id="metal-target" hidden data-target="metal" class="bin metal"><span class="mouth" aria-hidden="true"></span><span class="bin-body"><span class="placard"><svg viewBox="0 0 42 42" aria-hidden="true"><path d="M13 7h16l2 5v21l-2 4H13l-2-4V12zM11 13h20M11 31h20M18 9h6"/></svg><span class="ja" lang="ja">空き缶</span><span>EMPTY CANS</span></span></span></button>
 <button type="button" id="burnable-target" hidden data-target="burnable" class="bin burnable"><span class="mouth" aria-hidden="true"></span><span class="bin-body"><span class="placard"><svg viewBox="0 0 42 42" aria-hidden="true"><path d="M21 5c0 9-13 13-13 23a13 13 0 0 0 26 0c0-6-3-10-7-13 0 4-2 6-4 7 1-7-1-12-2-17zM21 26c-2 3-5 4-5 7a5 5 0 0 0 10 0c0-3-3-5-5-7z"/></svg><span class="ja" lang="ja">燃やすごみ</span><span>BURNABLE WASTE</span></span></span></button>
 <button type="button" id="pet-target" hidden data-target="pet" class="bin pet"><span class="mouth" aria-hidden="true"></span><span class="bin-body"><span class="placard"><svg viewBox="0 0 42 42" aria-hidden="true"><path d="M17 5h8v7l4 6v17c0 2-1 3-3 3H16c-2 0-3-1-3-3V18l4-6zM16 9h10M14 23h14M14 30h14"/></svg><span class="ja" lang="ja">ペットボトル</span><span>PET BOTTLES</span></span></span></button>
@@ -117,7 +120,7 @@
 <div class="itinerary"><b class="town"></b><span class="town-ja" lang="ja"></span>
 <div class="speech"><b class="speaker"></b><span class="quote"></span></div>
 <div class="stops"></div><div aria-live="polite"><b class="mission"></b><p class="orders"></p><div class="bonus"></div><div class="best-run"></div></div>
-<div class="journey-actions"><button id="depart"></button><button id="open-shop" aria-haspopup="dialog">Upgrade shop</button></div></div></div></dialog>
+<div class="journey-actions"><button id="depart"></button><button id="watch-chapter" type="button">Watch intro</button><button id="open-shop" aria-haspopup="dialog">Upgrade shop</button></div></div></div></dialog>
 <dialog id="shop" aria-labelledby="shop-title">
 <header class="shop-awning">
 <div><small lang="ja">道具屋</small><h2 id="shop-title">Upgrade shop</h2></div>

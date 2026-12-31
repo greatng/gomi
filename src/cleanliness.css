@@ -46,14 +46,15 @@
   z-index: 1;
   right: -1px;
 }
+.piece[data-wash] {
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 3px;
+}
 .piece[data-wash]::after {
   content: '';
-  position: absolute;
   pointer-events: none;
-  width: 34px;
-  height: 32px;
-  right: 10px;
-  bottom: 14px;
+  width: 18px;
+  height: 18px;
   background-size: contain;
   background-repeat: no-repeat;
   filter: drop-shadow(1px 2px 0 #29353555);
@@ -69,15 +70,11 @@
     padding: 4px 6px;
     font-size: 11px;
   }
-  .shift-status {
+  .shift-feedback {
     gap: 4px;
   }
   .bench-button:not([data-wash='']) small {
     font-size: 9px;
-  }
-  .piece[data-wash]::after {
-    width: 27px;
-    height: 26px;
   }
 }
 @media (prefers-reduced-motion: no-preference) {

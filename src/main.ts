@@ -294,7 +294,6 @@ function refreshUI() {
   if (!shift) root.querySelector('#drain-target .placard span:last-child')!.textContent = t('SINK')
   root.classList.toggle('sink-running', !!shift?.sink)
   const washing = shift?.sink && shift.sink.slot === shift.active
-  root.querySelector<HTMLElement>('.pieces')!.inert = !!washing
   root.classList.toggle('rinsing', !!washing)
   const tool = requiredTool(state, levels[state.level].pieces[0])
   toolbox.update(!!tool, tool, !!shift && pressOffline(shift))
@@ -736,6 +735,7 @@ const clock = setInterval(() => {
     session !== rooms?.session &&
     !menu.open &&
     !map.dialog.open &&
+    !map.cutscene.open &&
     !briefing.dialog.open &&
     !book.dialog.open &&
     !tutor.dialog.open &&

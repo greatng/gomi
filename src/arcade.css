@@ -36,7 +36,6 @@
 #report{padding:10px}
 #report h2,.pay,#goal{margin:4px}
 }
-.rinsing .piece{visibility:hidden}
 .rinsing .bottle:not(.flight){filter:drop-shadow(0 0 10px #72dce4)}
 .rinsing .drain-bin .mouth:after{background:#247f99}
 #menu,#lobby{color:var(--ink);background:var(--paper);border:3px solid;border-radius:8px;text-align:center;padding:20px;box-shadow:6px 8px var(--ink);width:min(325px,80vw);max-height:80dvh}

@@ -20,7 +20,7 @@ with sync_playwright() as pw:
         return b['x']+b['width']/2+dx,b['y']+b['height']/2+dy
     def above(selector):
         return point(selector)[0],page.locator(selector).bounding_box()['y']-35
-    touch('Start', point('#can-control',-38,-100))
+    touch('Start', point('[data-part-hit=can]',-38,-100))
     touch('Move', above('#metal-target'))
     expect(page.locator('#metal-target.drop-hover')).to_be_visible()
     touch('Move', above('#drain-target'))
@@ -38,9 +38,20 @@ with sync_playwright() as pw:
     touch('End')
     page.tap('#next')
     page.tap('#lesson button')
-    touch('Start',point('#cap-control',-33))
+    controls = page.locator('.piece:visible')
+    widths = [control.bounding_box() for control in controls.all()]
+    assert len(widths) == 3
+    assert all(box['width'] >= 48 and box['height'] >= 48 for box in widths)
+    assert all(before['x'] + before['width'] < after['x'] for before, after in zip(widths, widths[1:]))
+    assert len({box['y'] for box in widths}) == 1
+    assert widths[0]['y'] > point('[data-part-hit=bottle]')[1]
+    page.tap('#label-control')
+    label_x = point('#label-control')[0]
+    expect(page.locator('[data-part-hit=label]')).to_have_attribute('data-selected', 'true')
+    touch('Start',point('#cap-control'))
     touch('Move',above('#plastic-target'))
     touch('End')
     expect(page.locator('#cap-control')).to_be_hidden()
     expect(page.locator('#label-control')).to_be_visible()
+    assert point('#label-control')[0] == label_x
     browser.close()
