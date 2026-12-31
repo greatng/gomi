@@ -1,3 +1,4 @@
+import { t } from './i18n'
 import { portrait, type Character } from './portraits'
 import type { Shift } from './shift'
 import './cast.css'
@@ -30,7 +31,7 @@ export const cast: Record<Character, [string, string, string]> = {
   ],
 }
 export function characterLine(id: Character, text: string) {
-  return `<div class="neighbor ${id}">${portrait(id)}<div><b>${cast[id][0]}</b><small lang="ja">${cast[id][1]}</small><p>${text}</p></div></div>`
+  return `<div class="neighbor ${id}">${portrait(id)}<div><b>${t(cast[id][0])}</b><small lang="ja">${cast[id][1]}</small><p>${t(text)}</p></div></div>`
 }
 export function introduceCast(root: HTMLElement) {
   const dialog = root.querySelector<HTMLDialogElement>('#neighbors')!
@@ -68,7 +69,7 @@ export function verdict(s: Shift) {
             : stage && s.mistakes
               ? 'For another star, finish without a sorting mistake.'
               : stage
-                ? 'Try the second bench to finish in ' + stage.par + ' seconds.'
+                ? t('Try the second bench to finish in {seconds} seconds.', { seconds: stage.par })
                 : 'A cleaner belt means more deliveries. Try for all 18!'
   return characterLine('robot', line)
 }

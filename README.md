@@ -2,9 +2,11 @@
 
 Sort the leftovers from a convenience store lunch at a Japanese neighborhood collection station. The rules belong to a fictional town. Actual collection rules vary by municipality.
 
-The main menu offers Campaign, Lunchpocalypse, and Daily Challenge. Open **Practice & challenges** for Classic, Lunch rush, Cabinet Run, Midori Park, and District 13. Daily rankings are next to the Daily Challenge button.
+The main menu offers Campaign, Lunchpocalypse, and Daily Challenge. Open **Practice & challenges** for Classic, Perk Practice, and District 13. Daily rankings are next to the Daily Challenge button.
 
-## Arcade shift
+Choose **Menu → Options → Language** to switch between English and **ไทย**. Gomi uses Thai automatically when the browser’s preferred language is Thai and remembers your selection. The Japanese signs stay visible in both languages.
+
+## Timed shifts
 
 Choose any item on the six-slot belt to load a free bench. Select **A** or **B** to return to a parked puzzle, including its loose parts and washing progress. A completed bench can immediately take another item. Both benches share a score and combo.
 
@@ -56,7 +58,7 @@ npm run dev
 - `npm run build` type-checks and builds the Vite site in `dist/`.
 - `npm run standalone` also creates `dist/Gomi.html` with scripts, styles, font and license notices embedded.
 - `npm test` exercises rules, scoring, replay and persistence without rendering.
-- After building the standalone version, run `python tests/puzzle.py` with Python Playwright and Chromium installed to exercise Classic via keyboard. Run `python tests/arcade.py` for a timed 18-item touch run with bench switching, reload and replay.
+- After building the standalone version, run `python tests/puzzle.py` with Python Playwright and Chromium installed to exercise Classic via keyboard. Run `python tests/arcade.py` for a Daily Challenge touch run with bench switching, reload and replay.
 
 ## Where to make changes
 
@@ -92,11 +94,10 @@ Rooms start when everyone is ready. The server owns the clock, validates command
 
 Run `python tests/daily.py` after building the standalone file and `python tests/multiplayer.py` with the room server running. The Node suite includes WebSocket integration tests.
 
-## Districts and worker pass
+## District 13 and worker pass
 
-- **Midori Park** awards 200 extra points each time you sort a part while the opposite bench is rinsing.
 - **District 13** is a fictional containment lab. Route cells to Radiation, eggs to Biohazard, vials to Specimens, and removable packaging to Parts. A vial needs two stabilizer steps. Every 20 seconds a pulse checks both benches. Begin processing every occupied item before the pulse to keep your streak and earn 350 bonus points. An exposed item clears fever and the streak.
-- **Worker pass** remembers the highest star count in each of the four scored modes. Earn three stars across modes to unlock night lights in the menu. Progress and settings are local to this browser.
+- **Worker pass** remembers the highest star count in District 13 and Daily Challenge. Earn three stars across modes to unlock night lights in the menu. Previously earned Lunch rush and Midori Park stars still count toward this unlock. Progress and settings are local to this browser.
 
 The Phase 4A nine-item save and the new timed format have separate keys. The previous personal best carries over, while timed shifts start from the beginning.
 
@@ -118,7 +119,7 @@ Occupied benches show the same item icon as the belt. Its number counts unsorted
 
 A clear earns one star. Finish without a sorting mistake for a second star and beat the posted time for another. The game keeps the best star count, fastest clear and highest score for each stage. Aim for 120 stars. Runs save locally per stage. Returning to an unfinished stage resumes both benches, the timer and any wash. Retry repeats the package designs. Starting a fresh replay from the map rolls new designs.
 
-The Summer Festival introduces a shaved-ice cup and wooden spoon. The Industrial District introduces an old handheld game and its removable dry cell. Their eight prints bring the manual to 55 entries. Classic and Arcade keep their original eleven items.
+The Summer Festival introduces a shaved-ice cup and wooden spoon. The Industrial District introduces an old handheld game and its removable dry cell. Their eight prints bring the manual to 55 entries. Classic and Daily Challenge keep their original eleven items.
 
 Run `npm test` to simulate the whole journey. With `npm run rooms` serving the latest build, run `python tests/journey.py` to test touch navigation, district locks, saves and new puzzles in Chromium.
 
@@ -143,7 +144,7 @@ Open **Campaign → Upgrade shop**. The map shows the coin range for the selecte
 | Conveyor | 50 | Holds eight deliveries |
 | Lanterns | 20 | Decorates the campaign station |
 
-Run `python tests/shop.py` against the room server to verify purchases, reloads, rewards and Arcade isolation.
+Run `python tests/shop.py` against the room server to verify purchases, reloads, rewards and isolation from competitive modes.
 
 ## Unexpected events
 
@@ -177,9 +178,9 @@ Each browser installation can post one score per UTC day. Replay validation chec
 
 ## Collectibles and Lunchpocalypse
 
-Finish sorting an item to collect its print. Earlier discoveries remain owned. **Inventory & guide → Inventory & hunts** lists all eight equipable prints, their perks and their routes. Pin one missing edition at a time. A campaign clear on a matching route earns one hunt mark, and the third clear guarantees the print. A natural find ends its hunt early. A Cabinet Run uses one equipped perk with one charge per shift. Its briefing lets players choose Lunch rush, Sudden downpour, Water shortage, or Power outage, then equip a print. Perks activate automatically once per shift in Cabinet Run and Lunchpocalypse. Equip one in the inventory. The loadout is fixed for a run and its retries. A fresh shift uses the currently equipped print. Assisted Lunchpocalypse best scores are saved separately.
+Finish sorting an item to collect its print. Earlier discoveries remain owned. **Inventory & guide → Inventory & hunts** lists all eight equipable prints, their perks and their routes. Pin one missing edition at a time. A campaign clear on a matching route earns one hunt mark, and the third clear guarantees the print. A natural find ends its hunt early. Perk Practice lets players try one equipped perk per shift. The setup screen lets players choose Standard shift, Sudden downpour, Water shortage, or Power outage, then equip a print. Perks activate automatically once per shift in Perk Practice and Lunchpocalypse. Equip one in the inventory. The loadout is fixed for a run and its retries. A fresh shift uses the currently equipped print. Assisted Lunchpocalypse best scores are saved separately.
 
-| Print | Cabinet perk |
+| Print | Perk |
 | --- | --- |
 | Yuzu Soda Can | Automatically rescue one parcel when Karasu grabs it |
 | Sakura Soda Can | Add five seconds to the first overflow countdown |
@@ -192,4 +193,4 @@ Finish sorting an item to collect its print. Earlier discoveries remain owned. *
 
 **Lunchpocalypse** is a local solo prototype with 30-second waves. The belt forecasts incoming items and highlights the last five seconds before delivery. Later waves add more complex items and paired arrivals, with lighter recovery waves between rushes. Three missed deliveries end a run. Retry keeps the same delivery seed, and New shift rolls a different one. Local best scores are saved on the device.
 
-Run `python tests/rush.py` after building the standalone game to check the cabinet and Lunchpocalypse on a phone-sized viewport.
+Run `python tests/rush.py` after building the standalone game to check Perk Practice and Lunchpocalypse on a phone-sized viewport.

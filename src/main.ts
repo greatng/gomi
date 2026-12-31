@@ -1,3 +1,5 @@
+import { feedbackText } from './feedback-language'
+import { language, localizeMarkup, saveLanguage, t } from './i18n'
 import { createInfiniteSession } from './infinite-session'
 import { pressOffline } from './events'
 import { eventPanel } from './event-ui'
@@ -34,8 +36,8 @@ import { createScene } from './scene'
 import { createUI } from './ui'
 import { createConveyor } from './conveyor'
 import { localSession, type GameSession } from './session'
-import { prompt, type Command, type Transition } from './shift'
-import { newSeed, persist, restore } from './arcade-save'
+import { prompt, type Command, type Shift, type Transition } from './shift'
+import { newSeed } from './arcade-save'
 import './style.css'
 import './arcade.css'
 import './rarity-aura.css'
@@ -47,14 +49,18 @@ import { portrait } from './portraits'
 import { arcadeUI } from './arcade-ui'
 
 const root = document.querySelector('main')!
+localizeMarkup(root)
+const languageResume = history.state?.gomiLanguageResume as Shift | undefined
+if (languageResume) {
+  const { gomiLanguageResume: _, ...otherState } = history.state
+  history.replaceState(otherState, '')
+}
 const canvas = document.querySelector<HTMLCanvasElement>('#scene')!
 introduceCast(root)
 const ui = createUI(root)
 const statusPanel = arcadeUI(root)
-const solo = localSession(restore())
 let daily = dailyChallenge()
 const updateLeaderboard = createLeaderboard(root, () => daily)
-const midori = districtSession('midori')
 const trip = journey()
 const shop = createShop(root, trip)
 const showEvent = eventPanel(root, () => send({ type: 'protect' }))
@@ -63,28 +69,25 @@ root.insertAdjacentHTML(
   '<div class="lanterns" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>',
 )
 function inLab() {
-  return session === lab || session.snapshot.stage?.chapter === 7
+  return arcade && (session === lab || session.snapshot.stage?.chapter === 7)
 }
-const lab = districtSession('lab')
+const lab = districtSession()
 const signs = labSigns(root)
 function district() {
-  return inLab() ? 'lab' : session === midori ? 'midori' : session === daily.session ? 'daily' : 'arcade'
+  return session === lab ? 'lab' : session === daily.session ? 'daily' : undefined
 }
 function tell(text: string, tone = 'normal') {
-  ui.tell(inLab() ? labHint(session.snapshot, text) : text, tone)
+  ui.tell(feedbackText(inLab() ? labHint(session.snapshot, text) : text), tone)
 }
-let session: GameSession = solo
-persist(session.snapshot)
+let session: GameSession = trip.session
 let arcade = true
-let welcome = false
+let welcome = true
 let resumeInfinite = false
 try {
   const lastMode = localStorage.getItem('gomi.mode')
-  welcome = !lastMode && solo.snapshot.status === 'ready'
+  welcome = !lastMode || lastMode === 'arcade' || lastMode === 'midori'
   arcade = lastMode !== 'classic'
-  if (lastMode === 'campaign') session = trip.session
   if (lastMode === 'lab') session = lab
-  if (lastMode === 'midori') session = midori
   if (lastMode === 'daily') session = daily.session
   resumeInfinite = lastMode === 'infinite'
 } catch {}
@@ -120,9 +123,14 @@ function teachCrow() {
 tutor.dialog.addEventListener('close', teachCrow)
 const toolbox = createToolbox(root, tell, () => busy)
 const book = createManual(root, { unlocked: trip.unlocked, open: (index) => map.open(index) })
-const infinite = createInfiniteSession(() => book.equipped)
+const infinite = createInfiniteSession(() => book.equipped, resumeInfinite && languageResume?.infinite ? languageResume : undefined)
 if (resumeInfinite) session = infinite
 let cabinet: GameSession | undefined
+if (languageResume?.cabinet && !languageResume.infinite) {
+  cabinet = localSession(languageResume, cabinetRules)
+  session = cabinet
+  watchSession(cabinet)
+}
 const briefing = cabinetBrief(root, book, (scenario, equipped) => {
   const active = cabinet?.snapshot
   if (!cabinet || active?.status !== 'running' ||
@@ -200,7 +208,7 @@ function loadLevel() {
 
 function refreshUI() {
   const shift = arcade ? session.snapshot : null
-  root.dataset.district = district()
+  root.dataset.district = inLab() ? 'lab' : district() ?? 'arcade'
   root.dataset.chapter = shift?.stage ? String(shift.stage.chapter) : ''
   root.dataset.activeBench = shift ? String(shift.active) : ''
   conveyor(shift)
@@ -213,36 +221,39 @@ function refreshUI() {
   statusPanel(shift, session === rooms?.session)
   if (openingReport) root.querySelector('#assessment')!.innerHTML = verdict(shift)
   signs(inLab(), shift)
-  if (shift?.infinite) root.querySelector('#level')!.textContent = 'Lunchpocalypse'
-  if (session === midori) root.querySelector('#level')!.textContent = 'Midori'
-  if (shift?.stars && !shift.stage && !shift.cabinet && session !== rooms?.session) medals(district(), shift.stars)
+  if (shift?.infinite) root.querySelector('#level')!.textContent = t('Lunchpocalypse')
+  const scoredMode = district()
+  if (scoredMode && shift?.stars) medals(scoredMode, shift.stars)
   if (session === rooms?.session) root.querySelector('#level')!.textContent = rooms.header()
   const isDaily = session === daily.session
-  if (isDaily) root.querySelector('#level')!.textContent = 'Daily'
+  if (isDaily) root.querySelector('#level')!.textContent = t('Daily')
   if (shift?.cabinet) root.querySelector('#level')!.textContent =
-    (shift.infinite ? 'Lunchpocalypse · ' : 'Cabinet · ') + collectibles[shift.cabinet.equipped].name.split(' ')[0] + (shift.cabinet.used ? ' used' : ' ready')
+    t(shift.cabinet.used ? '{mode} · {perk} used' : '{mode} · {perk} ready', {
+      mode: t(shift.infinite ? 'Lunchpocalypse' : 'Perk Practice'),
+      perk: t(collectibles[shift.cabinet.equipped].name).split(' ')[0],
+    })
   const hunt = root.querySelector<HTMLElement>('#hunt-reward')!
   hunt.hidden = !shift?.stage || !huntReport
   hunt.textContent = huntReport
   book.badge(!shift?.cabinet && !shift?.infinite)
-  root.querySelector<HTMLButtonElement>('#retry')!.title = isDaily ? 'Retry for practice' : ''
+  root.querySelector<HTMLButtonElement>('#retry')!.title = isDaily ? t('Retry for practice') : ''
   if (isDaily && shift && (shift.status === 'won' || shift.status === 'lost'))
     root.querySelector('#summary')!.textContent = daily.summary(shift)
   const stage = shift?.stage
   const restart = root.querySelector<HTMLButtonElement>('#restart-run')!
   restart.hidden = !shift || isDaily || session === rooms?.session
   restart.disabled = !shift?.started
-  restart.title = stage ? 'Restart stage ' + stage.number : 'Restart this shift'
+  restart.title = stage ? t('Restart stage {number}', { number: stage.number }) : t('Restart this shift')
   const possible = root.querySelector<HTMLElement>('#possible-stars')!
   possible.hidden = !stage
   if (stage && shift) {
     const speed = shift.elapsed <= stage.par
     const precise = !shift.mistakes
     const stars = 1 + Number(speed) + Number(precise)
-    possible.textContent = '★ ' + stars + ' max'
+    possible.textContent = t('★ {stars} max', { stars })
     possible.title =
-      [!speed ? 'Time target missed' : '', !precise ? 'Mistake made' : ''].filter(Boolean).join(' · ') ||
-      'All 3 stars possible'
+      [!speed ? t('Time target missed') : '', !precise ? t('Mistake made') : ''].filter(Boolean).join(' · ') ||
+      t('All 3 stars possible')
     restart.classList.toggle('missed-star', stars < 3)
   } else restart.classList.remove('missed-star')
   root.querySelector<HTMLElement>('#fresh')!.hidden = !stage
@@ -251,14 +262,14 @@ function refreshUI() {
     const cleared = won && stage.index === stages.length - 1
     root.querySelector('#level')!.textContent =
       stage.number +
-      (stage.chapter === 7 ? ' · Pulse ' + (20 - (shift.elapsed % 20)) + 's' : '') +
-      (stage.streak ? ' · ' + shift.peak + '/' + stage.streak + ' combo' : '')
+      (stage.chapter === 7 ? t(' · Pulse {seconds}s', { seconds: 20 - (shift.elapsed % 20) }) : '') +
+      (stage.streak ? t(' · {peak}/{target} combo', { peak: shift.peak ?? 0, target: stage.streak }) : '')
     if (stage.finale)
       root.querySelector('#lives')!.textContent = '♥'.repeat(Math.max(0, 3 - (shift.mistakes ?? 0)))
     else root.querySelector('#lives')!.textContent = '♥'
-    root.querySelector('#fresh')!.textContent = won && !cleared ? 'Next stage' : 'Map'
+    root.querySelector('#fresh')!.textContent = t(won && !cleared ? 'Next stage' : 'Map')
     if (won || shift.status === 'lost') {
-      root.querySelector('#result')!.textContent = cleared
+      root.querySelector('#result')!.textContent = t(cleared
         ? 'Journey complete!'
         : won
           ? 'Stage cleared!'
@@ -268,21 +279,19 @@ function refreshUI() {
               ? 'Too many mistakes'
               : shift.done === shift.total
                 ? 'Combo target missed'
-                : 'Time’s up!'
+                : 'Time’s up!')
       root.querySelector('#summary')!.textContent =
-        stage.number + ' · ' + stage.name + ' · ' + shift.done + '/' + shift.total + ' sorted'
+        t('{number} · {stage} · {done}/{total} sorted', {
+          number: stage.number, stage: t(stage.name), done: shift.done, total: shift.total,
+        })
       root.querySelector('#goal')!.textContent =
-        shift.elapsed +
-        's / ' +
-        stage.par +
-        's · ' +
-        shift.mistakes +
-        ' mistakes · Best combo ' +
-        shift.peak +
+        t('{elapsed}s / {par}s · {mistakes} mistakes · Best combo {peak}', {
+          elapsed: shift.elapsed, par: stage.par, mistakes: shift.mistakes ?? 0, peak: shift.peak ?? 0,
+        }) +
         (stage.streak ? ' / ' + stage.streak : '')
     }
   }
-  if (!shift) root.querySelector('#drain-target .placard span:last-child')!.textContent = 'SINK'
+  if (!shift) root.querySelector('#drain-target .placard span:last-child')!.textContent = t('SINK')
   root.classList.toggle('sink-running', !!shift?.sink)
   const washing = shift?.sink && shift.sink.slot === shift.active
   root.querySelector<HTMLElement>('.pieces')!.inert = !!washing
@@ -295,8 +304,8 @@ function refreshUI() {
 function showBench() {
   const s = session.snapshot
   state = arcade ? (s.benches[s.active]?.state ?? initial(0, s.best, s.score, s.combo)) : classic
-  mode.textContent = session === rooms?.session ? 'Room' : 'Menu'
-  mode.setAttribute('aria-label', session === rooms?.session ? 'Room and scores' : 'Choose a shift')
+  mode.textContent = t(session === rooms?.session ? 'Room' : 'Menu')
+  mode.setAttribute('aria-label', t(session === rooms?.session ? 'Room and scores' : 'Choose a shift'))
   loadLevel()
   tell(arcade ? prompt(s) : hint(state))
 }
@@ -358,16 +367,12 @@ function receive({ shift, effect, message, target }: Transition) {
   const active = shift.benches[shift.active]!
   presentation = present(active.state, effect, message, target)
 }
-solo.subscribe((t) => {
-  persist(t.shift)
-  if (session === solo) receive(t)
-})
 function watchSession(game: GameSession) {
   game.subscribe((t) => {
     if (session === game) receive(t)
   })
 }
-for (const game of [daily.session, midori, lab, trip.session, infinite]) watchSession(game)
+for (const game of [daily.session, lab, trip.session, infinite]) watchSession(game)
 
 async function dispatch(action: Action) {
   if (busy) return false
@@ -532,10 +537,25 @@ ui.replay.addEventListener('click', () => {
 const menu = root.querySelector<HTMLDialogElement>('#menu')!
 const report = root.querySelector<HTMLDialogElement>('#report')!
 const theme = root.querySelector<HTMLButtonElement>('#theme')!
+const languageSelect = root.querySelector<HTMLSelectElement>('#language')!
+const languageStatus = root.querySelector('#language-status')!
+languageSelect.value = language
+languageSelect.onchange = () => {
+  const value = languageSelect.value
+  if ((value !== 'th' && value !== 'en') || value === language) return
+  if (!saveLanguage(value)) {
+    languageSelect.value = language
+    languageStatus.textContent = t('Language could not be saved on this device.')
+    return
+  }
+  if (session === infinite || session === cabinet)
+    history.replaceState({ ...history.state, gomiLanguageResume: session.snapshot }, '')
+  location.reload()
+}
+
 const map = campaignMap(root, trip, (index) => {
   menu.close()
   report.close()
-  session = solo
   trip.play(index)
   switchMode('campaign')
 })
@@ -543,19 +563,21 @@ root.querySelector<HTMLElement>('#campaign')!.onclick = () => map.open()
 function updatePass() {
   const loadout = infinite.snapshot.status === 'running' ? infinite.snapshot.cabinet?.equipped : book.equipped
   root.querySelector('#infinite-equipped')!.textContent = loadout
-    ? 'Endless waves · ' + collectibles[loadout].name
-    : 'Endless waves · Local best'
+    ? t('Endless waves · {collectible}', { collectible: t(collectibles[loadout].name) })
+    : t('Endless waves · Local best')
   root.querySelector('#cabinet-equipped')!.textContent = book.equipped
-    ? collectibles[book.equipped].name + ' equipped'
-    : 'Equip a collectible in the Discovery Manual'
+    ? t('{collectible} equipped', { collectible: t(collectibles[book.equipped].name) })
+    : t('Try collectible perks · Equip one in Inventory')
   map.label()
   let stars = 0
-  for (const key of ['arcade', 'midori', 'lab', 'daily']) {
+  for (const key of ['lab', 'daily']) {
     const stamp = medals(key)
     root.querySelector('#' + key + ' .medals')!.textContent = stamp
     stars += stamp.split('★').length - 1
   }
-  theme.disabled = stars < 3
+  // Keep stars earned in retired modes valid for the night lights unlock.
+  const retiredStars = (medals('midori') + medals('arcade')).split('★').length - 1
+  theme.disabled = stars + retiredStars < 3
   let night = false
   try {
     night = localStorage.getItem('gomi.night') === 'yes'
@@ -563,8 +585,8 @@ function updatePass() {
   root.classList.toggle('night', !theme.disabled && night)
   theme.textContent =
     stars +
-    '/12 ★ · ' +
-    (theme.disabled ? 'Night lights unlock at 3' : night ? 'Turn off night lights' : 'Turn on night lights')
+    '/6 ★ · ' +
+    t(theme.disabled ? 'Night lights unlock at 3' : night ? 'Turn off night lights' : 'Turn on night lights')
 }
 theme.onclick = () => {
   try {
@@ -588,15 +610,11 @@ function switchMode(name: string) {
       ? infinite
       : name === 'cabinet' && cabinet
       ? cabinet
-      : name === 'campaign'
-      ? trip.session
       : name === 'lab'
         ? lab
-        : name === 'midori'
-          ? midori
-          : name === 'daily'
-            ? daily.session
-            : solo
+        : name === 'daily'
+          ? daily.session
+          : trip.session
   try {
     localStorage.setItem('gomi.mode', name)
   } catch {}
@@ -611,7 +629,7 @@ const rooms = multiplayerEnabled
         session = remote
         showBench()
       },
-      () => switchMode('arcade'),
+      () => switchMode('campaign'),
       (message) => tell(message, 'wrong'),
     )
   : null
@@ -635,7 +653,7 @@ function openModeMenu() {
   refreshDaily()
   updatePass()
   book.updateCount()
-  resumeButton.textContent = report.open ? 'Back to results' : 'Back to work'
+  resumeButton.textContent = t(report.open ? 'Back to results' : 'Back to work')
   menuNewShift.hidden = !report.open || session === daily.session || session === trip.session || session === cabinet
   menu.querySelectorAll('details').forEach((section) => { section.open = false })
   menu.showModal()
@@ -671,7 +689,7 @@ document.addEventListener('visibilitychange', () => {
 })
 window.addEventListener('pageshow', refreshDaily)
 window.addEventListener('focus', refreshDaily)
-for (const key of ['classic', 'daily', 'arcade', 'midori', 'lab', 'infinite'])
+for (const key of ['classic', 'daily', 'lab', 'infinite'])
   root.querySelector<HTMLElement>('#' + key)!.onclick = () => switchMode(key)
 root.querySelector<HTMLElement>('#cabinet')!.onclick = () => briefing.open()
 root.querySelector<HTMLElement>('#guide')!.onclick = () => {
@@ -689,15 +707,10 @@ menu.addEventListener('close', () => {
   }
 })
 root.querySelector<HTMLElement>('#share')!.onclick = () => {
-  const mode = {
-    arcade: 'Arcade',
-    daily: 'Daily ' + daily.date,
-    lab: 'District 13',
-    midori: 'Midori Park',
-  }
-  openShare(
-    resultCard(session.snapshot, session.snapshot.cabinet ? 'Cabinet Run' : mode[district()], [portrait('cat'), portrait('crow'), portrait('robot')]),
-  )
+  const shift = session.snapshot
+  const title = session === daily.session ? t('Daily {date}', { date: daily.date }) :
+    t(shift.cabinet ? 'Perk Practice' : session === lab ? 'District 13' : 'Shift')
+  openShare(resultCard(shift, title, [portrait('cat'), portrait('crow'), portrait('robot')]))
 }
 root.querySelector<HTMLElement>('#share-progress')!.onclick = () =>
   openShare(

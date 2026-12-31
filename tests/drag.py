@@ -9,11 +9,8 @@ with sync_playwright() as pw:
     page.set_default_timeout(3500)
     page.goto(os.getenv('ROOM_URL','http://127.0.0.1:4173/'))
     page.click('#practice-modes summary')
-    page.click('#arcade')
-    page.tap('#lesson button')
-    page.tap('#mode')
-    page.click('#practice-modes summary')
     page.tap('#classic')
+    page.tap('#lesson button')
     cdp = page.context.new_cdp_session(page)
     def touch(kind, xy=None):
         points=[] if xy is None else [dict(x=xy[0],y=xy[1])]

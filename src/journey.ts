@@ -195,7 +195,6 @@ export function begin(
   updateVisitors(ready)
   return ready
 }
-const pulse = districtRules('lab')
 export function campaignRules(s: Shift, command: Command) {
   const stage = s.stage!
   if (command.type === 'retry' || command.type === 'restart')
@@ -220,7 +219,7 @@ export function campaignRules(s: Shift, command: Command) {
           : 'Tanuki’s trick revealed! Pick up the delivery.',
     }
   }
-  const event = (stage.chapter === 7 ? pulse : reduceShift)(s, command)
+  const event = (stage.chapter === 7 ? districtRules : reduceShift)(s, command)
   const next = event.shift
   if (s.status === 'lost' || s.status === 'won' || next === s) return event
   const mistakes = (s.mistakes ?? 0) + Number(event.effect === 'wrong')

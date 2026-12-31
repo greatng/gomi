@@ -12,7 +12,6 @@ def play(page):
         for key in ids:
             page.locator('#' + key).press('Enter')
 
-    press('mode', 'classic')
     stamp = page.locator('#completion-stamp')
     press('can-control', 'metal-target')
     expect(page.locator('#feedback')).to_contain_text('Rinse')
@@ -64,9 +63,10 @@ if __name__ == '__main__':
         browser = pw.chromium.launch(executable_path=which('chromium'), args=['--enable-unsafe-swiftshader'])
         page = browser.new_page(reduced_motion='reduce', viewport={'width': 360, 'height': 800})
         page.add_locator_handler(page.locator('#lesson[open]'), lambda: page.click('#lesson button'))
+        page.set_default_timeout(4500)
         page.goto(f'http://127.0.0.1:{server.server_port}/Gomi.html')
         page.click('#practice-modes summary')
-        page.click('#arcade')
+        page.locator('#classic').press('Enter')
         play(page)
         browser.close()
         server.shutdown()

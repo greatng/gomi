@@ -1,3 +1,4 @@
+import { t } from './i18n'
 import type { Upgrade } from './economy'
 import { characterLine } from './cast'
 import type { Shift } from './shift'
@@ -82,11 +83,11 @@ export function createLessons(root: HTMLElement) {
     } catch {}
     dialog.querySelector('.neighbor')?.remove()
     dialog.querySelector('form')!.insertAdjacentHTML('afterbegin', speaker)
-    dialog.querySelector('h2')!.textContent = title
+    dialog.querySelector('h2')!.textContent = t(title)
     dialog.querySelector('ol')!.replaceChildren(
       ...lines.map((line) => {
         const li = document.createElement('li')
-        li.textContent = line
+        li.textContent = t(line)
         return li
       }),
     )
@@ -105,7 +106,7 @@ export function createLessons(root: HTMLElement) {
         'Meet Karasu the crow',
         [
           food
-            ? 'The clock is paused. Karasu is after your ' + food.toLowerCase() + '.'
+            ? t('The clock is paused. Karasu is after your {food}.', { food: t(food).toLowerCase() })
             : 'The clock is paused. Find Karasu on the conveyor.',
           'Tap Shoo on the crow before the six-second countdown ends.',
           'Missed it? Karasu returns the parcel after three seconds.',

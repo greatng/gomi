@@ -25,10 +25,8 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,direct
     expect(page.locator('#campaign')).to_be_visible()
     expect(page.locator('#infinite')).to_be_visible()
     expect(page.locator('#daily')).to_be_visible()
-    expect(page.locator('#arcade')).to_be_hidden()
-    page.click('#practice-modes summary')
-    page.click('#arcade')
-    for id in ['mode','daily','can-control','drain-target']:
+    expect(page.get_by_role('button', name='Lunch rush')).to_have_count(0)
+    for id in ['daily','can-control','drain-target']:
         page.click('#'+id)
     page.evaluate('for(let i=0;i<80;i++) window.advance()')
     expect(page.locator('#summary')).to_contain_text('First score 50')
@@ -81,7 +79,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,direct
     assert page.evaluate("JSON.parse(localStorage.getItem('gomi.daily.2026-09-15')).state.seed") == 20260915
     page.click('#report-menu')
     page.click('#practice-modes summary')
-    page.click('#arcade')
+    page.click('#lab')
     expect(page.locator('#time')).to_have_text('3:00')
     page.click('#mode')
     page.evaluate("window.dailyNow='2026-09-16T00:00:00Z'; document.dispatchEvent(new Event('visibilitychange'))")

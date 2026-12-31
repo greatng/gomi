@@ -41,7 +41,7 @@ export function lunchpocalypseRules(shift: Shift, command: Command) {
   return result
 }
 
-export function createInfiniteSession(equipped: () => Collectible | undefined) {
+export function createInfiniteSession(equipped: () => Collectible | undefined, resume?: Shift) {
   const key = (assisted: boolean) => assisted ? 'gomi.infinite.assisted.best' : 'gomi.infinite.best'
   function best(assisted: boolean) {
     try {
@@ -51,7 +51,7 @@ export function createInfiniteSession(equipped: () => Collectible | undefined) {
     return 0
   }
   const initialLoadout = equipped()
-  const session = localSession(startLunchpocalypse(newSeed(), initialLoadout, best(!!initialLoadout)), (shift, command) => {
+  const session = localSession(resume ?? startLunchpocalypse(newSeed(), initialLoadout, best(!!initialLoadout)), (shift, command) => {
     if (command.type === 'retry' || command.type === 'restart') {
       const loadout = command.type === 'retry' ? shift.cabinet?.equipped : equipped()
       const seed = command.type === 'retry' ? shift.seed : command.seed

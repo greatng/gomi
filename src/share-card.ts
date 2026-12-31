@@ -1,6 +1,7 @@
 import { portrait } from './portraits'
 import type { ShareDataModel } from './share-model'
 import { drawWorld } from './world'
+import { isThai, t } from './i18n'
 
 const ink = '#203449'
 const paper = '#fff4d4'
@@ -55,6 +56,8 @@ function logo(ctx: CanvasRenderingContext2D) {
 }
 
 export async function renderCard(data: ShareDataModel): Promise<HTMLCanvasElement> {
+  if (isThai) await document.fonts.load('16px "Gomi Thai"', 'ไทย').catch(() => [])
+  const font = isThai ? '"Gomi Thai", "Noto Sans Thai", "Leelawadee UI", Tahoma, system-ui, sans-serif' : 'system-ui, sans-serif'
   const canvas = document.createElement('canvas')
   canvas.width = 1080
   canvas.height = 1350
@@ -71,7 +74,7 @@ export async function renderCard(data: ShareDataModel): Promise<HTMLCanvasElemen
     ctx.fillStyle = color
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
-    ctx.font = `bold ${size}px system-ui, sans-serif`
+    ctx.font = `bold ${size}px ${font}`
     ctx.fillText(line, x, y, width)
   }
   function sparkle(x: number, y: number, unit: number, color: string) {
@@ -112,19 +115,36 @@ export async function renderCard(data: ShareDataModel): Promise<HTMLCanvasElemen
     ctx.drawImage(image, x - 60, 852, 120, 120)
   })
   const words = data.joke.split(' ')
-  ctx.font = 'bold 44px system-ui, sans-serif'
+  ctx.font = `bold 44px ${font}`
   if (ctx.measureText(data.joke).width > 890) {
-    const mid = Math.floor(data.joke.length / 2)
-    const split = words.reduce((best, _, i) => {
-      const distance = (n: number) => Math.abs(words.slice(0, n).join(' ').length - mid)
-      return distance(i) < distance(best) ? i : best
-    }, 1)
-    text(words.slice(0, split).join(' '), 540, 1056, 44, 890)
-    text(words.slice(split).join(' '), 540, 1113, 44, 890)
+    let first: string
+    let second: string
+    if (isThai && typeof Intl.Segmenter === 'function') {
+      const segments = [...new Intl.Segmenter('th', { granularity: 'word' }).segment(data.joke)]
+      const split = segments.slice(1).reduce((best, { index }) => {
+        const width = (at: number) => Math.max(
+          ctx.measureText(data.joke.slice(0, at).trim()).width,
+          ctx.measureText(data.joke.slice(at).trim()).width,
+        )
+        return width(index) < width(best) ? index : best
+      }, segments[1]?.index ?? data.joke.length)
+      first = data.joke.slice(0, split).trim()
+      second = data.joke.slice(split).trim()
+    } else {
+      const mid = Math.floor(data.joke.length / 2)
+      const split = words.reduce((best, _, i) => {
+        const distance = (n: number) => Math.abs(words.slice(0, n).join(' ').length - mid)
+        return distance(i) < distance(best) ? i : best
+      }, 1)
+      first = words.slice(0, split).join(' ')
+      second = words.slice(split).join(' ')
+    }
+    text(first, 540, 1056, 44, 890)
+    if (second) text(second, 540, 1113, 44, 890)
   } else text(data.joke, 540, 1084, 44, 890)
 
   sparkle(113, 1260, 9, gold)
   sparkle(958, 1260, 9, gold)
-  text('YOUR TURN. PLAY GOMI!', 540, 1262, 51, 750, gold)
+  text(t('YOUR TURN. PLAY GOMI!'), 540, 1262, 51, 750, gold)
   return canvas
 }

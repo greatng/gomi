@@ -34,7 +34,7 @@ with sync_playwright() as pw:
     card('journey','3/120 stars')
     page.tap('.return')
     page.click('#practice-modes summary')
-    page.tap('#arcade')
+    page.tap('#lab')
     if page.locator('#lesson').is_visible(): page.tap('#lesson button')
     page.tap('#mode')
     page.tap('#guide')

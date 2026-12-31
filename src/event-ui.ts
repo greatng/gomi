@@ -1,3 +1,4 @@
+import { t } from './i18n'
 import { eventView } from './events'
 import { foodTarget, visitPhase } from './visitors'
 import { portrait } from './portraits'
@@ -36,10 +37,12 @@ export function eventPanel(root: HTMLElement, protect: () => void) {
           ? portrait('crow')
           : `<svg viewBox="0 0 24 24" shape-rendering="crispEdges">${art[kind]}</svg>`
     }
-    title.textContent = view?.title ?? 'Crow attack'
+    title.textContent = view?.title ?? t('Crow attack')
     detail.textContent =
       view?.detail ??
-      (visitPhase(live)?.locked ? food + ' returns soon' : 'Tap Shoo to protect the ' + food + '!')
+      t(visitPhase(live)?.locked ? '{food} returns soon' : 'Tap Shoo to protect the {food}!', {
+        food: t(food || ''),
+      })
     button.hidden = !view?.action
     button.textContent = view?.action ?? ''
   }

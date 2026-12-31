@@ -1,4 +1,5 @@
 import type { dailyChallenge } from './daily'
+import { t } from './i18n'
 import './leaderboard.css'
 
 type Daily = ReturnType<typeof dailyChallenge>
@@ -34,7 +35,7 @@ export function createLeaderboard(root: HTMLElement, daily: () => Daily) {
     const day = daily()
     rows.replaceChildren()
     date.textContent = day.date + ' UTC'
-    status.textContent = 'Loading scores…'
+    status.textContent = t('Loading scores…')
     form.hidden = true
     try {
       const data: { date: string; entries: Entry[] } = await api()
@@ -45,14 +46,14 @@ export function createLeaderboard(root: HTMLElement, daily: () => Daily) {
         const name = document.createElement('span')
         const points = document.createElement('b')
         name.textContent = entry.display_name
-        points.textContent = entry.score.toLocaleString() + ' pts'
+        points.textContent = t('{score} pts', { score: entry.score.toLocaleString() })
         row.append(name, points)
         rows.append(row)
       }
-      status.textContent = message || (data.entries.length ? '' : 'No scores yet today.')
+      status.textContent = message || (data.entries.length ? '' : t('No scores yet today.'))
       form.hidden = day.date !== data.date || !day.entry
     } catch (error) {
-      if (dialog.open && id === requestId) status.textContent = (error as Error).message
+      if (dialog.open && id === requestId) status.textContent = t((error as Error).message)
     }
   }
 
@@ -72,9 +73,9 @@ export function createLeaderboard(root: HTMLElement, daily: () => Daily) {
         body: JSON.stringify({ ...entry, player, name: input.value }),
       })
       if (dialog.open && id === requestId)
-        await load(result.alreadyPosted ? 'Your first score is already posted.' : 'Your first score is posted!')
+        await load(t(result.alreadyPosted ? 'Your first score is already posted.' : 'Your first score is posted!'))
     } catch (error) {
-      if (dialog.open && id === requestId) status.textContent = (error as Error).message
+      if (dialog.open && id === requestId) status.textContent = t((error as Error).message)
     } finally {
       post.disabled = false
     }

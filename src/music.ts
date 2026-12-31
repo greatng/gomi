@@ -1,3 +1,4 @@
+import { t } from './i18n'
 import { createTheme, type Pace } from './theme'
 export type Mood = Pace | 'won' | 'lost'
 export function music(button: HTMLButtonElement) {
@@ -13,8 +14,8 @@ export function music(button: HTMLButtonElement) {
     enabled = localStorage.getItem('gomi.music') !== 'off'
   } catch {}
   function label() {
-    button.textContent = enabled ? '♫ On' : '♫ Off'
-    button.title = 'Gomi! One More Time! · 8-bit theme'
+    button.textContent = t(enabled ? '♫ On' : '♫ Off')
+    button.title = t('Gomi! One More Time! · 8-bit theme')
     button.setAttribute('aria-pressed', String(enabled))
   }
   label()

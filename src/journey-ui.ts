@@ -1,3 +1,4 @@
+import { t } from './i18n'
 import { coinReward } from './economy'
 import { forecast, routeEvent } from './events'
 import { guest } from './visitors'
@@ -25,7 +26,7 @@ export function campaignMap(
     b.style.left = x + '%'
     b.style.top = y + '%'
     b.textContent = String(i + 1)
-    b.setAttribute('aria-label', chapters[i][0])
+    b.setAttribute('aria-label', t(chapters[i][0]))
     b.onclick = () => render(i * 5 + Math.max(0, Math.min(4, trip.unlocked() - i * 5)))
     map.append(b)
     return b
@@ -40,7 +41,7 @@ export function campaignMap(
     const earned = trip.records.reduce((n, r) => n + r.stars, 0)
     const cleared = trip.records.filter((r) => r.stars).length
     get('.passport').textContent = cleared + '/40  ·  ★ ' + earned + '/120'
-    get('.town').textContent = name
+    get('.town').textContent = t(name)
     get('.town-ja').textContent = ja
     speech.hidden = index > limit
     speech.replaceChildren()
@@ -68,13 +69,13 @@ export function campaignMap(
       if (warning) {
         const notice = document.createElement('div')
         notice.className = 'forecast'
-        notice.textContent = warning
+        notice.textContent = t(warning)
         speech.append(notice)
       }
       if (tips[index]) {
         const tip = document.createElement('p')
         tip.className = 'story-tip'
-        tip.textContent = tips[index]
+        tip.textContent = t(tips[index])
         speech.append(tip)
       }
     }
@@ -89,11 +90,11 @@ export function campaignMap(
       const b = document.createElement('button')
       const stars = trip.records[i].stars
       b.setAttribute('aria-pressed', String(index === i))
-      b.setAttribute('aria-label', stages[i].number + ' ' + stages[i].name)
+      b.setAttribute('aria-label', stages[i].number + ' ' + t(stages[i].name))
       b.innerHTML =
         stages[i].number +
         '<small>' +
-        (i > limit ? 'Locked' : '★'.repeat(stars) + '☆'.repeat(3 - stars)) +
+        (i > limit ? t('Locked') : '★'.repeat(stars) + '☆'.repeat(3 - stars)) +
         '</small>'
       b.onclick = () => {
         render(i)
@@ -102,21 +103,17 @@ export function campaignMap(
       }
       stops.append(b)
     }
-    get('.mission').textContent = (stage.finale ? 'Finale · ' : '') + stage.name
+    get('.mission').textContent = stage.finale ? t('Finale · {stage}', { stage: t(stage.name) }) : t(stage.name)
     get('.orders').textContent =
-      'Sort all ' +
-      stage.orders.length +
-      ' in ' +
-      stage.limit +
-      's.' +
-      (stage.streak ? ' Reach a ' + stage.streak + ' combo.' : '') +
-      (stage.finale ? ' Max 2 mistakes.' : '') +
-      (chapter === 7 ? ' Stabilize before each 20s pulse.' : '')
-    get('.bonus').textContent = '★ Clear   ★ No mistakes   ★ Finish in ' + stage.par + 's'
+      t('Sort all {count} in {seconds}s.', { count: stage.orders.length, seconds: stage.limit }) +
+      (stage.streak ? ' ' + t('Reach a {count} combo.', { count: stage.streak }) : '') +
+      (stage.finale ? ' ' + t('Max 2 mistakes.') : '') +
+      (chapter === 7 ? ' ' + t('Stabilize before each 20s pulse.') : '')
+    get('.bonus').textContent = t('★ Clear   ★ No mistakes   ★ Finish in {seconds}s', { seconds: stage.par })
     get('.best-run').textContent = record.stars
-      ? 'Best ' + record.time + 's · ' + record.score + ' pts'
+      ? t('Best {seconds}s · {score} pts', { seconds: record.time, score: record.score })
       : index > limit
-        ? 'Clear ' + stages[index - 1].number + ' to unlock.'
+        ? t('Clear {stage} to unlock.', { stage: stages[index - 1].number })
         : ''
     if (index <= limit) {
       const factor = routeEvent(stage)?.kind === 'festival' ? 2 : 1
@@ -124,16 +121,17 @@ export function campaignMap(
       const high = coinReward(index, 3, record.stars) * factor
       const amount = low === high ? String(low) : low + '–' + high
       get('.best-run').textContent +=
-        (record.stars ? ' · Replay ' : 'Clear ') + '+' + amount + (high === 1 ? ' coin' : ' coins')
+        (record.stars ? ' · ' + t('Replay') : t('Clear')) + ' ' +
+        t(high === 1 ? '+{amount} coin' : '+{amount} coins', { amount })
     }
     go.disabled = index > limit
     go.textContent = go.disabled
-      ? 'Locked'
+      ? t('Locked')
       : trip.hasRun(index)
-        ? 'Resume stage'
+        ? t('Resume stage')
         : record.stars
-          ? 'Replay stage'
-          : 'Start stage'
+          ? t('Replay stage')
+          : t('Start stage')
   }
   go.onclick = () => {
     dialog.close()
@@ -152,8 +150,8 @@ export function campaignMap(
       const current = trip.session.snapshot
       const stage = current.status === 'running' ? current.stage! : stages[trip.unlocked()]
       root.querySelector('#journey-label')!.textContent = trip.records[39].stars
-        ? 'Journey complete · Chase 120 stars'
-        : stage.number + ' · ' + chapters[stage.chapter][0]
+        ? t('Journey complete · Chase 120 stars')
+        : stage.number + ' · ' + t(chapters[stage.chapter][0])
     },
   }
 }

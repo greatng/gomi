@@ -1,6 +1,7 @@
 import { scenarios, type CabinetScenario } from './cabinet'
 import { collectibles, isCollectible, type Collectible } from './collectibles'
 import type { createManual } from './manual'
+import { t } from './i18n'
 import './cabinet.css'
 
 const suggested: Partial<Record<CabinetScenario, Collectible>> = {
@@ -20,16 +21,14 @@ export function cabinetBrief(
   const forecast = dialog.querySelector('#cabinet-forecast')!
   const note = dialog.querySelector('#cabinet-perk-note')!
   const start = dialog.querySelector<HTMLButtonElement>('#start-cabinet')!
-  for (const [id, entry] of Object.entries(scenarios)) scenario.add(new Option(entry.title, id))
-
   function update() {
     const id = scenario.value as CabinetScenario
     const recommended = suggested[id]
-    forecast.textContent = scenarios[id].detail +
-      (recommended ? ' Suggested: ' + collectibles[recommended].name + '.' : '')
+    forecast.textContent = t(scenarios[id].detail) +
+      (recommended ? ' ' + t('Suggested: {name}.', { name: t(collectibles[recommended].name) }) : '')
     note.textContent = isCollectible(perk.value)
-      ? collectibles[perk.value].perk + ' Activates automatically once per shift.'
-      : book.ownedPerks.length ? 'Choose a collectible to use this run.' : 'Collect a print from Inventory & hunts in the Discovery Manual.'
+      ? t(collectibles[perk.value].perk) + ' ' + t('Activates automatically once per shift.')
+      : book.ownedPerks.length ? t('Choose a collectible to use this run.') : t('Collect a print from Inventory & hunts in the Discovery Manual.')
     start.disabled = !isCollectible(perk.value)
   }
 
@@ -44,8 +43,11 @@ export function cabinetBrief(
   return {
     dialog,
     open() {
-      perk.replaceChildren(new Option(book.ownedPerks.length ? 'Choose a collectible' : 'No perks collected', ''))
-      for (const id of book.ownedPerks) perk.add(new Option(collectibles[id].name, id))
+      const previousScenario = scenario.value || 'standard'
+      scenario.replaceChildren(...Object.entries(scenarios).map(([id, entry]) => new Option(t(entry.title), id)))
+      scenario.value = previousScenario
+      perk.replaceChildren(new Option(t(book.ownedPerks.length ? 'Choose a collectible' : 'No perks collected'), ''))
+      for (const id of book.ownedPerks) perk.add(new Option(t(collectibles[id].name), id))
       perk.value = book.equipped ?? ''
       update()
       dialog.showModal()

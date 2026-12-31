@@ -60,9 +60,6 @@
 [data-district=lab] .pet{--front:#9587c6;--rim:#c1bef2;--side:#5f558c}
 [data-district=lab] .sigil{display:block;font-size:clamp(20px,4vh,42px);line-height:1}
 .pocket-symbol{font-size:22px;line-height:1.15}
-[data-district=midori] .station{filter:hue-rotate(35deg) saturate(1.25)}
-[data-district=midori] .window{background:radial-gradient(ellipse at 20% 70%,#efb9b6 0 28%,transparent 29%),radial-gradient(ellipse at 75% 65%,#fad4ca 0 43%,transparent 44%),#a2d4ce}
-[data-district=midori] .window i{opacity:.2}
 #menu #theme{font-size:12px;color:var(--paper);background:#333452}
 #menu #theme:disabled{background:#ddd4bb;color:#485156;cursor:default}
 .night .station{filter:brightness(.52) hue-rotate(134deg) saturate(1.5)}

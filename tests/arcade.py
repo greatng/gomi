@@ -108,7 +108,7 @@ def run(page):
     tap('can-control')
     seconds(80)
     expect(page.locator('#report')).to_be_visible()
-    tap('fresh')
+    tap('retry')
     expect(page.locator('#shift-progress')).to_have_text('0/18 sorted')
 
 
@@ -123,8 +123,7 @@ if __name__ == '__main__':
         window.setInterval = (fn,ms) => ms === 1000 ? (window.advance=fn, -1) : timer(fn,ms)""")
         page.add_locator_handler(page.locator('#lesson[open]'), lambda: page.click('#lesson button'))
         page.goto(f'http://127.0.0.1:{server.server_port}/Gomi.html')
-        page.click('#practice-modes summary')
-        page.click('#arcade')
+        page.click('#daily')
         run(page)
         browser.close()
         server.shutdown()

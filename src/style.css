@@ -348,3 +348,39 @@ main[data-active-bench]:not([data-active-bench=""]) .counter-edge {
   background: repeating-linear-gradient(90deg,
     var(--bench-edge) 0 24%, var(--bench-edge-shadow) 24% 24.5%, var(--bench-top) 24.5% 25%);
 }
+
+@font-face {
+  font-family: "Gomi Thai";
+  src: url("../resources/noto-sans-thai-subset.woff") format("woff");
+  font-display: swap;
+  unicode-range: U+0E00-0E7F;
+}
+:root:lang(th) {
+  font-family: "Gomi Thai", system-ui, sans-serif;
+}
+:lang(th) footer, :lang(th) .belt-heading h2 span {
+  font-family: "Gomi Thai", DotGothic, sans-serif;
+}
+:lang(th) .placard span:last-child {
+  line-height: 1.25;
+}
+.language-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+}
+.language-option select {
+  font: inherit;
+  padding: .25rem .5rem;
+}
+#language-status:empty {
+  display: none;
+}
+:lang(th):is(
+  .hud, #phase, .belt-heading h2, #shift-progress, .bench-info strong, .bench-info small,
+  .belt-hint, #lesson li, #lesson button, #journey, #journey button, #manual, #manual button,
+  #shop, #shop button, #cabinet-brief, #leaderboard, #share-dialog, #share-dialog button
+) {
+  font-family: "Gomi Thai", system-ui, sans-serif;
+}

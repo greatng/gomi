@@ -1,3 +1,4 @@
+import { t } from './i18n.ts'
 import { levels } from './game.ts'
 import type { Stage } from './journey.ts'
 import type { Shift } from './shift.ts'
@@ -93,59 +94,58 @@ export function eventView(
       const unprotected = onBelt.filter((id) => !isCovered(event, id))
       const age = s.elapsed - event.arrived
       if (!onBelt.length || age >= dryAt) return
-      const label = event.stack ? unprotected.length + ' uncovered' : 'Cover the newspaper'
+      const label = event.stack ? t('{count} uncovered', { count: unprotected.length }) : t('Cover the newspaper')
       const autoCover = s.cabinet?.equipped === 'newsRare' && !s.cabinet.used
       return {
         kind: event.kind,
-        title: 'Rain',
+        title: t('Rain'),
         detail: !unprotected.length
-          ? 'Newspaper covered.'
+          ? t('Newspaper covered.')
           : age < rainDeadline
-            ? (autoCover ? 'Evening Edition will cover the stack' : label + ' · ' + (rainDeadline - age) + 's')
-            : 'Wet newspaper dries in ' + (dryAt - age) + 's.',
-        action: canProtect(s) && !autoCover ? 'Protect newspaper' : undefined,
+            ? (autoCover ? t('Evening Edition will cover the stack') : label + ' · ' + t('{seconds}s', { seconds: rainDeadline - age }))
+            : t('Wet newspaper dries in {seconds}s.', { seconds: dryAt - age }),
+        action: canProtect(s) && !autoCover ? t('Protect newspaper') : undefined,
       }
     }
     case 'truck':
       return {
         kind: event.kind,
-        title: 'Collection truck',
+        title: t('Collection truck'),
         detail: event.cleared
-          ? event.name + ' collected · +3 on win'
+          ? t('{item} collected · +3 on win', { item: t(event.name) })
           : s.elapsed > truckDeadline
-            ? 'The truck has left.'
-            : 'Clear the first ' +
-              event.name.toLowerCase() +
-              ' · ' +
-              Math.max(0, truckDeadline - s.elapsed) +
-              's · +3 on win',
+            ? t('The truck has left.')
+            : t('Clear the first {item} · {seconds}s · +3 on win', {
+                item: t(event.name).toLowerCase(),
+                seconds: Math.max(0, truckDeadline - s.elapsed),
+              }),
       }
     case 'outage':
       if (pressOffline(s))
         return {
           kind: event.kind,
-          title: 'Power outage',
+          title: t('Power outage'),
           detail: canHandPress(s)
-            ? 'Rich Milk will flatten the next prepared parcel'
-            : 'Press online in ' + ((event.endsAt ?? outageEnd) - s.elapsed) + 's.',
+            ? t('Rich Milk will flatten the next prepared parcel')
+            : t('Press online in {seconds}s.', { seconds: (event.endsAt ?? outageEnd) - s.elapsed }),
         }
       if (s.elapsed < (event.startsAt ?? outageStart))
         return {
           kind: event.kind,
-          title: 'Power outage',
-          detail: 'Press goes offline in ' + ((event.startsAt ?? outageStart) - s.elapsed) + 's.',
+          title: t('Power outage'),
+          detail: t('Press goes offline in {seconds}s.', { seconds: (event.startsAt ?? outageStart) - s.elapsed }),
         }
       break
     case 'water':
       return {
         kind: event.kind,
-        title: 'Water shortage',
+        title: t('Water shortage'),
         detail: event.charges
-          ? event.charges + '/' + waterCapacity + ' rinses available'
-          : hasSpareRinse(s) ? 'Matcha reserve ready · tap the sink' : 'Water refills in ' + (event.refillAt - s.elapsed) + 's.',
+          ? t('{charges}/{capacity} rinses available', { charges: event.charges, capacity: waterCapacity })
+          : hasSpareRinse(s) ? t('Matcha reserve ready · tap the sink') : t('Water refills in {seconds}s.', { seconds: event.refillAt - s.elapsed }),
       }
     case 'festival':
-      return { kind: event.kind, title: 'Festival rush', detail: 'Paired deliveries · Win for double coins.' }
+      return { kind: event.kind, title: t('Festival rush'), detail: t('Paired deliveries · Win for double coins.') }
   }
 }
 

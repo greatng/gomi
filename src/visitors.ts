@@ -1,3 +1,4 @@
+import { t } from './i18n.ts'
 import { levels, type Item } from './game.ts'
 import type { Shift } from './shift.ts'
 
@@ -52,18 +53,20 @@ export function visitPhase(s: Shift) {
   const v = s.visitor
   if (!v) return
   if (v.kind === 'tanuki')
-    return { action: 'Reveal', label: 'Reveal Tanuki’s hidden delivery', locked: false }
+    return { action: t('Reveal'), label: t('Reveal Tanuki’s hidden delivery'), locked: false }
   const food = foodTarget(s)
   const age = s.elapsed - v.arrived
   if (age < 6)
     return {
-      action: 'Shoo ' + (6 - age),
-      label: 'Shoo Karasu' + (food ? ' away from ' + food : '') + ', ' + (6 - age) + ' seconds left',
+      action: t('Shoo {seconds}', { seconds: 6 - age }),
+      label: food
+        ? t('Shoo Karasu away from {food}, {seconds} seconds left', { food: t(food), seconds: 6 - age })
+        : t('Shoo Karasu, {seconds} seconds left', { seconds: 6 - age }),
       locked: false,
     }
   return {
-    action: 'Back ' + (9 - age),
-    label: 'Karasu returns ' + (food ?? 'the delivery') + ' in ' + (9 - age) + ' seconds',
+    action: t('Back {seconds}', { seconds: 9 - age }),
+    label: t('Karasu returns {food} in {seconds} seconds', { food: t(food ?? 'the delivery'), seconds: 9 - age }),
     locked: true,
   }
 }

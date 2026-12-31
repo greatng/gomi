@@ -40,9 +40,9 @@ with sync_playwright() as pw:
         page.screenshot(path='../journey.png')
     tap('#depart','#lesson button','#news-control','#papers-target')
     expect(page.locator('#shift-progress')).to_have_text('1/4 sorted')
-    tap('#mode','#practice-modes summary','#arcade')
+    tap('#mode','#practice-modes summary','#lab')
     expect(page.locator('#shift-progress')).to_have_text('0/18 sorted')
-    tap('#mode','#campaign','#depart')
+    tap('#lesson button','#mode','#campaign','#depart')
     expect(page.locator('#shift-progress')).to_have_text('1/4 sorted')
     # Preview late chapters using an isolated test save.
     page.evaluate("""() => {
@@ -51,7 +51,9 @@ with sync_playwright() as pw:
     page.set_viewport_size(dict(width=390,height=844))
     page.reload()
     for chapter,part in [(6,'spoon'),(7,'battery'),(8,'can')]:
-        tap('#mode','#campaign',f'.atlas button:nth-of-type({chapter})','.stops button:first-child','#depart','#lesson button')
+        tap('#mode','#campaign',f'.atlas button:nth-of-type({chapter})','.stops button:first-child','#depart')
+        if page.locator('#lesson').is_visible():
+            tap('#lesson button')
         if os.getenv('CAPTURE'): page.screenshot(path=f'../chapter-{chapter}.png')
         if chapter==6:
             tap('#spoon-control','#burnable-target','#ice-control','#drain-target')

@@ -1,3 +1,4 @@
+import { t } from './i18n'
 import { portrait } from './portraits'
 import { journeyStory } from './journey-story'
 
@@ -36,7 +37,7 @@ export function stageStory(chapter: number, stop: number, host: string) {
       <div class="story-cat">${portrait('cat')}</div>
     </div>
     <div class="story-text"><b class="speaker"></b><p></p></div>`
-  card.querySelector('.speaker')!.textContent = host
-  card.querySelector('p')!.textContent = journeyStory[chapter][stop]
+  card.querySelector('.speaker')!.textContent = t(host)
+  card.querySelector('p')!.textContent = t(journeyStory[chapter][stop])
   return card
 }

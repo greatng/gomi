@@ -1,4 +1,4 @@
-"""Exercise the collection cabinet and local Lunchpocalypse in a mobile viewport."""
+"""Exercise Perk Practice and local Lunchpocalypse in a mobile viewport."""
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from shutil import which
@@ -19,7 +19,7 @@ with ThreadingHTTPServer(('127.0.0.1', 0), partial(SimpleHTTPRequestHandler, dir
     page.add_locator_handler(page.locator('#lesson[open]'), lambda: page.tap('#lesson button'))
     page.goto(f'http://127.0.0.1:{server.server_port}/Gomi.html')
     page.click('#practice-modes summary')
-    page.tap('#arcade')
+    page.tap('#lab')
     page.tap('#mode')
     page.tap('#guide')
     page.tap('.cabinet-collection summary')
@@ -30,8 +30,9 @@ with ThreadingHTTPServer(('127.0.0.1', 0), partial(SimpleHTTPRequestHandler, dir
     page.tap('#close-book')
     page.tap('#mode')
     page.click('#practice-modes summary')
-    page.tap('#cabinet')
-    page.tap("#start-cabinet")
+    page.get_by_role('button', name='Perk Practice').tap()
+    expect(page.get_by_role('heading', name='Perk Practice')).to_be_visible()
+    page.get_by_role('button', name='Start Perk Practice').tap()
     page.tap('#can-control')
     page.tap('#drain-target')
     expect(page.locator('#sink-clock')).to_have_text('1s')

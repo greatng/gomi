@@ -1,3 +1,4 @@
+import { t } from './i18n'
 import { cleanliness } from './cleanliness'
 import './cleanliness.css'
 import type { Shift } from './shift'
@@ -61,16 +62,16 @@ export function createUI(root: HTMLElement) {
       washBadge.hidden = !wash
       if (wash) {
         washBadge.dataset.wash = wash.kind
-        const text = wash.icon + ' ' + wash.text + (remaining ? ' ' + remaining + 's' : '')
+        const text = wash.icon + ' ' + t(wash.text) + (remaining ? ' ' + t('{seconds}s', { seconds: remaining }) : '')
         if (washBadge.textContent !== text) washBadge.textContent = text
       }
       const recommendation = suggested(state)
       const final = state.level === everyday.length - 1
       hud.level.textContent = shift
         ? empty
-          ? 'Empty bench'
-          : level.title
-        : `${state.level + 1}/${everyday.length} · ${level.title}`
+          ? t('Empty bench')
+          : t(level.title)
+        : `${state.level + 1}/${everyday.length} · ${t(level.title)}`
       hud.score.textContent = String(state.score)
       hud.combo.textContent = String(state.combo)
       hud.best.textContent = String(state.best)
@@ -84,8 +85,9 @@ export function createUI(root: HTMLElement) {
         button.setAttribute('aria-pressed', String(piece === state.selected))
         button.setAttribute(
           'aria-label',
-          (!loose && detachedNames[piece]) ||
-            'Select ' + (piece === 'jarLid' ? 'lid' : piece === 'issho' ? '1.8 L bottle' : piece),
+          !loose && detachedNames[piece]
+            ? t(detachedNames[piece])
+            : t('Select {piece}', { piece: t(piece === 'jarLid' ? 'lid' : piece === 'issho' ? '1.8 L bottle' : piece) }),
         )
       }
       for (const button of bins) {
@@ -99,10 +101,10 @@ export function createUI(root: HTMLElement) {
       stamp.hidden = !state.complete
       next.hidden = !!shift || !state.complete || final
       replay.hidden = shift ? true : !state.complete
-      replay.textContent = shift ? 'New shift' : final ? 'Play again' : 'Replay item'
+      replay.textContent = t(shift ? 'New shift' : final ? 'Play again' : 'Replay item')
     },
     tell(message: string, tone = 'normal') {
-      feedback.textContent = message
+      feedback.textContent = t(message)
       feedback.dataset.tone = tone
     },
     position(piece: Piece, point: { x: number; y: number }) {

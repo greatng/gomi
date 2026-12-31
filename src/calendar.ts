@@ -1,3 +1,4 @@
+import { isThai, t } from './i18n'
 import type { Item } from './game'
 
 const notices: Record<Item, [string, string]> = {
@@ -20,7 +21,9 @@ let current: Item
 export function drawCalendar(item: Item) {
   current = item
   paint(item)
-  void document.fonts.load('38px DotGothic', '火曜日').then(() => {
+  const fonts = [document.fonts.load('38px DotGothic', '火曜日')]
+  if (isThai) fonts.push(document.fonts.load('17px "Gomi Thai"', 'วันอังคาร'))
+  void Promise.all(fonts).then(() => {
     if (current === item) paint(item)
   })
 }
@@ -38,7 +41,7 @@ function paint(item: Item) {
       ][['can', 'bottle', 'bento'].indexOf(item)]
     : notices[item]
   const canvas = document.querySelector<HTMLCanvasElement>('#calendar')!
-  canvas.setAttribute('aria-label', 'Tuesday collection · ' + en)
+  canvas.setAttribute('aria-label', t('Tuesday collection · {category}', { category: t(en) }))
   const ctx = canvas.getContext('2d')!
   ctx.fillStyle = paper
   ctx.fillRect(4, 19, 412, 346)
@@ -50,8 +53,8 @@ function paint(item: Item) {
   ctx.fillStyle = paper
   ctx.font = '38px DotGothic, sans-serif'
   ctx.fillText(lab ? '第十三地区' : '資源回収', 25, 67)
-  ctx.font = 'bold 16px system-ui'
-  ctx.fillText(lab ? 'DISTRICT 13' : 'COLLECTION DAY', 241, 63)
+  ctx.font = 'bold 16px "Gomi Thai", system-ui'
+  ctx.fillText(t(lab ? 'DISTRICT 13' : 'COLLECTION DAY'), 241, 63)
   ctx.fillStyle = '#89988b'
   for (const x of [84, 329]) {
     ctx.fillRect(x, 2, 13, 33)
@@ -60,8 +63,8 @@ function paint(item: Item) {
   ctx.fillStyle = '#ad422c'
   ctx.font = '82px DotGothic, sans-serif'
   ctx.fillText('火曜日', 25, 195)
-  ctx.font = 'bold 28px system-ui'
-  ctx.fillText('TUESDAY', 27, 236)
+  ctx.font = 'bold 28px "Gomi Thai", system-ui'
+  ctx.fillText(t('TUESDAY'), 27, 236)
   ctx.strokeStyle = '#a5a990'
   ctx.lineWidth = 3
   ctx.beginPath()
@@ -71,8 +74,8 @@ function paint(item: Item) {
   ctx.fillStyle = '#326442'
   ctx.font = '32px DotGothic, sans-serif'
   ctx.fillText(ja, 26, 307)
-  ctx.font = 'bold 17px system-ui'
-  ctx.fillText(en, 28, 337)
+  ctx.font = 'bold 17px "Gomi Thai", system-ui'
+  ctx.fillText(t(en), 28, 337, 265)
   ctx.strokeStyle = '#326442'
   ctx.lineWidth = 5
   ctx.lineJoin = 'round'

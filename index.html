@@ -34,8 +34,8 @@
 </svg>
 </div>
 <div class="counter-edge"></div></div>
-<header><div class="brand"><h1>GOMI<span lang="ja">ゴミ</span></h1><p>NEIGHBORHOOD COLLECTION STATION</p><div id="ticker"><b id="time"></b><span id="lives"></span><span id="phase"></span></div><div class="hud"><span id="level"></span><span>Score <b id="score">0</b></span><span>Combo <b id="combo">0</b></span><span>Best <b id="best">0</b></span></div></div><div class="station-signage"><div class="calendar"><canvas id="calendar" width="420" height="370" role="img" aria-label="Collection calendar: Tuesday, PET bottles"></canvas><span id="completion-stamp" lang="ja" aria-hidden="true" hidden>済</span></div><div class="switches"><button id="restart-run" hidden><span aria-hidden="true">↻</span>Restart</button><button type="button" id="mode">Arcade</button><button id="music" aria-label="8-bit music">♫ On</button></div></div></header>
-<aside id="conveyor" class="arcade-panel" aria-label="Arcade conveyor and workbenches" hidden>
+<header><div class="brand"><h1>GOMI<span lang="ja">ゴミ</span></h1><p>NEIGHBORHOOD COLLECTION STATION</p><div id="ticker"><b id="time"></b><span id="lives"></span><span id="phase"></span></div><div class="hud"><span id="level"></span><span>Score <b id="score">0</b></span><span>Combo <b id="combo">0</b></span><span>Best <b id="best">0</b></span></div></div><div class="station-signage"><div class="calendar"><canvas id="calendar" width="420" height="370" role="img" aria-label="Collection calendar: Tuesday, PET bottles"></canvas><span id="completion-stamp" lang="ja" aria-hidden="true" hidden>済</span></div><div class="switches"><button id="restart-run" hidden><span aria-hidden="true">↻</span>Restart</button><button type="button" id="mode">Menu</button><button id="music" aria-label="8-bit music">♫ On</button></div></div></header>
+<aside id="conveyor" class="arcade-panel" aria-label="Conveyor and workbenches" hidden>
   <div id="event-panel" hidden><i aria-hidden="true"></i><div><strong></strong><small></small></div><button type="button" hidden></button></div>
   <div class="belt-heading"><h2 id="belt-action">Conveyor</h2><span id="possible-stars" hidden></span><span id="shift-progress"></span></div>
   <p id="wave-alert" hidden></p>
@@ -148,9 +148,7 @@
 <summary>Practice &amp; challenges</summary>
 <div class="menu-submenu">
 <button id="classic">Classic <small>Eleven puzzles · no timer</small></button>
-<button id="arcade"><span class="medals"></span>Lunch rush <small>3 minutes · 18 items</small></button>
-<button id="cabinet">Cabinet Run <small id="cabinet-equipped"></small></button>
-<button id="midori"><span class="medals"></span>Midori Park <small>Sort during a rinse for +200 points</small></button>
+<button id="cabinet">Perk Practice <small id="cabinet-equipped"></small></button>
 <button id="lab"><span class="medals"></span>District 13 <small>Start stabilizing every item before the 20s pulse</small></button>
 <button id="friends" hidden>Play together <small>Private rooms · 2–4 players</small></button>
 </div>
@@ -158,13 +156,17 @@
 <details class="menu-section" id="menu-options">
 <summary>Options</summary>
 <div class="menu-submenu">
+<label class="language-option" for="language">Language
+<select id="language"><option value="en" lang="en">English</option><option value="th" lang="th">ไทย</option></select>
+</label>
+<small id="language-status" role="status"></small>
 <button id="theme"></button>
 <button id="meet">Meet the neighbors</button>
 </div>
 </details>
 </dialog>
 <dialog id="cabinet-brief" aria-labelledby="cabinet-title">
-<div class="cabinet-title"><h2 id="cabinet-title">Cabinet Run</h2><form method="dialog"><button aria-label="Close Cabinet briefing">×</button></form></div>
+<div class="cabinet-title"><h2 id="cabinet-title">Perk Practice</h2><form method="dialog"><button aria-label="Close Perk Practice setup">×</button></form></div>
 <label for="cabinet-scenario">Scenario</label>
 <select id="cabinet-scenario"></select>
 <p id="cabinet-forecast"></p>
@@ -172,7 +174,7 @@
 <label for="cabinet-perk">Equipped collectible</label>
 <select id="cabinet-perk" aria-describedby="cabinet-perk-note"></select>
 <p id="cabinet-perk-note"></p>
-<button id="start-cabinet" type="submit">Start Cabinet Run</button>
+<button id="start-cabinet" type="submit">Start Perk Practice</button>
 </form>
 </dialog>
 <dialog id="leaderboard" aria-labelledby="leaderboard-title">

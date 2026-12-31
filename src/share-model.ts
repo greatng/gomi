@@ -1,4 +1,5 @@
 import { waveAt } from './infinite.ts'
+import { t } from './i18n.ts'
 import type { Shift } from './shift'
 
 export interface ShareDataModel {
@@ -27,13 +28,15 @@ function card(
   stats: ShareDataModel['stats'],
   icons: string[],
 ): ShareDataModel {
-  const line = stats.map(([label, value]) => value + ' ' + label.toLowerCase()).join(' · ')
+  const title = t(heading)
+  const message = t(joke)
+  const line = stats.map(([label, value]) => t('{value} ' + label.toLowerCase(), { value })).join(' · ')
   return {
-    heading,
-    joke,
-    stats,
+    heading: title,
+    joke: message,
+    stats: stats.map(([label, value]) => [t(label), value]),
     icons,
-    caption: `GOMI ゴミ · ${heading}\n${line}\n${joke}\nCome sort trash with me! #GomiGame`,
+    caption: `GOMI ゴミ · ${title}\n${line}\n${message}\n${t('Come sort trash with me!')} #GomiGame`,
     url: playLink(location.href),
   }
 }
@@ -42,7 +45,9 @@ export function resultCard(s: Shift, mode: string, icons: string[]) {
   if (s.infinite) return card('Lunchpocalypse', 'The deliveries never stopped. How far can you go?', [
     ['Points', String(s.score)], ['Sorted', String(s.done)], ['Wave reached', String(waveAt(s.elapsed))],
   ], icons)
-  const heading = s.stage ? 'Stage ' + s.stage.number + (s.status === 'won' ? ' cleared' : ' attempt') : mode
+  const heading = s.stage
+    ? t(s.status === 'won' ? 'Stage {number} cleared' : 'Stage {number} attempt', { number: s.stage.number })
+    : mode
   const joke =
     s.stars === 3
       ? 'Three stars. My recycling bin is asking for an autograph.'

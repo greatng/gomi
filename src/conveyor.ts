@@ -1,3 +1,4 @@
+import { t } from './i18n'
 import { incomingParcel, waveAt } from './infinite'
 import './conveyor-upgrades.css'
 import { cleanliness } from './cleanliness'
@@ -113,7 +114,9 @@ export function createConveyor(
     panel.classList.toggle('third-bench', thirdBench)
     const benchName = (index: number) => ['A', 'B', 'C'][index]
 
-    progress.textContent = shift.infinite ? shift.done + ' sorted' : `${shift.done}/${shift.total} sorted`
+    progress.textContent = shift.infinite
+      ? t('{done} sorted', { done: shift.done })
+      : t('{done}/{total} sorted', { done: shift.done, total: shift.total })
     const alert = panel.querySelector<HTMLElement>('#wave-alert')!
     alert.hidden = !shift.infinite
     if (shift.infinite) {
@@ -121,8 +124,11 @@ export function createConveyor(
       const delay = shift.cabinet?.delayId === shift.cursor ? 4 : 0
       const seconds = Math.max(0, incoming.at + delay - shift.elapsed)
       alert.dataset.urgent = String(seconds <= 5)
-      const wave = 'Wave ' + waveAt(shift.elapsed)
-      alert.textContent = wave + ' · ' + (seconds === 0 ? 'Waiting: ' : 'In ' + seconds + 's: ') + incoming.names.join(' + ')
+      const wave = waveAt(shift.elapsed)
+      const names = incoming.names.map((name) => t(name)).join(' + ')
+      alert.textContent = seconds === 0
+        ? t('Wave {wave} · Waiting: {names}', { wave, names })
+        : t('Wave {wave} · In {seconds}s: {names}', { wave, seconds, names })
     }
     const lab = root.dataset.district === 'lab'
     const title = (level: number) => (lab ? ['Cell', 'Vial', 'Pod'][level] : items[level].name)
@@ -130,10 +136,10 @@ export function createConveyor(
     const free = freeBench(shift)
     const full = free === undefined
     panel.querySelector('#belt-action')!.textContent = !shift.queue.length
-      ? 'Belt empty'
+      ? t('Belt empty')
       : full
-        ? (thirdBench ? 'All benches full' : 'Both benches full')
-        : 'Tap item → Bench ' + benchName(free)
+        ? t(thirdBench ? 'All benches full' : 'Both benches full')
+        : t('Tap item → Bench {bench}', { bench: benchName(free) })
     const phase = visitPhase(shift)
     const queueKey = queue + full + capacity + standardDuration + shift.visitor?.id + shift.visitor?.kind + phase?.locked
     const icon = (level: number, id: number) =>
@@ -165,12 +171,14 @@ export function createConveyor(
           const kind = shift.visitor.kind
           return `<button type="button" class="belt-pocket visitor ${kind}" data-visitor="${entry.id}" aria-disabled="${phase.locked}" aria-label="${phase.label}">${portrait(kind)}<span>${phase.action}</span></button>`
         }
-        const item = { name: title(entry.level) }
+        const item = title(entry.level)
+        const name = t(item)
         const needsWash = !!washPiece(levels[entry.level])
         const seconds = rinseDuration(shift, entry.condition)
-        const note = needsWash ? (lab ? 'Stabilize' : 'Dirty') + ' · ' + seconds + 's' : ''
+        const note = needsWash ? t(lab ? 'Stabilize · {seconds}s' : 'Dirty · {seconds}s', { seconds }) : ''
+        const label = t('Move {name} to a workbench {note}', { name, note })
 
-        return `<button type="button" class="belt-pocket ${needsWash ? 'needs-wash' : ''}" data-duration="${seconds}s"  data-pick="${entry.id}" aria-label="Move ${item.name} to a workbench ${note}" title="${item.name} ${note}" ${full ? 'aria-disabled="true"' : ''}>${icon(entry.level, entry.id)}<span>${item.name.split(' ')[0]}</span></button>`
+        return `<button type="button" class="belt-pocket ${needsWash ? 'needs-wash' : ''}" data-duration="${seconds}s"  data-pick="${entry.id}" aria-label="${label}" title="${name} ${note}" ${full ? 'aria-disabled="true"' : ''}>${icon(entry.level, entry.id)}<span>${t(item.split(' ')[0])}</span></button>`
       }).join('')
       previousQueue = queueKey
       if (focusedPick) {
@@ -199,29 +207,30 @@ export function createConveyor(
           const status = available
             ? shift.queue.length
               ? index === free
-                ? 'Pick item above'
-                : 'Tap to use'
-              : 'Awaiting items'
+                ? t('Pick item above')
+                : t('Tap to use')
+              : t('Awaiting items')
             : slot.wash
               ? slot.wash.icon +
                 ' ' +
-                slot.wash.text +
+                t(slot.wash.text) +
                 (slot.remaining
-                  ? ' ' + slot.remaining + 's'
+                  ? ' ' + t('{seconds}s', { seconds: slot.remaining })
                   : slot.wash.kind === 'dirty'
-                    ? ' ' + slot.duration + 's'
+                    ? ' ' + t('{seconds}s', { seconds: slot.duration })
                     : '')
               : slot.started
-                ? 'Keep sorting'
-                : 'No rinse'
-          const item = available ? 'Free' : title(slot.level)
-          const action = active ? 'Active' : available ? 'Free' : 'Switch'
-          const count = available ? '' : `, ${slot.left} ${slot.left === 1 ? 'part' : 'parts'} left`
+                ? t('Keep sorting')
+                : t('No rinse')
+          const item = t(available ? 'Free' : title(slot.level))
+          const action = t(active ? 'Active' : available ? 'Free' : 'Switch')
+          const count = available ? '' : t(slot.left === 1 ? ', {left} part left' : ', {left} parts left', { left: slot.left })
           const thumbnail = available
             ? ''
             : `<span class="bench-item" aria-hidden="true" title="${item}${count}">${icon(slot.level, slot.id)}<b class="parts-left">${slot.left}</b></span>`
-          const heading = available ? (slot ? 'Sorted ✓' : 'Empty') : item
-          return `<button type="button" class="bench-button ${slot?.remaining ? 'washing' : ''}" data-wash="${slot?.wash?.kind ?? ''}" data-bench="${index}" aria-pressed="${active}" aria-label="Bench ${name}, ${action}, ${item}${count}, ${status}"><span class="bench-key"><b>${name}</b><span>${action}</span></span><span class="bench-info"><strong>${heading}</strong><small>${status}</small></span>${thumbnail}</button>`
+          const heading = available ? t(slot ? 'Sorted ✓' : 'Empty') : item
+          const label = t('Bench {name}, {action}, {item}{count}, {status}', { name, action, item, count, status })
+          return `<button type="button" class="bench-button ${slot?.remaining ? 'washing' : ''}" data-wash="${slot?.wash?.kind ?? ''}" data-bench="${index}" aria-pressed="${active}" aria-label="${label}"><span class="bench-key"><b>${name}</b><span>${action}</span></span><span class="bench-info"><strong>${heading}</strong><small>${status}</small></span>${thumbnail}</button>`
         })
         .join('')
       previousBenches = benchKey
@@ -240,6 +249,6 @@ export function createConveyor(
               ? 'Pick an item to start.'
               : 'The benches share one sink. Work on another bench during rinsing.'
     hint.hidden = !message
-    hint.textContent = message
+    hint.textContent = t(message)
   }
 }

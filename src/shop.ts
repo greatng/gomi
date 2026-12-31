@@ -1,3 +1,4 @@
+import { t } from './i18n'
 import type { journey } from './journey'
 import { costs, type Upgrade } from './economy'
 import './shop.css'
@@ -49,11 +50,11 @@ export function createShop(root: HTMLElement, trip: ReturnType<typeof journey>) 
     card.className = 'shop-card'
     card.innerHTML = `
       <svg class="shop-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" shape-rendering="crispEdges"><path fill-rule="evenodd" d="${art}"/></svg>
-      <div class="shop-item"><h3>${name}</h3><p>${detail}</p></div>
+      <div class="shop-item"><h3>${t(name)}</h3><p>${t(detail)}</p></div>
       <button type="button" data-upgrade="${key}"></button>`
     const button = card.querySelector('button')!
     button.onclick = () => {
-      if (trip.buy(key)) status.textContent = name + ' purchased.'
+      if (trip.buy(key)) status.textContent = t('{name} purchased.', { name: t(name) })
       refresh()
       if (button.disabled) dialog.querySelector<HTMLButtonElement>('header button')!.focus()
     }
@@ -62,19 +63,21 @@ export function createShop(root: HTMLElement, trip: ReturnType<typeof journey>) 
   })
   function refresh() {
     const coins = trip.coins
-    const total = coins + (coins === 1 ? ' coin' : ' coins')
+    const total = t(coins === 1 ? '{count} coin' : '{count} coins', { count: coins })
     if (balance.textContent !== total) balance.textContent = total
     const earned = trip.earned
     reward.hidden = earned <= 0
-    const rewardText = '+' + earned + (earned === 1 ? ' coin earned' : ' coins earned')
+    const rewardText = t(earned === 1 ? '+{count} coin earned' : '+{count} coins earned', { count: earned })
     if (reward.textContent !== rewardText) reward.textContent = rewardText
     for (const { key, name, price, button } of cards) {
       const owned = trip.owned.includes(key)
-      const label = owned ? 'Owned' : price + ' coins'
+      const label = owned ? t('Owned') : t('{count} coins', { count: price })
       if (button.textContent !== label) button.textContent = label
       button.disabled = owned || coins < price
       button.classList.toggle('owned', owned)
-      button.setAttribute('aria-label', owned ? name + ', owned' : 'Buy ' + name + ' for ' + price + ' coins')
+      button.setAttribute('aria-label', owned
+        ? t('{name}, owned', { name: t(name) })
+        : t('Buy {name} for {price} coins', { name: t(name), price }))
     }
   }
   open.onclick = () => {

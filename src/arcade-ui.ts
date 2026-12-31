@@ -1,3 +1,4 @@
+import { t } from './i18n'
 import { waveAt } from './infinite'
 import type { Shift } from './shift'
 import { music } from './music'
@@ -15,7 +16,7 @@ export function arcadeUI(root: HTMLElement) {
     clock.hidden = !s?.sink
     if (s?.sink) {
       const { remaining, duration } = s.sink
-      readout.textContent = remaining + 's'
+      readout.textContent = t('{seconds}s', { seconds: remaining })
       clock.style.setProperty('--remaining', (remaining / duration) * 360 + 'deg')
     }
     if (!s) {
@@ -25,43 +26,48 @@ export function arcadeUI(root: HTMLElement) {
     const seconds = s.infinite ? s.elapsed : (s.stage?.limit ?? 180) - s.elapsed
     el('time').textContent = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0')
     el('lives').textContent = '♥'.repeat(s.lives) + '♡'.repeat(3 - s.lives)
-    el('lives').setAttribute('aria-label', s.lives + ' lives')
+    el('lives').setAttribute('aria-label', t('{lives} lives', { lives: s.lives }))
     const phase = s.overflow ? 'warning' : s.fever ? 'fever' : s.rush ? 'rush' : 'normal'
     root.dataset.pace = phase
     el('phase').textContent = s.overflow
-      ? 'FULL ' + s.overflow + 's'
+      ? t('FULL {seconds}s', { seconds: s.overflow })
       : s.fever
-        ? 'FEVER ×2 ' + s.fever + 's'
+        ? t('FEVER ×2 {seconds}s', { seconds: s.fever })
         : s.rush
-          ? 'RUSH!'
+          ? t('RUSH!')
           : s.started
-            ? 'Fever ' + (s.combo % 6) + '/6'
-            : 'Tap to start'
+            ? t('Fever {combo}/6', { combo: s.combo % 6 })
+            : t('Tap to start')
     scoreMusic(s.status === 'won' || s.status === 'lost' ? s.status : phase, s.stage?.chapter)
     const drain = el('drain-target').querySelector('span.placard span:last-child')!
-    drain.textContent = s.sink ? 'SINK ' + (s.sink.slot ? 'B' : 'A') + ' · ' + s.sink.remaining + 's' : 'SINK'
+    drain.textContent = s.sink
+      ? t('SINK {bench} · {seconds}s', { bench: ['A', 'B', 'C'][s.sink.slot], seconds: s.sink.remaining })
+      : t('SINK')
     if (finished && !online && !report.open) {
       el('result').textContent =
         s.done === s.total
-          ? 'Perfect cleanup!'
+          ? t('Perfect cleanup!')
           : s.lives === 0
-            ? 'Out of lives'
+            ? t('Out of lives')
             : seconds <= 0
-              ? 'Time’s up!'
-              : 'Shift complete!'
+              ? t('Time’s up!')
+              : t('Shift complete!')
       el('stars').textContent = '★'.repeat(s.stars) + '☆'.repeat(3 - s.stars)
       el('points').textContent = s.score.toLocaleString()
-      el('summary').textContent = s.done + ' / ' + s.total + ' sorted · Best ' + s.best.toLocaleString()
+      el('summary').textContent = t('{done} / {total} sorted · Best {best}', { done: s.done, total: s.total, best: s.best.toLocaleString() })
       const gap = [6, 12, 18][s.stars] - s.done
       el('goal').textContent =
         s.stars === 3
-          ? 'お疲れ様！ All three stars earned.'
-          : gap + ' more ' + (gap === 1 ? 'item' : 'items') + ' for the next star.'
+          ? t('お疲れ様！ All three stars earned.')
+          : t(gap === 1 ? '{gap} more item for the next star.' : '{gap} more items for the next star.', { gap })
       if (s.infinite) {
-        el('result').textContent = 'Lunchpocalypse over'
+        el('result').textContent = t('Lunchpocalypse over')
         el('stars').textContent = ''
-        el('summary').textContent = 'Reached wave ' + waveAt(s.elapsed) + ' · ' + s.done + ' sorted'
-        el('goal').textContent = 'Three missed deliveries · ' + (s.cabinet ? 'Assisted best ' : 'Local best ') + s.best.toLocaleString() + ' pts'
+        el('summary').textContent = t('Reached wave {wave} · {done} sorted', { wave: waveAt(s.elapsed), done: s.done })
+        el('goal').textContent = t(
+          s.cabinet ? 'Three missed deliveries · Assisted best {best} pts' : 'Three missed deliveries · Local best {best} pts',
+          { best: s.best.toLocaleString() },
+        )
       }
       report.showModal()
       el('retry').focus()

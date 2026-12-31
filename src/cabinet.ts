@@ -5,7 +5,7 @@ import type { Collectible } from './collectibles.ts'
 import { beltCapacity, reduceShift, scheduledArrival, startShift, type Command, type Shift, type Transition } from './shift.ts'
 
 export const scenarios = {
-  standard: { title: 'Lunch rush', detail: 'Standard deliveries with one Karasu visit.' },
+  standard: { title: 'Standard shift', detail: 'Standard deliveries with one Karasu visit.' },
   rain: { title: 'Sudden downpour', detail: 'Cover the two newspapers before they get wet.' },
   water: { title: 'Water shortage', detail: 'The tank holds two rinses before it refills.' },
   outage: { title: 'Power outage', detail: 'The press is offline for the first 12 seconds.' },

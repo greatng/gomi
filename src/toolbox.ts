@@ -1,3 +1,4 @@
+import { t } from './i18n'
 import type { Tool } from './tools'
 export function createToolbox(root: HTMLElement, tell: (text: string) => void, blocked: () => boolean) {
   const panel = root.querySelector<HTMLElement>('#toolbox')!
@@ -18,7 +19,7 @@ export function createToolbox(root: HTMLElement, tell: (text: string) => void, b
       }
       selected = button.dataset.tool as Tool
       button.setAttribute('aria-pressed', 'true')
-      tell(button.textContent + ' ready. Tap the item to use it.')
+      tell(t('{tool} ready. Tap the item to use it.', { tool: button.textContent ?? '' }))
     }
   window.addEventListener('keydown', (event) => {
     if (
@@ -45,7 +46,7 @@ export function createToolbox(root: HTMLElement, tell: (text: string) => void, b
       if (!visible || (outage && selected === 'press')) reset()
       const press = buttons.find((button) => button.dataset.tool === 'press')!
       press.disabled = outage
-      press.title = outage ? 'Power outage' : ''
+      press.title = outage ? t('Power outage') : ''
       for (const button of buttons) button.classList.toggle('recommended', button.dataset.tool === next)
     },
   }

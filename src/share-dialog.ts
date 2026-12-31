@@ -1,5 +1,6 @@
 import type { ShareDataModel } from './share-model'
 import { renderCard } from './share-card'
+import { t } from './i18n'
 import './share-dialog.css'
 
 export function openShare(data: ShareDataModel) {
@@ -9,19 +10,19 @@ export function openShare(data: ShareDataModel) {
   dialog.setAttribute('aria-labelledby', 'share-title')
   dialog.innerHTML = `
     <div class="postcard-header">
-      <h2 id="share-title">Share your Gomi card</h2>
-      <button type="button" id="share-close" aria-label="Close share preview" autofocus>×</button>
+      <h2 id="share-title">${t('Share your Gomi card')}</h2>
+      <button type="button" id="share-close" aria-label="${t('Close share preview')}" autofocus>×</button>
     </div>
     <div class="postcard-body">
       <img id="share-preview" hidden>
       <div class="postcard-options">
         <p id="share-caption" tabindex="0"></p>
         <div class="postcard-actions">
-          <button type="button" id="share-native" disabled>Share</button>
-          <a id="share-save" download="gomi-card.png" hidden>Save image</a>
-          <button type="button" id="share-copy">Copy text</button>
+          <button type="button" id="share-native" disabled>${t('Share')}</button>
+          <a id="share-save" download="gomi-card.png" hidden>${t('Save image')}</a>
+          <button type="button" id="share-copy">${t('Copy text')}</button>
         </div>
-        <div role="status" id="share-status">Drawing your card…</div>
+        <div role="status" id="share-status">${t('Drawing your card…')}</div>
       </div>
     </div>`
   const preview = dialog.querySelector('img')!
@@ -46,7 +47,7 @@ export function openShare(data: ShareDataModel) {
   dialog.querySelector<HTMLButtonElement>('#share-copy')!.onclick = async () => {
     try {
       await navigator.clipboard.writeText(text)
-      status.textContent = 'Copied! Paste it with your card.'
+      status.textContent = t('Copied! Paste it with your card.')
     } catch {
       caption.focus()
       const range = document.createRange()
@@ -54,7 +55,7 @@ export function openShare(data: ShareDataModel) {
       const selection = window.getSelection()
       selection?.removeAllRanges()
       selection?.addRange(range)
-      status.textContent = 'Use Copy on the selected text.'
+      status.textContent = t('Use Copy on the selected text.')
     }
   }
   share.onclick = async () => {
@@ -65,8 +66,8 @@ export function openShare(data: ShareDataModel) {
     } catch (error) {
       if (error instanceof Error && error.name === 'AbortError') return
       status.textContent = objectURL
-        ? 'Sharing unavailable. Save the image and copy the text instead.'
-        : 'Sharing unavailable. Copy the text instead.'
+        ? t('Sharing unavailable. Save the image and copy the text instead.')
+        : t('Sharing unavailable. Copy the text instead.')
     } finally {
       share.disabled = false
     }
@@ -86,12 +87,12 @@ export function openShare(data: ShareDataModel) {
       if (!share.hidden) {
         const files = [new File([blob], save.download, { type: blob.type })]
         if (navigator.canShare?.({ ...payload, files })) payload.files = files
-        else share.textContent = 'Share text'
+        else share.textContent = t('Share text')
       }
       status.textContent = ''
     } catch {
-      status.textContent = 'Card unavailable. You can still share the text.'
-      share.textContent = 'Share text'
+      status.textContent = t('Card unavailable. You can still share the text.')
+      share.textContent = t('Share text')
     } finally {
       share.disabled = false
     }

@@ -1,3 +1,4 @@
+import { t } from './i18n'
 import { validShift } from './arcade-save'
 import { localSession } from './session'
 import { reduceShift, startShift, type Command, type Shift } from './shift'
@@ -43,6 +44,6 @@ export function dailyChallenge(date = utcDay()) {
       return first !== undefined && recording && commands.length ? { date, commands } : undefined
     },
     session,
-    summary: (s: Shift) => date + ' · ' + s.done + '/' + s.total + ' sorted · First score ' + first,
+    summary: (s: Shift) => t('{date} · {done}/{total} sorted · First score {score}', { date, done: s.done, total: s.total, score: String(first) }),
   }
 }
