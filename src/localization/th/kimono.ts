@@ -6,7 +6,7 @@ export default {
   "Hana: I couldn’t tell. I took it off and tried again. Different hole.": "ไม่รู้สิ ถอดแล้วลองใส่ใหม่ รูมันย้ายข้าง",
   "Hana: I’d love to wear it to the summer dance. Can you help clear the shrine steps while I find someone to mend it?": "ฉันอยากใส่ไปเต้นงานหน้าร้อน ช่วยเก็บขยะตรงบันไดศาลเจ้าหน่อยได้ไหม? เดี๋ยวฉันไปหาคนซ่อมกิโมโน",
   "Hana: I put a rope across the shrine steps to keep the cans out. The collection point is just below them.": "ฉันขึงเชือกกั้นบันไดศาลเจ้าไว้ กันพวกกระป๋องเข้า จุดทิ้งขยะอยู่ข้างล่างนี่เอง",
-  "Gomi-chan: They’re queuing behind it. Shall I let them in one at a time?": "ตอนนี้ต่อคิวอยู่หลังเชือก จะให้ทยอยเข้าทีละใบไหม?",
+  "Gomi-chan: They’re queuing behind it. Shall I let them in one at a time?": "ตอนนี้พวกกระป๋องต่อคิวอยู่หลังเชือก จะให้ทยอยเข้าทีละใบไหม?",
   "Hana: Look, that’s Grandma. See the blue patch? She always turned it toward the camera.": "นั่นยายฉันเอง เห็นรอยปะสีฟ้าไหม? เวลาถ่ายรูปยายชอบหันด้านนี้เข้ากล้อง",
   "Gomi-chan: I can see the patch and half your grandmother.": "เห็นรอยปะเต็ม ๆ เลย เห็นยายเธออยู่ครึ่งคน",
   "Dialogue speaker: Tea club member": "สมาชิกชมรมชา",
