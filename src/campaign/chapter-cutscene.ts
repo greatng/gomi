@@ -1,7 +1,7 @@
 import { t } from '../localization/i18n'
 import { chapters } from './journey'
-import { chapterProps, chapterScenes } from './chapter-scenes'
-import { stageChapterShot } from './chapter-staging'
+import { chapterDialogue, localizedLine } from './journey-story'
+import { stageChapter } from './chapter-staging'
 import './chapter-cutscene.css'
 
 const shotDuration = 7_000
@@ -31,19 +31,15 @@ export function chapterCutscene(root: HTMLElement) {
   let lastFrame = 0
   let frame = 0
   let paused = false
+  let stage: ReturnType<typeof stageChapter>
 
   function showShot(index: number) {
     shot = index
-    const [motion, host, ...shots] = chapterScenes[chapter]
-    const [prop, text, guest] = shots[index]
-    const staged = stageChapterShot(chapter, index, host, guest, prop, chapterProps[prop], text.startsWith('Gomi-chan:'))
-    art.dataset.motion = motion
-    art.innerHTML = staged.markup
-    const localized = t(text)
-    const separator = localized.indexOf(': ')
-    caption.style.setProperty('--speaker-x', staged.speakerX + '%')
-    caption.querySelector('b')!.textContent = separator < 0 ? '' : localized.slice(0, separator + 1)
-    caption.querySelector('span')!.textContent = separator < 0 ? localized : localized.slice(separator + 2)
+    const line = chapterDialogue[chapter][index]
+    const { speaker, text } = localizedLine(line)
+    caption.style.setProperty('--speaker-x', stage(index, line[0]) + '%')
+    caption.querySelector('b')!.textContent = speaker + ':'
+    caption.querySelector('span')!.textContent = text
   }
 
   function finish() {
@@ -56,7 +52,7 @@ export function chapterCutscene(root: HTMLElement) {
   function animate(now: number) {
     if (lastFrame && !document.hidden) elapsed += now - lastFrame
     lastFrame = document.hidden ? 0 : now
-    const total = shotDuration * (chapterScenes[chapter].length - 2)
+    const total = shotDuration * chapterDialogue[chapter].length
     progress.value = Math.min(elapsed / total, 1)
     if (elapsed >= total) return finish()
     const index = Math.floor(elapsed / shotDuration)
@@ -101,6 +97,7 @@ export function chapterCutscene(root: HTMLElement) {
       heading.querySelector('h2')!.textContent = t(chapters[chapter][0])
       heading.querySelector('[lang=ja]')!.textContent = chapters[chapter][1]
       skip.textContent = t(automatic ? 'Skip intro' : 'Back to map')
+      stage = stageChapter(art, index)
       showShot(0)
       dialog.showModal()
       setPaused(false)

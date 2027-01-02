@@ -1,51 +1,12 @@
-import type { ChapterActor } from './chapter-staging'
-
-type Prop = 'cans' | 'frame' | 'paper' | 'stand' | 'lamp' | 'glow' | 'egg'
-type Motion = 'blossoms' | 'street' | 'paper' | 'shelves' | 'train' | 'fireworks' | 'press' | 'pulse'
-type Shot = readonly [prop: Prop, line: string, guest?: ChapterActor]
-type Opening = readonly [motion: Motion, host: ChapterActor, Shot, Shot, Shot]
-
-export const chapterScenes: readonly Opening[] = [
-  ['blossoms', 'hana',
-    ['cans', 'Hana: The parade starts soon. Those cans have formed a rival parade on the shrine steps.'],
-    ['frame', 'Hana: Here’s our lantern. The paper shade has resigned without notice.'],
-    ['frame', 'Gomi-chan: I’ll clear the steps. Please tell the cans their permit has been revoked.']],
-  ['street', 'ken',
-    ['frame', 'Ken: Welcome to the konbini. The lantern can wait beside the register. It looks employable.'],
-    ['cans', 'Karasu: I paid for breakfast with a button. I’m still waiting for my change.', 'crow'],
-    ['paper', 'Ken: Try the school paper club for a shade. They once made one for a very small principal.']],
-  ['paper', 'aoi',
-    ['frame', 'Aoi: The paper club can make a shade. We just need to locate the table.'],
-    ['paper', 'Aoi: It’s under the milk cartons. We’ve been calling that end of the room Dairy Mountain.'],
-    ['stand', 'Gomi-chan: A new shade, then a stand. Finally, a group project with a job for everyone.']],
-  ['shelves', 'miki',
-    ['paper', 'Miki: A lovely lantern. Please keep it out of the discount aisle. Someone will buy it.'],
-    ['stand', 'Miki: The stand is behind the jam. The jam sale got a little out of hand.'],
-    ['lamp', 'Tanuki: I bought twelve jars. I live alone. Don’t ask me about the lamp.', 'tanuki']],
-  ['train', 'ren',
-    ['stand', 'Ren: Your lantern may ride the train. It may not put its stand on the seat.'],
-    ['lamp', 'Ren: Lost property is sending a spare lamp. It was filed between a tuba and one sock.'],
-    ['frame', 'Gomi-chan: Platform Four, then. I hope the sock has a connecting service.']],
-  ['fireworks', 'yui',
-    ['lamp', 'Yui: The lamp’s contact is cracked. I gave it a stern look and it still won’t work.'],
-    ['frame', 'Yui: I hung it by the stall for the factory crew. People keep ordering it.'],
-    ['glow', 'Tanuki: One lantern, extra syrup. Put it on my tab.', 'tanuki']],
-  ['press', 'tetsu',
-    ['frame', 'Tetsu: We can fix the lantern. First, we need to find our workbench under the returns.'],
-    ['lamp', 'Robot: I found it. I also found my lunch from Tuesday. They are touching.', 'robot'],
-    ['glow', 'Tetsu: Clear a space for the spare contact. The sandwich is legally a separate matter.']],
-  ['pulse', 'sora',
-    ['glow', 'Dr. Sora: Ah, the lantern. The lab lights keep taking unscheduled breaks.'],
-    ['egg', 'Dr. Sora: Something in this egg just knocked. That’s either science or a delivery.'],
-    ['glow', 'Robot: I’ll check the stabilizers. Please do not sign for the egg.', 'robot']],
-]
-
-export const chapterProps: Record<Prop, string> = {
-  cans: '<path fill="#26394b" d="M4 7h7v12H4zM12 10h8v11h-8z"/><path fill="#83b9c5" d="M5 8h5v10H5z"/><path fill="#de816e" d="M13 11h6v9h-6z"/><path fill="#fff1bf" d="M5 8h5v2H5zM13 11h6v2h-6z"/>',
-  frame: '<path fill="none" stroke="#342a41" stroke-width="2" d="M10 3h4m-2 0v3M8 7h8l3 3v8l-3 3H8l-3-3v-8zm4 0v14m-7-7h14"/>',
-  paper: '<path fill="#28394a" d="M5 4h10l5 5v11H5z"/><path fill="#fff2ba" d="M7 6h7v4h4v8H7z"/><path fill="#cf7f68" d="M9 11h7v1H9zm0 3h7v1H9z"/>',
-  stand: '<path fill="#26394b" d="M8 4h8v12h2v3h3v3H3v-3h3v-3h2z"/><path fill="#c28460" d="M9 5h6v12h2v3H7v-3h2z"/><path fill="#f5ca81" d="M8 19h8v1H8z"/>',
-  lamp: '<path fill="#26394b" d="M8 4h8v2h2v7h-2v3h-1v4H9v-4H8v-3H6V6h2z"/><path fill="#ffe7ab" d="M9 5h6v2h2v5h-2v3H9v-3H7V7h2z"/><path fill="#82a3b0" d="M10 16h4v3h-4z"/>',
-  glow: '<path fill="#ffeab2" opacity=".42" d="M4 4h16v3h3v13h-3v3H4v-3H1V7h3z"/><path fill="#362c43" d="M9 3h6v3h3v3h2v9h-3v3H7v-3H4V9h2V6h3z"/><path fill="#ffcc68" d="M8 7h8v3h2v7h-3v2H9v-2H6v-7h2z"/><path fill="#ed8659" d="M6 13h12v2H6z"/>',
+export const chapterProps = {
+  kimono: '<path fill="#29243a" d="M9 3h6v2h2v1h5v10h-5v5H7v-5H2V6h5V5h2z"/><path fill="#bf718a" d="M9 5h6v2h5v7h-5v5H9v-5H4V7h5z"/><path fill="#f7cfb4" d="M10 5h4v2h-1v2h-2V7h-1zM8 12h8v2H8z"/><path fill="#f1aabb" d="M5 8h2v2H5zM18 10h2v2h-2zM12 16h2v2h-2z"/><path fill="#442d49" d="M17 9h2v2h-2z"/><path fill="#8cb4c1" d="M6 12h2v2H6z"/>',
+  spool: '<path fill="#352942" d="M6 4h12v3h-2v10h2v3H6v-3h2V7H6z"/><path fill="#dda867" d="M7 5h10v1H7zM7 18h10v1H7z"/><path fill="#f4c468" d="M9 7h6v10H9z"/><path fill="#b1754a" d="M9 10h6v1H9zm0 3h6v1H9z"/>',
+  button: '<path fill="#372a42" d="M8 5h8v2h2v10h-2v2H8v-2H6V7h2z"/><path fill="#ecd5ac" d="M8 7h8v10H8z"/><path fill="#63525e" d="M9 9h2v2H9zm4 0h2v2h-2zm-4 4h2v2H9zm4 0h2v2h-2z"/>',
+  cartons: '<path fill="#294452" d="M2 12h7V7h4V2h6v5h3v14H2z"/><path fill="#fae7c3" d="M3 13h5v7H3zM10 8h11v12H10zM14 3h4v4h-4z"/><path fill="#78aabc" d="M3 15h5v3H3zM10 11h5v6h-5zM16 14h5v3h-5z"/>',
+  ticket: '<path fill="#26384b" d="M2 6h20v4h-2v4h2v4H2v-4h2v-4H2z"/><path fill="#fff0c7" d="M3 7h18v2h-2v6h2v2H3v-2h2V9H3z"/><path fill="#3e8f82" d="M7 9h9v2H7zm0 4h6v2H7z"/>',
+  stub: '<path fill="#26384b" d="M5 8h14v8H5z"/><path fill="#efb771" d="M6 9h12v6H6z"/><path fill="#a76557" d="M8 11h8v2H8z"/>',
+  jars: '<path fill="#3e2d44" d="M2 7h8v2h2v11H1V9h1zM13 4h8v2h2v14H12V6h1z"/><path fill="#b1516b" d="M2 10h9v9H2zM13 7h9v12h-9z"/><path fill="#eed7a4" d="M3 8h6v2H3zm11-3h6v2h-6zM3 13h7v4H3zm11-2h7v5h-7z"/>',
+  handheld: '<path fill="#28354a" d="M2 5h20v14H2z"/><path fill="#a38eb8" d="M3 6h18v12H3z"/><path fill="#475a67" d="M7 7h10v7H7z"/><path fill="#a3e1ae" d="M8 8h8v5H8z"/><path fill="#344354" d="M5 14h1v3H5zm-1 1h3v1H4zM18 14h2v2h-2z"/>',
   egg: '<path fill="#26394b" d="M10 3h4v2h3v3h2v5h2v6h-3v3H6v-3H3v-6h2V8h2V5h3z"/><path fill="#b8e2b2" d="M10 5h4v2h3v4h2v7h-2v2H7v-2H5v-7h2V7h3z"/><path fill="#49697b" d="M9 11h6v1h-2v2h2v1h-4v2h-1v-3h2v-2H9z"/>',
-}
+  cotton: '<path fill="#273852" d="M3 5h18v14h-2v2H5v-2H3z"/><path fill="#7eaec9" d="M4 6h16v13H4z"/><path fill="#c6e6e4" d="M4 7h16v3H4zm0 6h16v3H4zM7 6h3v13H7zm7 0h3v13h-3z"/><path fill="#e2f4eb" d="M7 7h3v3H7zm7 6h3v3h-3z"/>',
+} as const

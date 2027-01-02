@@ -128,6 +128,7 @@
   max-width: 46px;
   z-index: 1;
 }
+[data-prop="stub"] {width: 5%; min-width: 16px}
 .chapter-prop {display: block; width: 100%; filter: drop-shadow(0 2px #192337a6)}
 .chapter-scene-caption {
   position: relative;
@@ -204,32 +205,36 @@
   opacity: 0;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .chapter-actor {animation: chapter-walk 1.2s steps(12, end) both}
-  .chapter-feet {animation: chapter-step .3s steps(2, end) 4}
-  .chapter-prop {animation: chapter-prop 1.8s steps(4, end) 2}
-  [data-motion="blossoms"] [data-prop="cans"] {animation: chapter-walk 1s steps(9, end) both}
-  [data-motion="blossoms"] [data-prop="cans"] .chapter-prop {animation: chapter-tumble 1s steps(8, end) both}
-  [data-motion="train"] .chapter-effect {animation: chapter-train-lights 2.8s steps(20, end) both}
-  [data-motion="blossoms"] .chapter-effect {animation: chapter-petals 7s steps(18, end) both}
-  [data-motion="fireworks"] .chapter-effect {animation: chapter-spark 2.4s steps(4, end) 2}
-  [data-motion="pulse"] .chapter-effect {animation: chapter-pulse 3s steps(12, end) 2}
-  [data-motion="blossoms"]:has([data-prop="cans"]) + .chapter-scene-caption :is(b, span) {
-    animation: chapter-speak 0s .9s both;
-  }
-  .chapter-scene-art.paused *,
-  .chapter-scene-art.paused + .chapter-scene-caption :is(b, span) {
-    animation-play-state: paused;
-  }
+  [data-cue="walk"] {animation: chapter-travel 1.1s steps(10, end) both}
+  [data-cue="walk"] .chapter-feet {animation: chapter-step .28s steps(2, end) 4}
+  [data-cue="flutter"] {animation: chapter-travel .8s steps(9, end) both}
+  [data-cue="flutter"] .chapter-head {animation: chapter-bob .27s steps(3, end) 3}
+  [data-cue="slide"] {animation: chapter-travel .65s steps(8, end) both}
+  [data-cue="look"] .chapter-head {animation: chapter-look .9s steps(3, end)}
+  [data-cue="shrug"] .chapter-coat {animation: chapter-bob .65s steps(3, end)}
+  [data-cue="reach"] .chapter-coat {animation: chapter-reach .8s steps(4, end)}
+  [data-cue="rattle"] .chapter-prop {animation: chapter-rattle .55s steps(4, end) 2}
+  [data-cue="knock"] .chapter-prop {animation: chapter-knock 1s steps(4, end) 2}
+  [data-cue="blink"] .chapter-prop {animation: chapter-blink .45s steps(2, end) 3}
+  [data-motion="train"] .chapter-effect {animation: chapter-train-lights 4s steps(20, end) both}
+  [data-motion="blossoms"] .chapter-effect {animation: chapter-petals 7s steps(18, end) infinite}
+  [data-motion="fireworks"] .chapter-effect {animation: chapter-spark 3.8s steps(5, end) infinite}
+  [data-motion="pulse"] .chapter-effect {animation: chapter-pulse 5s steps(12, end) infinite}
+  [data-motion="pulse"][data-beat="2"] .chapter-effect {animation: none}
+  .chapter-scene-art.paused * {animation-play-state: paused}
 }
-@keyframes chapter-walk {
+@keyframes chapter-travel {
   from {left: var(--from-x); top: var(--from-y)}
   to {left: var(--x); top: var(--y)}
 }
-@keyframes chapter-speak {from {opacity: 0} to {opacity: 1}}
 @keyframes chapter-step {50% {transform: skewX(-14deg) translateY(-2px)}}
-@keyframes chapter-tumble {from {transform: rotate(-38deg)} 55% {transform: translateY(-4px) rotate(18deg)}}
+@keyframes chapter-bob {50% {transform: translateY(-3px)}}
+@keyframes chapter-look {40%, 70% {transform: translate(2px, 3px) rotate(7deg)}}
+@keyframes chapter-reach {45%, 70% {transform: translateX(-4px) skewX(12deg)}}
+@keyframes chapter-rattle {30% {transform: rotate(-10deg)} 70% {transform: rotate(10deg)}}
+@keyframes chapter-knock {20%, 60% {transform: translateY(-4px)} 40%, 80% {transform: translateY(0)}}
+@keyframes chapter-blink {50% {filter: brightness(1.6) drop-shadow(0 0 2px #bfe8af)}}
 @keyframes chapter-train-lights {20% {opacity: .8} 80% {opacity: .5} to {left: 90%}}
-@keyframes chapter-prop {50% {transform: translateY(-6%)}}
 @keyframes chapter-petals {to {transform: translate(-20px, 9vh); opacity: 0}}
 @keyframes chapter-spark {40% {opacity: .9} to {transform: scale(1.45)}}
 @keyframes chapter-pulse {20%, 70% {opacity: .45} to {transform: translateY(16vh)}}

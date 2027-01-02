@@ -103,6 +103,6 @@ test('finishing the order below the requested combo does not unlock the next sta
 test('each campaign stage has a unique story beat', () => {
   const beats = stages.map(({ chapter, index }) => journeyStory[chapter][index % 5])
   assert.equal(journeyStory.flat().length, stages.length)
-  assert.ok(beats.every((beat) => beat?.trim().length > 0))
-  assert.equal(new Set(beats).size, stages.length)
+  assert.ok(beats.every((exchange) => exchange.length >= 2 && exchange.every(([speaker, text]) => speaker && text.trim())))
+  assert.equal(new Set(beats.map((exchange) => JSON.stringify(exchange))).size, stages.length)
 })

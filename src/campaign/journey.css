@@ -264,7 +264,8 @@
   border: 2px solid #34454b;
   background: var(--story-sky);
 }
-.story-art svg {
+.story-art > svg,
+.story-character svg {
   display: block;
   width: 100%;
 }
@@ -295,7 +296,7 @@
   #journey[open] .story-character {
     animation: story-arrival 420ms steps(6, end) both;
   }
-  #journey[open] .story-lantern {
+  #journey[open] .story-kimono {
     animation: story-sway 480ms 240ms steps(3, end) 2 both;
   }
 }

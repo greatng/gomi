@@ -38,7 +38,7 @@ export function campaignMap(
     selected = index
     const stage = trip.briefing(index),
       chapter = stage.chapter
-    const [name, ja, who] = chapters[chapter]
+    const [name, ja] = chapters[chapter]
     const limit = trip.unlocked()
     const record = trip.records[index]
     const earned = trip.records.reduce((n, r) => n + r.stars, 0)
@@ -49,7 +49,7 @@ export function campaignMap(
     speech.hidden = index > limit
     speech.replaceChildren()
     if (!speech.hidden) {
-      speech.append(stageStory(chapter, index % 5, who))
+      speech.append(stageStory(chapter, index % 5))
       const visitor = guest(index)
       const tips: Record<number, string> = {
         1: 'Choose Newspapers for the tied bundle.',
