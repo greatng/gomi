@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { levels } from '../src/game.ts'
-import { edition, packaging, tiers } from '../src/packaging.ts'
+import { levels } from '../src/game/sorting.ts'
+import { edition, packaging, tiers } from '../src/collection/packaging.ts'
 
 test('every item has four distinct, reproducible prints with weighted rarity', () => {
   for (const { item } of levels) {

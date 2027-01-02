@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { districtRules } from '../src/district.ts'
-import { startShift } from '../src/shift.ts'
-import { validShift } from '../src/arcade-save.ts'
+import { districtRules } from '../src/modes/district.ts'
+import { startShift } from '../src/game/shift.ts'
+import { validShift } from '../src/game/arcade-save.ts'
 
 const move = (id, action) => ({ type: 'move', id, action })
 const select = (id, piece) => move(id, { type: 'select', piece })

@@ -17,7 +17,7 @@ with sync_playwright() as pw:
     def tick(n): page.evaluate('(n)=>{while(n--)window.advance()}',n)
     wash=page.locator('#wash-status')
     restart=page.locator('#restart-run')
-    tap('#campaign','#depart','#chapter-cutscene [data-skip]','#lesson button')
+    tap('#campaign','#chapter-cutscene [data-skip]','#depart','#lesson button')
     expect(wash).to_contain_text('Dirty')
     expect(restart).to_be_disabled()
     tap('#can-control','#metal-target')

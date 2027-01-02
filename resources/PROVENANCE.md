@@ -7,3 +7,7 @@ The Japanese and English copy in `strings.json` was written for Gomi. The statio
 ## Noto Sans Thai
 
 The bundled Thai-only WOFF subset is derived from Noto Sans Thai Regular, distributed by Debian as part of fonts-noto-core. See [the SIL Open Font License](OFL-NotoSansThai.txt) and the [Noto Thai source](https://github.com/notofonts/thai).
+
+## Chapter backgrounds
+
+The eight cutscene backdrops in `src/campaign/art/chapter-backdrops.webp` are original generated three-quarter-view pixel art for Gomi. The atlas is arranged in reading order, from Sakura Village to District 13.

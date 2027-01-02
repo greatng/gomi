@@ -44,7 +44,7 @@ In Classic, Replay item restores the score and streak from the start of that lev
 
 ## Packaging generator
 
-Each item has four coordinated Japanese prints in `src/packaging.ts`. Each bench encounter reveals its print in the manual. The shift seed and batch determine the print with 60% Normal, 25% Rare, 10% Legendary and 5% Epic odds. Each print gets a random nickname on discovery, saved with the collection. Repeats are possible. The collection saves locally and includes three separate District 13 specials. Rarity does not affect scoring. The conveyor and 3D model use the same selection. Classic keeps its seed until Play again. Sorting rules stay in `src/game.ts`.
+Each item has four coordinated Japanese prints in `src/collection/packaging.ts`. Each bench encounter reveals its print in the manual. The shift seed and batch determine the print with 60% Normal, 25% Rare, 10% Legendary and 5% Epic odds. Each print gets a random nickname on discovery, saved with the collection. Repeats are possible. The collection saves locally and includes three separate District 13 specials. Rarity does not affect scoring. The conveyor and 3D model use the same selection. Classic keeps its seed until Play again. Sorting rules stay in `src/game/sorting.ts`.
 
 ## Run locally
 
@@ -60,13 +60,16 @@ npm run dev
 - `npm test` exercises rules, scoring, replay and persistence without rendering.
 - After building the standalone version, run `python tests/puzzle.py` with Python Playwright and Chromium installed to exercise Classic via keyboard. Run `python tests/arcade.py` for a Daily Challenge touch run with bench switching, reload and replay.
 
-## Where to make changes
+## Project structure
 
-- **Arcade commands** enter through the session interface in `src/session.ts`. The deterministic reducer in `src/shift.ts` handles deliveries, bench selection and scoring across objects. The browser supplies seeds and clock ticks.
-- **Game rules** live in `src/game.ts`. A move produces a new state, a feedback message and an effect for the presentation layer. No browser or Three.js dependencies are required.
-- **Scoring** lives in `src/score.ts`. **Persistence** in `src/save.ts` accepts any store that reads and writes strings.
-- **Models** implement the common contract in `src/model.ts`. Each object owns its geometry and motion. The scene handles rendering, camera projection and disposal of retired models.
-- **Controls** in `src/input.ts` translate gestures to commands. The HUD and destination controls live in `src/ui.ts`. The entry point wires these modules together.
+- `src/main.ts` starts the browser game and wires the sessions and controls together.
+- `src/game/` contains sorting rules, timed shifts, scoring, session commands, and save validation. The Node server also uses these rules.
+- `src/station/` contains the conveyor, benches, tutorials, input handling, and game HUD. `src/render/` contains the Three.js scene and item models.
+- `src/campaign/` contains the map, chapters, cutscenes, and shop. `src/modes/` contains Daily Challenge, District 13, Perk Practice, and Lunchpocalypse.
+- `src/collection/` contains packaging designs, collectible perks, inventory, and the Discovery Manual. `src/characters/` contains cast portraits and dialogue.
+- `src/localization/` contains language selection and text formatting. Thai strings are grouped by screen in `src/localization/th/`.
+- `src/audio/` contains music and sound effects. `src/community/` contains share cards, leaderboard UI, and the room client.
+- `server/` contains the local server and leaderboard handler. `api/` contains the Vercel entry point, and `supabase/` contains database migrations.
 
 See [design notes](DESIGN.md) and [font credits](resources/PROVENANCE.md).
 
@@ -111,7 +114,7 @@ Run `python tests/phone.py` against the room server to check touch controls and 
 
 ## Campaign · ゴミの旅
 
-Choose **Campaign** on the welcome screen or in **Menu**. Tap a numbered district and a stage to see its route, time limit and highest required combo. Each stage has a short animated story in its briefing. Each chapter opens with a 21-second cutscene on its first visit. Pause or skip it, or choose **Watch intro** on the map to replay it. All eight districts are visible from the start. Clear stages in order to unlock the 40 stops. A missed delivery ends the stage. Every fifth stage also ends on a third mistake. In District 13 the 20-second pulse can reset a combo.
+Choose **Campaign** on the welcome screen or in **Menu**. Tap a numbered district and a stage to see its route, time limit and highest required combo. Each stage has a short animated story in its briefing. The first time you enter a chapter on the campaign map, its 21-second pixel-town cutscene plays automatically. The intro returns you to the stage briefing. Pause or skip it, or choose **Watch intro** on the map to replay it. All eight districts are visible from the start. Clear stages in order to unlock the 40 stops. A missed delivery ends the stage. Every fifth stage also ends on a third mistake. In District 13 the 20-second pulse can reset a combo.
 
 The belt shows the maximum stars still possible. Tap **Restart** during a stage to retry the same deliveries with a fresh clock and score. Your personal bests stay saved. Restart is also available in regular solo shifts. Daily keeps its first-attempt rules.
 

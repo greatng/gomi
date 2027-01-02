@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { eventView, forecast, truckBonus } from '../src/events.ts'
-import { begin, campaignRules, journey, stages } from '../src/journey.ts'
+import { eventView, forecast, truckBonus } from '../src/game/events.ts'
+import { begin, campaignRules, journey, stages } from '../src/campaign/journey.ts'
 
 const move = (s, action) => ({ type: 'move', id: s.benches[s.active].id, action })
 const change = (s, command) => campaignRules(s, command).shift

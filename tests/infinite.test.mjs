@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { infiniteArrival, infiniteParcel, incomingParcel } from '../src/infinite.ts'
-import { reduceShift, startInfinite } from '../src/shift.ts'
+import { infiniteArrival, infiniteParcel, incomingParcel } from '../src/modes/infinite.ts'
+import { reduceShift, startInfinite } from '../src/game/shift.ts'
 
 test('delivery previews match the seeded parcels through rush and recovery', () => {
   assert.deepEqual([0, 1, 2].map(id => infiniteParcel(1, id).condition), Array(3).fill('standard'))
@@ -45,7 +45,7 @@ test('each missed delivery costs a life and the third ends the run', () => {
 })
 
 test('Lunchpocalypse uses the equipped passive perk without changing its wave rules', async () => {
-  const { startLunchpocalypse, lunchpocalypseRules } = await import('../src/infinite-session.ts')
+  const { startLunchpocalypse, lunchpocalypseRules } = await import('../src/modes/infinite-session.ts')
   let assisted = startLunchpocalypse(123, 'canEpic')
   const move = action => { assisted = lunchpocalypseRules(assisted, { type: 'move', id: 0, action }).shift }
   move({ type: 'select', piece: 'can' })

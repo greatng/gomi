@@ -17,7 +17,8 @@ with sync_playwright() as pw:
         for selector in selectors:
             page.tap(selector)
     tap('#menu-options summary','#meet')
-    expect(page.locator('.roster svg')).to_have_count(5)
+    expect(page.locator('.roster svg')).to_have_count(6)
+    expect(page.locator('.roster .hana')).to_contain_text('Hana')
     capture('neighbors')
     tap('#neighbors button')
     page.evaluate("""() => {

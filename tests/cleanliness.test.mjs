@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { initial, levels } from '../src/game.ts'
-import { cleanliness } from '../src/cleanliness.ts'
+import { initial, levels } from '../src/game/sorting.ts'
+import { cleanliness } from '../src/game/cleanliness.ts'
 
 const item = (name) => initial(levels.findIndex((level) => level.item === name))
 

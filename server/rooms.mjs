@@ -1,6 +1,6 @@
 import { randomBytes, randomInt, randomUUID } from 'node:crypto'
-import { reduceShift, startShift } from '../src/shift.ts'
-import { feverCombo } from '../src/arcade-clock.ts'
+import { reduceShift, startShift } from '../src/game/shift.ts'
+import { feverCombo } from '../src/game/arcade-clock.ts'
 
 const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 const isTerminal = (shift) => shift.status === 'won' || shift.status === 'lost'

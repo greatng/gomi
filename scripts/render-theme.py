@@ -4,7 +4,7 @@ import subprocess
 from shutil import which
 from playwright.sync_api import sync_playwright
 
-bundle = subprocess.check_output(['node_modules/.bin/esbuild','src/theme.ts','--bundle','--global-name=GomiMusic']).decode()
+bundle = subprocess.check_output(['node_modules/.bin/esbuild','src/audio/theme.ts','--bundle','--global-name=GomiMusic']).decode()
 with sync_playwright() as playwright:
     browser = playwright.chromium.launch(executable_path=which('chromium'),args=['--no-sandbox'])
     page = browser.new_page()

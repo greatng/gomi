@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { begin, stages, campaignRules } from '../src/journey.ts'
-import { levels } from '../src/game.ts'
-import { beltCapacity, startShift, rinseDuration } from '../src/shift.ts'
+import { begin, stages, campaignRules } from '../src/campaign/journey.ts'
+import { levels } from '../src/game/sorting.ts'
+import { beltCapacity, startShift, rinseDuration } from '../src/game/shift.ts'
 
 function run(item, owned) {
   const level = levels.findIndex((l) => l.item === item)

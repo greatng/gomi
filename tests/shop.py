@@ -15,12 +15,12 @@ with sync_playwright() as pw:
         for selector in ids: page.tap(selector)
     def capture(name):
         if os.getenv('CAPTURE'): page.screenshot(path='../'+name+'.png')
-    tap('#campaign','#open-shop')
+    tap('#campaign','#chapter-cutscene [data-skip]','#open-shop')
     capture('upgrade-shop')
     for item in ['bench','belt','faucet','decor','press','scissors']:
         tap('[data-upgrade="'+item+'"]')
     expect(page.locator('#shop-coins')).to_have_text('0 coins')
-    tap('#shop header button','#depart','#chapter-cutscene [data-skip]','#lesson button')
+    tap('#shop header button','#depart','#lesson button')
     expect(page.locator('.belt-pocket')).to_have_count(8)
     expect(page.locator('.bench-button')).to_have_count(3)
     expect(page.locator('.lanterns')).to_be_visible()

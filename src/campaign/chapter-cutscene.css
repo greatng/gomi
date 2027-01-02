@@ -1,0 +1,257 @@
+#chapter-cutscene {
+  width: min(650px, 94vw, max(280px, 116dvh));
+  max-height: 94dvh;
+  padding: 0;
+  color: var(--ink);
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  border-radius: 8px;
+  box-shadow: 6px 7px #152c3c;
+}
+#chapter-cutscene::backdrop {background: #102633d9}
+.chapter-scene-heading {
+  display: flex;
+  gap: .65rem;
+  align-items: baseline;
+  flex-wrap: wrap;
+  padding: .65rem 1rem;
+  background: #375b59;
+  color: #fff4ce;
+}
+.chapter-scene-heading h2 {margin: 0; font-size: clamp(1rem, 4vw, 1.5rem)}
+.chapter-scene-heading span {margin-left: auto; font-family: DotGothic, sans-serif}
+.chapter-scene-art {
+  position: relative;
+  aspect-ratio: 2;
+  overflow: hidden;
+  background: #34454b url('./art/chapter-backdrops.webp') no-repeat;
+  background-size: 200% 400%;
+  background-position: var(--chapter-column, 0%) var(--chapter-row, 0%);
+  image-rendering: pixelated;
+  isolation: isolate;
+}
+.chapter-scene-art > * {position: absolute}
+.chapter-actor,
+.chapter-moving-prop {
+  left: var(--x);
+  top: var(--y);
+  transform: translate(-50%, -100%);
+}
+.chapter-actor {
+  width: 11%;
+  min-width: 30px;
+  max-width: 64px;
+  aspect-ratio: 5 / 6;
+  z-index: 2;
+  filter: drop-shadow(0 1px #192337a6);
+}
+.chapter-actor-shadow,
+.chapter-feet,
+.chapter-coat,
+.chapter-head,
+.chapter-local-head {
+  position: absolute;
+}
+.chapter-actor-shadow {
+  inset: auto 10% 0;
+  height: 12%;
+  background: #19233766;
+  clip-path: polygon(12% 0, 88% 0, 100% 30%, 100% 70%, 88% 100%, 12% 100%, 0 70%, 0 30%);
+}
+.chapter-feet {
+  inset: auto 23% 6%;
+  height: 18%;
+  background: linear-gradient(90deg, #272939 0 38%, transparent 38% 62%, #272939 62% 100%);
+}
+.chapter-coat {
+  inset: 49% 13% 16%;
+  background: var(--shirt);
+  border: 2px solid #272939;
+  box-shadow: inset 0 -3px #18243543;
+  clip-path: polygon(12% 0, 88% 0, 88% 16%, 100% 16%, 100% 76%, 85% 76%, 85% 100%, 15% 100%, 15% 76%, 0 76%, 0 16%, 12% 16%);
+}
+.chapter-head {
+  inset: 0 0 auto;
+  height: 66%;
+  overflow: hidden;
+}
+.chapter-head svg {display: block; width: 100%}
+.chapter-local-head {
+  inset: 8% 14% 0;
+  background: var(--hair);
+  box-shadow: inset 0 0 0 2px #272939, inset 3px 3px #fff2c22b;
+  clip-path: polygon(20% 0, 80% 0, 80% 10%, 92% 10%, 92% 24%, 100% 24%, 100% 86%, 87% 86%, 87% 100%, 13% 100%, 13% 86%, 0 86%, 0 24%, 8% 24%, 8% 10%, 20% 10%);
+}
+.chapter-local-head::before {
+  content: "";
+  position: absolute;
+  inset: 34% 13% 8%;
+  background: #efb98f;
+  clip-path: polygon(15% 0, 84% 0, 84% 14%, 100% 14%, 100% 78%, 84% 78%, 84% 100%, 15% 100%, 15% 78%, 0 78%, 0 14%, 15% 14%);
+}
+.chapter-local-head::after {
+  content: "";
+  position: absolute;
+  top: 51%;
+  left: 31%;
+  width: 12%;
+  height: 13%;
+  background: #272939;
+  box-shadow: 0.37em 0 #272939;
+}
+:is([data-actor="ren"], [data-actor="tetsu"]) .chapter-local-head {
+  border-top: 4px solid #e2b85f;
+}
+[data-actor="sora"] .chapter-local-head::after {
+  left: 22%;
+  width: 56%;
+  background: #344c73;
+  box-shadow: 0 1px #a6e1dd;
+}
+.chapter-name {
+  position: absolute;
+  z-index: 1;
+  top: 98%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 1px 4px;
+  border: 1px solid var(--ink);
+  border-radius: 2px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: .68rem;
+  font-weight: 800;
+}
+.chapter-moving-prop {
+  width: 8%;
+  min-width: 23px;
+  max-width: 46px;
+  z-index: 1;
+}
+.chapter-prop {display: block; width: 100%; filter: drop-shadow(0 2px #192337a6)}
+.chapter-scene-caption {
+  position: relative;
+  min-height: 4.4em;
+  margin: .65rem .7rem .5rem;
+  padding: .6rem .75rem;
+  background: #fffae8;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  box-shadow: 2px 2px #c8b991;
+  font-size: .94rem;
+  font-weight: 650;
+  line-height: 1.35;
+}
+.chapter-scene-caption b {color: #28655a}
+.chapter-scene-caption::before {
+  content: "";
+  position: absolute;
+  top: -7px;
+  left: clamp(10px, var(--speaker-x, 50%), calc(100% - 12px));
+  width: 10px;
+  height: 10px;
+  transform: rotate(45deg);
+  background: #fffae8;
+  border-top: 2px solid var(--ink);
+  border-left: 2px solid var(--ink);
+}
+#chapter-cutscene progress {display: block; height: 6px; width: 100%; accent-color: #388778}
+.chapter-scene-actions {display: flex; justify-content: space-between; gap: .5rem; padding: .5rem 1rem}
+.chapter-scene-actions button {
+  min-height: 44px;
+  padding: .25rem .8rem;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  background: #edc987;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 750;
+  cursor: pointer;
+}
+.chapter-scene-actions button:focus-visible {outline: 2px solid #a0402d; outline-offset: 2px}
+#watch-chapter {margin-top: 9px; padding: 0 .6rem; background: #e1eee0}
+.chapter-effect {inset: 0; pointer-events: none}
+[data-motion="blossoms"] .chapter-effect {
+  width: 3px;
+  height: 3px;
+  top: 8%;
+  left: 12%;
+  background: #ffe1e8;
+  box-shadow: 16vw 3vh #ffc2d5, 30vw 1vh #ffe1e8, 41vw 5vh #ffc2d5, 57vw 2vh #ffe1e8;
+  opacity: .8;
+}
+[data-motion="fireworks"] .chapter-effect {
+  inset: 12% auto auto 36%;
+  width: 4px;
+  height: 4px;
+  background: #fff3c5;
+  box-shadow: -13px 20px #ffcb6e, 17px 14px #fff3c5, 8px 25px #ffbfc9, -21px -5px #fff3c5;
+  opacity: 0;
+}
+[data-motion="pulse"] .chapter-effect {
+  inset: 22% 0 auto;
+  height: 3px;
+  background: #a2fff5;
+  box-shadow: 0 0 10px #80f4c5;
+  opacity: 0;
+}
+[data-motion="train"] .chapter-effect {
+  inset: 27% auto auto 12%;
+  width: 4px;
+  height: 4px;
+  background: #ffeab3;
+  box-shadow: 0 0 5px #ffe2a0;
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .chapter-actor {animation: chapter-walk 1.2s steps(12, end) both}
+  .chapter-feet {animation: chapter-step .3s steps(2, end) 4}
+  .chapter-prop {animation: chapter-prop 1.8s steps(4, end) 2}
+  [data-motion="blossoms"] [data-prop="cans"] {animation: chapter-walk 1s steps(9, end) both}
+  [data-motion="blossoms"] [data-prop="cans"] .chapter-prop {animation: chapter-tumble 1s steps(8, end) both}
+  [data-motion="train"] .chapter-effect {animation: chapter-train-lights 2.8s steps(20, end) both}
+  [data-motion="blossoms"] .chapter-effect {animation: chapter-petals 7s steps(18, end) both}
+  [data-motion="fireworks"] .chapter-effect {animation: chapter-spark 2.4s steps(4, end) 2}
+  [data-motion="pulse"] .chapter-effect {animation: chapter-pulse 3s steps(12, end) 2}
+  [data-motion="blossoms"]:has([data-prop="cans"]) + .chapter-scene-caption :is(b, span) {
+    animation: chapter-speak 0s .9s both;
+  }
+  .chapter-scene-art.paused *,
+  .chapter-scene-art.paused + .chapter-scene-caption :is(b, span) {
+    animation-play-state: paused;
+  }
+}
+@keyframes chapter-walk {
+  from {left: var(--from-x); top: var(--from-y)}
+  to {left: var(--x); top: var(--y)}
+}
+@keyframes chapter-speak {from {opacity: 0} to {opacity: 1}}
+@keyframes chapter-step {50% {transform: skewX(-14deg) translateY(-2px)}}
+@keyframes chapter-tumble {from {transform: rotate(-38deg)} 55% {transform: translateY(-4px) rotate(18deg)}}
+@keyframes chapter-train-lights {20% {opacity: .8} 80% {opacity: .5} to {left: 90%}}
+@keyframes chapter-prop {50% {transform: translateY(-6%)}}
+@keyframes chapter-petals {to {transform: translate(-20px, 9vh); opacity: 0}}
+@keyframes chapter-spark {40% {opacity: .9} to {transform: scale(1.45)}}
+@keyframes chapter-pulse {20%, 70% {opacity: .45} to {transform: translateY(16vh)}}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  #chapter-cutscene[open] {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    align-items: center;
+    width: min(760px, 94vw, 188dvh);
+  }
+  .chapter-scene-heading,
+  #chapter-cutscene progress,
+  .chapter-scene-actions {
+    grid-column: 1 / -1;
+  }
+  .chapter-scene-heading {padding: .45rem .75rem}
+  .chapter-scene-art {width: 100%}
+  .chapter-scene-caption {margin: .45rem .65rem}
+  .chapter-scene-caption::before {
+    top: 50%;
+    left: -7px;
+    transform: translateY(-50%) rotate(-45deg);
+  }
+}

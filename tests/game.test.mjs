@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { initial, step, levels, suggested } from '../src/game.ts'
-import { load, save } from '../src/save.ts'
+import { initial, step, levels, suggested } from '../src/game/sorting.ts'
+import { load, save } from '../src/game/save.ts'
 
 const select = (piece) => ({ type: 'select', piece })
 const drop = (target) => ({ type: 'drop', target })

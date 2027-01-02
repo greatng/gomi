@@ -8,9 +8,10 @@ const sheet = html.match(/<link rel="stylesheet"[^>]+href="(\/assets\/[^"]+)"[^>
 if (!script || !sheet) throw new Error('Expected a single Vite entry script and stylesheet')
 const js = (await read('dist' + script[1])).replaceAll('</script', '<\\/script')
 let css = await read('dist' + sheet[1])
-for (const [url, format] of css.matchAll(/\/assets\/[\w.-]+\.(woff2?)/g)) {
+for (const [url, format] of css.matchAll(/\/assets\/[\w.-]+\.(woff2?|webp)/g)) {
   const data = await readFile('dist' + url)
-  css = css.replaceAll(url, 'data:font/' + format + ';base64,' + data.toString('base64'))
+  const mediaType = format === 'webp' ? 'image/webp' : 'font/' + format
+  css = css.replaceAll(url, 'data:' + mediaType + ';base64,' + data.toString('base64'))
 }
 const licenses = await Promise.all(['resources/OFL-DotGothic16.txt', 'resources/OFL-NotoSansThai.txt', 'node_modules/three/LICENSE'].map(read))
 const standalone = html.replace(script[0], '')

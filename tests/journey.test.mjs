@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { begin, campaignRules, journey, stages } from '../src/journey.ts'
-import { journeyStory } from '../src/journey-story.ts'
-import { levels, suggested } from '../src/game.ts'
-import { requiredTool } from '../src/tools.ts'
+import { begin, campaignRules, journey, stages } from '../src/campaign/journey.ts'
+import { journeyStory } from '../src/campaign/journey-story.ts'
+import { levels, suggested } from '../src/game/sorting.ts'
+import { requiredTool } from '../src/game/tools.ts'
 
 const move = (s, action) => ({ type: 'move', id: s.benches[s.active].id, action })
 function solve(session) {

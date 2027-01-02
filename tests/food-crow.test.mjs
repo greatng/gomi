@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { begin, campaignRules, stages } from '../src/journey.ts'
-import { encounter, foodTarget, visitPhase } from '../src/visitors.ts'
+import { begin, campaignRules, stages } from '../src/campaign/journey.ts'
+import { encounter, foodTarget, visitPhase } from '../src/game/visitors.ts'
 
 test('Karasu targets the bento instead of the jar in Closing time', () => {
   const ready = begin(stages[19])

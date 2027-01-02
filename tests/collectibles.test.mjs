@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { collectibleDesign, eligible, nextHuntMark } from '../src/collectibles.ts'
-import { cabinetRules, cabinetShift } from '../src/cabinet.ts'
-import { stages } from '../src/journey.ts'
+import { collectibleDesign, eligible, nextHuntMark } from '../src/collection/collectibles.ts'
+import { cabinetRules, cabinetShift } from '../src/modes/cabinet.ts'
+import { stages } from '../src/campaign/journey.ts'
 
 test('can editions identify their stage and only qualifying clears progress a hunt', () => {
   assert.equal(eligible('canEpic', stages[0]), false)

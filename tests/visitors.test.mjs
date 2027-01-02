@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { begin, campaignRules, journey, stages } from '../src/journey.ts'
-import { visitPhase } from '../src/visitors.ts'
+import { begin, campaignRules, journey, stages } from '../src/campaign/journey.ts'
+import { visitPhase } from '../src/game/visitors.ts'
 
 const advance = (s, seconds) => campaignRules(s, { type: 'tick', seconds }).shift
 const greet = { type: 'greet', id: 1 }

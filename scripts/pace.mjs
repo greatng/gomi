@@ -1,6 +1,6 @@
-import { begin, stages, campaignRules } from '../src/journey.ts'
-import { levels, suggested } from '../src/game.ts'
-import { requiredTool } from '../src/tools.ts'
+import { begin, stages, campaignRules } from '../src/campaign/journey.ts'
+import { levels, suggested } from '../src/game/sorting.ts'
+import { requiredTool } from '../src/game/tools.ts'
 
 function play(stage, delay, owned = []) {
   let s = begin(stage, 1234, owned),

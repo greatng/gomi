@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { isRush, shiftSeconds } from '../src/arcade-clock.ts'
-import { manifest, startShift, reduceShift } from '../src/shift.ts'
-import { localSession } from '../src/session.ts'
-import { persist, restore } from '../src/arcade-save.ts'
+import { isRush, shiftSeconds } from '../src/game/arcade-clock.ts'
+import { manifest, startShift, reduceShift } from '../src/game/shift.ts'
+import { localSession } from '../src/game/session.ts'
+import { persist, restore } from '../src/game/arcade-save.ts'
 
 const run = (s, ...commands) => commands.reduce((state, command) => reduceShift(state, command).shift, s)
 const pick = (id) => ({ type: 'pick', id })

@@ -1,6 +1,6 @@
 import { sameOrigin } from './origin.mjs'
 import { parseCommand } from './protocol.mjs'
-import { reduceShift, startShift } from '../src/shift.ts'
+import { reduceShift, startShift } from '../src/game/shift.ts'
 
 const idPattern = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i
 const maxBody = 192 * 1024

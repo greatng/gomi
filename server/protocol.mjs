@@ -1,4 +1,4 @@
-import { total } from '../src/shift.ts'
+import { total } from '../src/game/shift.ts'
 
 const modes = new Set(['versus', 'coop', 'battle'])
 const pieces = new Set(['can', 'cap', 'label', 'bottle', 'lid', 'rice', 'tray','carton','news','box','jar','jarLid','issho','stopper','foil', 'cup', 'wrapper', 'crumbs', 'seal', 'pot'])

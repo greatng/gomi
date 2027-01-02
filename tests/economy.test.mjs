@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { coinReward, costs, economy } from '../src/economy.ts'
-import { journey } from '../src/journey.ts'
-import { suggested } from '../src/game.ts'
+import { coinReward, costs, economy } from '../src/campaign/economy.ts'
+import { journey } from '../src/campaign/journey.ts'
+import { suggested } from '../src/game/sorting.ts'
 
 const prefix = 'gomi.journey.v1.'
 function storage() {

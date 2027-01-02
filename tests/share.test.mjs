@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { playLink } from '../src/share-model.ts'
+import { playLink } from '../src/community/share-model.ts'
 
 test('a shared game link leaves out the room, credentials, and fragment', () => {
   assert.equal(playLink('https://player:secret@example.com/gomi/?room=code#invite'), 'https://example.com/gomi/')
