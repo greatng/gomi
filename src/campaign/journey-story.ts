@@ -13,6 +13,7 @@ export const chapterDialogue = [
     ["Hana", "I tried Grandma’s kimono on this morning. Three holes for arms, and I only brought two."],
     ["Gomi-chan", "Which hole did you leave empty?"],
     ["Hana", "I couldn’t tell. I took it off and tried again. Different hole."],
+    ["Hana", "I’d love to wear it to the summer dance. Can you help clear the shrine steps while I find someone to mend it?"],
   ],
   [
     ["Ken", "Set the kimono by the till. I’ve got a sewing kit here somewhere."],
@@ -54,7 +55,7 @@ export const chapterDialogue = [
 export const journeyStory = [
   [
     [
-      ["Hana", "I put a rope across the shrine steps to keep the cans out."],
+      ["Hana", "I put a rope across the shrine steps to keep the cans out. The collection point is just below them."],
       ["Gomi-chan", "They’re queuing behind it. Shall I let them in one at a time?"],
     ],
     [

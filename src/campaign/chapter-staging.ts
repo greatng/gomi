@@ -14,7 +14,7 @@ interface Scene {
   mood: string
   cast: readonly ChapterActor[]
   positions: readonly Placement[]
-  beats: readonly [readonly Cue[], readonly Cue[], readonly Cue[]]
+  beats: readonly (readonly Cue[])[]
 }
 
 const locals = {
@@ -44,6 +44,7 @@ const scenes: readonly Scene[] = [
       [['cat', 'walk', [37, 87]], ['kimono', 'slide', [62, 75]], ['hana', 'reach']],
       [['cat', 'look']],
       [['hana', 'shrug'], ['kimono', 'slide', [68, 77]]],
+      [['hana', 'reach'], ['cat', 'walk', [45, 88]]],
     ],
   },
   {
