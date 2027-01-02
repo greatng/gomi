@@ -1,9 +1,9 @@
 export default {
   "Dialogue speaker: Hana": "ฮานะ",
-  "Hana: I tried it on this morning. There are three holes for arms, and I only brought two.": "เมื่อเช้าลองใส่ดู มีรูให้สอดแขนตั้งสามรู แต่ฉันพกแขนมาแค่สองข้าง",
+  "Hana: I tried Grandma’s kimono on this morning. Three holes for arms, and I only brought two.": "เมื่อเช้าลองใส่กิโมโนของยาย มีรูให้สอดแขนตั้งสามรู แต่ฉันพกแขนมาแค่สองข้าง",
   "Dialogue speaker: Gomi-chan": "โกมิจัง",
   "Gomi-chan: Which hole did you leave empty?": "แล้วเว้นรูไหนไว้ล่ะ?",
-  "Hana: I couldn’t tell. I took it off and tried again. Different hole.": "ไม่รู้สิ พอถอดแล้วลองใส่ใหม่ คราวนี้เหลือคนละรู",
+  "Hana: I couldn’t tell. I took it off and tried again. Different hole.": "ไม่รู้สิ ถอดแล้วลองใส่ใหม่ รูมันย้ายข้าง",
   "Hana: I put a rope across the shrine steps to keep the cans out.": "ฉันขึงเชือกกั้นบันไดศาลเจ้าไว้ กันพวกกระป๋องเข้า",
   "Gomi-chan: They’re queuing behind it. Shall I let them in one at a time?": "ตอนนี้ต่อคิวอยู่หลังเชือก จะให้ทยอยเข้าทีละใบไหม?",
   "Hana: Look, that’s Grandma. See the blue patch? She always turned it toward the camera.": "นั่นยายฉันเอง เห็นรอยปะสีฟ้าไหม? เวลาถ่ายรูปยายชอบหันด้านนี้เข้ากล้อง",

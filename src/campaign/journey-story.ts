@@ -10,7 +10,7 @@ export function localizedLine([speaker, text]: readonly [string, string]) {
 
 export const chapterDialogue = [
   [
-    ["Hana", "I tried it on this morning. There are three holes for arms, and I only brought two."],
+    ["Hana", "I tried Grandma’s kimono on this morning. Three holes for arms, and I only brought two."],
     ["Gomi-chan", "Which hole did you leave empty?"],
     ["Hana", "I couldn’t tell. I took it off and tried again. Different hole."],
   ],
